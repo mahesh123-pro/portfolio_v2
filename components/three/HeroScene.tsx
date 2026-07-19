@@ -153,7 +153,7 @@ export default function HeroScene() {
       className="!absolute inset-0"
       camera={{ position: [0, 0, 8], fov: 50 }}
       dpr={[1, 1.5]}
-      gl={{ antialias: false, powerPreference: "high-performance" }}
+      gl={{ antialias: false, powerPreference: "high-performance", preserveDrawingBuffer: true }}
     >
       <ambientLight intensity={0.4} />
       <MovingLights />
