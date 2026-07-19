@@ -1,0 +1,208 @@
+@import "tailwindcss";
+
+:root {
+  --background: #050508;
+  --background-soft: #0a0a12;
+  --foreground: #f4f4f8;
+  --muted: #9c9cb0;
+  --primary: #7c3aed;
+  --primary-soft: #a78bfa;
+  --electric: #3b82f6;
+  --cyan: #22d3ee;
+  --glass: rgba(255, 255, 255, 0.05);
+  --glass-border: rgba(255, 255, 255, 0.1);
+  --glow-primary: rgba(124, 58, 237, 0.45);
+  --glow-cyan: rgba(34, 211, 238, 0.35);
+}
+
+:root[data-theme="light"] {
+  --background: #f6f6fb;
+  --background-soft: #ffffff;
+  --foreground: #14141c;
+  --muted: #55556b;
+  --glass: rgba(20, 20, 40, 0.04);
+  --glass-border: rgba(20, 20, 40, 0.1);
+  --glow-primary: rgba(124, 58, 237, 0.2);
+  --glow-cyan: rgba(34, 211, 238, 0.15);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-background-soft: var(--background-soft);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-primary: var(--primary);
+  --color-primary-soft: var(--primary-soft);
+  --color-electric: var(--electric);
+  --color-cyan-glow: var(--cyan);
+  --font-sans: var(--font-inter);
+  --font-display: var(--font-space-grotesk);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-inter), system-ui, sans-serif;
+  overflow-x: hidden;
+}
+
+::selection {
+  background: var(--primary);
+  color: #fff;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+}
+::-webkit-scrollbar-track {
+  background: var(--background);
+}
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, var(--primary), var(--electric));
+  border-radius: 8px;
+}
+
+/* --- Reusable utility classes --- */
+
+.glass {
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+.text-gradient {
+  background: linear-gradient(
+    92deg,
+    var(--primary-soft) 0%,
+    var(--electric) 50%,
+    var(--cyan) 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.glow-primary {
+  box-shadow: 0 0 40px -8px var(--glow-primary);
+}
+
+.section-pad {
+  padding: 7rem 1.5rem;
+}
+
+/* Animated aurora background used behind sections */
+.aurora {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.aurora::before,
+.aurora::after {
+  content: "";
+  position: absolute;
+  width: 55vw;
+  height: 55vw;
+  border-radius: 50%;
+  filter: blur(120px);
+  opacity: 0.22;
+  animation: aurora-drift 22s ease-in-out infinite alternate;
+}
+.aurora::before {
+  background: var(--primary);
+  top: -20%;
+  left: -10%;
+}
+.aurora::after {
+  background: var(--electric);
+  bottom: -25%;
+  right: -10%;
+  animation-delay: -11s;
+}
+
+@keyframes aurora-drift {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(8vw, 6vh, 0) scale(1.15);
+  }
+  100% {
+    transform: translate3d(-6vw, -4vh, 0) scale(0.95);
+  }
+}
+
+/* Slow spin for orbiting skill rings */
+@keyframes orbit-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes float-soft {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-12px);
+  }
+}
+
+.animate-float-soft {
+  animation: float-soft 6s ease-in-out infinite;
+}
+
+/* Marquee for tech stack strip */
+@keyframes marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+.animate-marquee {
+  animation: marquee 40s linear infinite;
+}
+.animate-marquee:hover {
+  animation-play-state: paused;
+}
+
+/* Hide native cursor when custom cursor is active (desktop only) */
+@media (pointer: fine) {
+  body.custom-cursor-active,
+  body.custom-cursor-active a,
+  body.custom-cursor-active button {
+    cursor: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aurora::before,
+  .aurora::after,
+  .animate-float-soft,
+  .animate-marquee {
+    animation: none !important;
+  }
+  html {
+    scroll-behavior: auto;
+  }
+}
