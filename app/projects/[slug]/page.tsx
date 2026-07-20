@@ -9,6 +9,8 @@ import {
   Lightbulb,
   Rocket,
   Clock,
+  MousePointerClick,
+  Target,
 } from "lucide-react";
 import { Github } from "@/components/ui/BrandIcons";
 import { getProject, projects } from "@/lib/data/projects";
@@ -142,6 +144,37 @@ export default async function ProjectPage({ params }: Props) {
                 ))}
               </ul>
             </Block>
+
+            {(project.howToUse || project.useCases) && (
+              <div className="grid gap-6 md:grid-cols-2">
+                {project.howToUse && (
+                  <Block title="How to Use" icon={MousePointerClick}>
+                    <ol className="space-y-2">
+                      {project.howToUse.map((step, i) => (
+                        <li key={step} className="flex items-start gap-2">
+                          <span className="shrink-0 font-semibold text-[var(--primary-soft)]">
+                            {i + 1}.
+                          </span>
+                          {step}
+                        </li>
+                      ))}
+                    </ol>
+                  </Block>
+                )}
+                {project.useCases && (
+                  <Block title="Where to Use It" icon={Target}>
+                    <ul className="space-y-2">
+                      {project.useCases.map((u) => (
+                        <li key={u} className="flex items-start gap-2">
+                          <Target size={14} className="mt-0.5 shrink-0 text-[var(--primary-soft)]" />
+                          {u}
+                        </li>
+                      ))}
+                    </ul>
+                  </Block>
+                )}
+              </div>
+            )}
 
             <Block title="Architecture">{project.architecture}</Block>
 

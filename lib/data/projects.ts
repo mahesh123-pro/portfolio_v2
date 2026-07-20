@@ -19,6 +19,8 @@ export type Project = {
   lessons: string[];
   future: string[];
   screenshots: string[];
+  howToUse?: string[];
+  useCases?: string[];
 };
 
 export const projects: Project[] = [
@@ -165,6 +167,102 @@ export const projects: Project[] = [
     ],
     future: ["Blog with MDX case studies", "AI assistant trained on my project history"],
     screenshots: ["/images/project-uiux.png", "/images/work-4.png"],
+  },
+  {
+    slug: "freelancer-crm",
+    title: "Freelancer CRM",
+    tagline: "Production-grade CRM taking freelancers from lead to payment — live as LancerFlow",
+    image: "/images/project-freelancer-crm.png",
+    tech: ["Next.js", "TypeScript", "Express", "MongoDB", "Turborepo", "pnpm"],
+    github: "https://github.com/mahesh123-pro",
+    live: "https://freelancer-crm-ten.vercel.app/login",
+    featured: true,
+    accent: "#6366f1",
+    problem:
+      "Freelancers and small agencies juggle leads, quotes, projects, invoices, and payments across five different tools — deals slip through the cracks and getting paid means manual follow-up.",
+    solution:
+      "A single CRM covering the full freelance workflow: leads → quotes → projects → invoices → payments. Designed as a real SaaS product with an 18-phase spec, multi-tenant workspaces, and role-based access from day one.",
+    features: [
+      "Lead and client pipeline with stage tracking",
+      "Versioned quotes and invoices — sent documents are immutable",
+      "Integer-based money math (paise) to eliminate rounding bugs",
+      "Multi-tenant workspaces with owner/admin/member roles",
+      "One declarative RBAC permission matrix shared across the stack",
+      "Consistent API envelope with typed error codes",
+    ],
+    architecture:
+      "Turborepo monorepo: Express + TypeScript REST API, Next.js frontend, and a shared package holding enums, the RBAC matrix, and money utilities as a single source of truth. Every business query flows through a base repository scoped by workspace ID; MongoDB transactions guard multi-document writes.",
+    results:
+      "Foundations milestone shipped with full test coverage of the shared domain layer; auth, workspaces, and the leads pipeline in active development against approved phase specs.",
+    timeline: "Ongoing — 18-phase roadmap with phase-gate approvals",
+    lessons: [
+      "Writing the spec before the code — every phase is an approved design doc, which kills scope drift.",
+      "Putting enums, permissions, and money math in one shared package prevents the frontend and API from ever disagreeing.",
+    ],
+    future: [
+      "PDF generation and email delivery for quotes and invoices",
+      "Dashboard with revenue analytics and payment reminders",
+    ],
+    screenshots: ["/images/project-freelancer-crm.png", "/images/work-2.png"],
+    howToUse: [
+      "Open the live app (LancerFlow) and create your account, then sign in",
+      "Set up your workspace and invite teammates with owner, admin, or member roles",
+      "Add leads as enquiries come in and move them through the pipeline stages",
+      "Convert a won lead into a client, then create a quote with line items",
+      "Turn accepted quotes into projects and invoices, and record payments as they arrive",
+    ],
+    useCases: [
+      "Freelancers who want leads, quotes, invoices, and payments in one tool instead of five",
+      "Small agencies and studios managing multiple clients and projects at once",
+      "Independent consultants who need versioned, immutable quotes and invoices for their records",
+      "Any solo business tired of chasing payments through spreadsheets and email threads",
+    ],
+  },
+  {
+    slug: "focus-ring",
+    title: "Focus Ring",
+    tagline: "A beautifully minimal pomodoro timer for deep work",
+    image: "/images/project-focus-ring.png",
+    tech: ["JavaScript", "HTML", "CSS", "GitHub Actions", "GitHub Pages"],
+    github: "https://github.com/mahesh123-pro/focus-ring",
+    live: "https://mahesh123-pro.github.io/focus-ring/",
+    featured: false,
+    accent: "#ff6b6b",
+    problem:
+      "Most pomodoro apps bury a simple timer under accounts, subscriptions, and cluttered UI — all you want is to start a focus session in one click.",
+    solution:
+      "Focus Ring is a zero-dependency pomodoro timer with an animated progress ring, focus/short-break/long-break modes, and a calm ambient design — it loads instantly and stays out of your way.",
+    features: [
+      "Animated SVG progress ring synced to the countdown",
+      "Focus, short break, and long break modes with auto-cycling",
+      "Configurable session lengths via a settings panel",
+      "Ambient gradient design with zero framework overhead",
+      "Deployed automatically to GitHub Pages on every push",
+    ],
+    architecture:
+      "Vanilla JavaScript, HTML, and CSS with no build step — a deliberate exercise in restraint. A GitHub Actions workflow deploys the static app to GitHub Pages on every push to main.",
+    results:
+      "Live and free to use — instant load with a perfect Lighthouse performance score, and a daily driver for my own focus sessions.",
+    timeline: "Weekend build, refined over iterations",
+    lessons: [
+      "No-framework builds sharpen fundamentals — state management and DOM updates by hand make you appreciate what frameworks solve.",
+      "Small finished projects beat large unfinished ones for demonstrating craft.",
+    ],
+    future: ["Session stats and streaks stored locally", "Optional ambient soundscapes"],
+    screenshots: ["/images/project-focus-ring.png"],
+    howToUse: [
+      "Open the live link — no install, no sign-up, it works instantly in any browser",
+      "Pick a mode: Focus (25 min), Short Break, or Long Break",
+      "Press Start and work until the ring completes — use the side buttons to reset or skip",
+      "Adjust session lengths anytime from the settings (gear) icon",
+      "Watch your Today, Day Streak, and All-Time counters grow as you finish sessions",
+    ],
+    useCases: [
+      "Deep work sprints when coding, writing, or designing",
+      "Students studying for exams with structured break cycles",
+      "Remote workers who want a visual timer on a second screen",
+      "Anyone using the Pomodoro technique without wanting another account or app install",
+    ],
   },
   {
     slug: "cloud-deployments",
