@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { Float, Text } from "@react-three/drei";
 import * as THREE from "three";
@@ -148,19 +148,49 @@ function CameraRig() {
 }
 
 export default function HeroScene() {
+  const wrap = useRef<HTMLDivElement>(null);
+  // Rendering only while the hero is on screen — otherwise this canvas burns
+  // a full 60fps for the entire length of the page.
+  const [visible, setVisible] = useState(true);
+  // Phones get a lighter scene; the particle field dominates the frame cost.
+  const [compact, setCompact] = useState(false);
+  const [enabled, setEnabled] = useState(true);
+
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setEnabled(false);
+      return;
+    }
+    setCompact(window.matchMedia("(max-width: 767px)").matches);
+
+    const el = wrap.current;
+    if (!el) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => setVisible(entry.isIntersecting),
+      { threshold: 0 }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  if (!enabled) return null;
+
   return (
-    <Canvas
-      className="!absolute inset-0"
-      camera={{ position: [0, 0, 8], fov: 50 }}
-      dpr={[1, 1.5]}
-      gl={{ antialias: false, powerPreference: "high-performance", preserveDrawingBuffer: true }}
-    >
-      <ambientLight intensity={0.4} />
-      <MovingLights />
-      <Particles />
-      <CoreShape />
-      <FloatingTech />
-      <CameraRig />
-    </Canvas>
+    <div ref={wrap} className="absolute inset-0">
+      <Canvas
+        className="!absolute inset-0"
+        camera={{ position: [0, 0, 8], fov: 50 }}
+        dpr={[1, compact ? 1.25 : 1.5]}
+        frameloop={visible ? "always" : "never"}
+        gl={{ antialias: false, powerPreference: "high-performance", preserveDrawingBuffer: true }}
+      >
+        <ambientLight intensity={0.4} />
+        <MovingLights />
+        <Particles count={compact ? 600 : 1600} />
+        <CoreShape />
+        {!compact && <FloatingTech />}
+        <CameraRig />
+      </Canvas>
+    </div>
   );
 }

@@ -8,6 +8,7 @@ import { Github, Linkedin, Twitter } from "@/components/ui/BrandIcons";
 import MagneticButton from "@/components/ui/MagneticButton";
 import TextReveal from "@/components/ui/TextReveal";
 import { siteConfig } from "@/lib/config";
+import { trustPoints } from "@/lib/data/services";
 
 const HeroScene = dynamic(() => import("@/components/three/HeroScene"), {
   ssr: false,
@@ -54,36 +55,41 @@ export default function Hero() {
       {/* Layer 2: copy */}
       <div className="relative z-10 mx-auto w-full max-w-6xl px-6 pt-28 pb-16 lg:pt-0">
         <div className="max-w-2xl">
-          <motion.p
+          <motion.div
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 1.5, duration: 0.6 }}
-            className="mb-4 text-xs font-medium uppercase tracking-[0.35em] text-[var(--cyan)]"
+            transition={{ delay: 1.4, duration: 0.6 }}
+            className="mb-6 inline-flex items-center gap-2.5 rounded-full border border-[var(--glass-border)] bg-[var(--glass)] px-4 py-1.5 text-xs font-medium backdrop-blur-md"
           >
-            Welcome to my universe
-          </motion.p>
+            <span className="pulse-dot" aria-hidden />
+            <span className="text-[var(--muted)]">Available for freelance projects</span>
+            <span className="text-[var(--glass-border)]">|</span>
+            <span className="text-[var(--cyan)]">Replies in 24h</span>
+          </motion.div>
 
           <TextReveal
             as="h1"
-            text="Mahesh Kumar"
+            text="I build products your customers actually enjoy using."
             delay={1.6}
-            className="font-display text-5xl font-bold leading-tight sm:text-6xl md:text-7xl"
+            className="font-display text-4xl font-bold leading-[1.1] sm:text-5xl md:text-6xl"
           />
 
           <motion.h2
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 2.0, duration: 0.7 }}
-            className="mt-4 font-display text-lg font-medium sm:text-xl"
+            className="mt-5 font-display text-base font-medium sm:text-lg"
           >
-            <span className="text-gradient">{siteConfig.role}</span>
+            <span className="text-gradient-animated">
+              Mahesh Kumar — {siteConfig.role}
+            </span>
           </motion.h2>
 
           <motion.p
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 2.2, duration: 0.7 }}
-            className="mt-5 max-w-xl text-[var(--muted)]"
+            className="mt-4 max-w-xl leading-relaxed text-[var(--muted)]"
           >
             {siteConfig.description}
           </motion.p>
@@ -94,22 +100,43 @@ export default function Hero() {
             transition={{ delay: 2.4, duration: 0.7 }}
             className="mt-8 flex flex-wrap items-center gap-4"
           >
-            <MagneticButton href="#projects">
-              View Projects <ArrowRight size={16} />
+            <MagneticButton href="#contact">
+              Start a project <ArrowRight size={16} />
             </MagneticButton>
-            <MagneticButton href={siteConfig.resumePath} download variant="ghost">
-              <FileDown size={16} /> Download Resume
+            <MagneticButton href="#projects" variant="ghost">
+              See my work
             </MagneticButton>
-            <MagneticButton href="#contact" variant="ghost">
-              Contact Me
-            </MagneticButton>
+            <a
+              href={siteConfig.resumePath}
+              download
+              className="inline-flex items-center gap-2 text-sm text-[var(--muted)] transition-colors hover:text-[var(--cyan)]"
+            >
+              <FileDown size={15} /> Resume
+            </a>
           </motion.div>
+
+          {/* Trust strip */}
+          <motion.dl
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 2.6, duration: 0.7 }}
+            className="mt-10 grid max-w-lg grid-cols-2 gap-x-6 gap-y-5 border-t border-[var(--glass-border)] pt-7 sm:grid-cols-4"
+          >
+            {trustPoints.map((p) => (
+              <div key={p.label}>
+                <dt className="font-display text-2xl font-bold text-gradient">{p.value}</dt>
+                <dd className="mt-0.5 text-[11px] uppercase tracking-wider text-[var(--muted)]">
+                  {p.label}
+                </dd>
+              </div>
+            ))}
+          </motion.dl>
 
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            transition={{ delay: 2.7, duration: 0.8 }}
-            className="mt-10 flex items-center gap-4"
+            transition={{ delay: 2.8, duration: 0.8 }}
+            className="mt-8 flex items-center gap-4"
           >
             {socials.map((s) => (
               <a

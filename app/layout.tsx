@@ -5,6 +5,7 @@ import LenisProvider from "@/components/providers/LenisProvider";
 import CustomCursor from "@/components/ui/CustomCursor";
 import CommandPalette from "@/components/ui/CommandPalette";
 import BackToTop from "@/components/ui/BackToTop";
+import ScrollProgress from "@/components/ui/ScrollProgress";
 import { siteConfig } from "@/lib/config";
 
 const inter = Inter({
@@ -85,6 +86,7 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }}
         />
         <LenisProvider>
+          <ScrollProgress />
           {children}
           <CustomCursor />
           <CommandPalette />
