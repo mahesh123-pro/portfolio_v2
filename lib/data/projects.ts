@@ -1,9 +1,42 @@
 // Featured projects + full case-study content for /projects/[slug] pages.
 
+// Domains group the work by the kind of problem it solves, so a visitor can
+// jump straight to the category that matches their own project.
+export const DOMAINS = [
+  {
+    id: "saas",
+    label: "SaaS & Platforms",
+    description: "Multi-user products with accounts, roles, and business workflows.",
+  },
+  {
+    id: "ecommerce",
+    label: "E-Commerce & Brand Sites",
+    description: "Storefronts and brand presences built to sell and capture leads.",
+  },
+  {
+    id: "agritech",
+    label: "AgriTech & IoT",
+    description: "Field data, sensors, and tools built for on-the-ground users.",
+  },
+  {
+    id: "cloud-ai",
+    label: "Cloud, DevOps & AI",
+    description: "Infrastructure, delivery pipelines, and applied AI work.",
+  },
+  {
+    id: "tools",
+    label: "Creative & Developer Tools",
+    description: "Focused tools and interactive experiences built for craft.",
+  },
+] as const;
+
+export type DomainId = (typeof DOMAINS)[number]["id"];
+
 export type Project = {
   slug: string;
   title: string;
   tagline: string;
+  domain: DomainId;
   image: string;
   tech: string[];
   github?: string;
@@ -27,48 +60,50 @@ export const projects: Project[] = [
   {
     slug: "prolance",
     title: "Prolance",
-    tagline: "Freelance services marketplace connecting clients with creators",
-    image: "/images/project-prolance.png",
-    tech: ["React", "Node.js", "Express", "MongoDB", "Tailwind", "Razorpay"],
-    github: "https://github.com/mahesh123-pro",
-    live: "",
+    tagline: "Tech career networking platform connecting students, professionals, and startups",
+    domain: "saas",
+    image: "/images/shot-prolance.webp",
+    tech: ["Next.js", "React", "TypeScript", "Node.js", "MongoDB", "Tailwind"],
+    github: "https://github.com/mahesh123-pro/prolanceWebsite",
+    live: "https://prolance-website-frontend-99.vercel.app",
     featured: true,
     accent: "#7c3aed",
     problem:
-      "Independent creators offering services like web development, design, and video editing had no simple platform to showcase offerings, receive orders, and get paid — most relied on scattered WhatsApp chats and manual invoicing.",
+      "Student developers and early-career engineers struggle to reach the startups that would hire them, while small teams have no efficient way to surface genuinely matched talent. Both sides fall back on cold outreach that mostly goes unanswered.",
     solution:
-      "Prolance is a full marketplace where creators publish service listings with tiered pricing, clients place and track orders, and payments flow through an integrated gateway. An admin dashboard manages disputes, categories, and payouts.",
+      "Prolance is an exclusive networking hub built around matching rather than broadcasting: profiles carry verified skills, startups post roles, and a skills analyzer scores fit so both sides see a short list of relevant matches instead of an endless feed.",
     features: [
-      "Service listings with tiered packages and media galleries",
-      "Order lifecycle: request → in progress → delivery → review",
-      "Secure payment integration with order escrow flow",
-      "Realtime chat between client and freelancer",
-      "Reviews, ratings, and seller levels",
-      "Admin dashboard with analytics",
+      "Skill-matched job discovery for student and early-career developers",
+      "Startup role posting with candidate fit scoring",
+      "Community feed, events, and curated learning resources",
+      "Profile skill analysis that surfaces match percentage",
+      "Direct messaging and notifications between members",
+      "Light and dark themes across the whole product",
     ],
     architecture:
-      "React SPA frontend with a Node.js/Express REST API and MongoDB. JWT auth with role-based access (client, seller, admin). Media stored on cloud object storage; payments handled via gateway webhooks that drive order state transitions.",
+      "Next.js App Router frontend in TypeScript with Tailwind and Shadcn UI, backed by an Express/Node.js API and MongoDB. Auth is JWT-based with role separation for members, recruiters, and admins; the frontend deploys to Vercel.",
     results:
-      "Launched as a working product with real service categories (web development, design, photo/video editing) and an end-to-end order flow, cutting manual coordination to zero for onboarded creators.",
+      "Shipped as a working MVP with the full networking surface live — profiles, jobs, events, community, and resources — running publicly on Vercel.",
     timeline: "3 months — solo design, development, and deployment",
     lessons: [
-      "Payment webhooks need idempotency — duplicate events broke order states until I added event de-duplication.",
-      "Modeling the order state machine explicitly up front made the UI dramatically simpler.",
+      "Matching quality beats feed volume — showing five relevant roles converted better than showing fifty.",
+      "Scaffolding the whole information architecture before styling kept the product coherent as sections were added.",
     ],
     future: [
-      "Seller analytics dashboard with earnings projections",
-      "AI-assisted service description writing",
+      "Recruiter analytics on candidate pipelines",
+      "AI-assisted profile and pitch writing",
     ],
-    screenshots: ["/images/project-prolance.png", "/images/work-1.png", "/images/work-2.png"],
+    screenshots: ["/images/shot-prolance.webp"],
   },
   {
     slug: "visaensure",
     title: "VisaEnsure",
     tagline: "Immigration operations platform for a visa consultancy",
-    image: "/images/project-visaensure.png",
+    domain: "saas",
+    image: "/images/shot-visaensure.webp",
     tech: ["Next.js", "TypeScript", "Node.js", "MongoDB", "Tailwind"],
-    github: "https://github.com/mahesh123-pro",
-    live: "",
+    github: "https://github.com/mahesh123-pro/visaensure",
+    live: "https://visaensure.vercel.app",
     featured: true,
     accent: "#3b82f6",
     problem:
@@ -96,13 +131,14 @@ export const projects: Project[] = [
       "AI document verification and data extraction",
       "WhatsApp integration for client notifications",
     ],
-    screenshots: ["/images/project-visaensure.png", "/images/work-3.png"],
+    screenshots: ["/images/shot-visaensure.webp"],
   },
   {
     slug: "manakrishi",
     title: "ManaKrishi",
     tagline: "Agri-tech platform helping farmers access market insights",
-    image: "/images/project-drone.png",
+    domain: "agritech",
+    image: "/images/shot-manakrishi.webp",
     tech: ["React", "Node.js", "Firebase", "IoT", "Chart.js"],
     github: "https://github.com/mahesh123-pro",
     live: "",
@@ -132,16 +168,17 @@ export const projects: Project[] = [
       "AI crop disease detection from phone photos",
       "Voice-first interface in regional languages",
     ],
-    screenshots: ["/images/project-drone.png", "/images/project-ai.png"],
+    screenshots: ["/images/shot-manakrishi.webp"],
   },
   {
     slug: "portfolio",
     title: "This Portfolio",
     tagline: "Interactive 3D portfolio built with Next.js and Three.js",
-    image: "/images/project-uiux.png",
+    domain: "tools",
+    image: "/images/shot-portfolio.webp",
     tech: ["Next.js", "TypeScript", "Three.js", "R3F", "GSAP", "Framer Motion", "Tailwind"],
-    github: "https://github.com/mahesh123-pro",
-    live: "",
+    github: "https://github.com/mahesh123-pro/portfolio_v2",
+    live: "https://portfolio-v2-kappa-ebon.vercel.app",
     featured: true,
     accent: "#22d3ee",
     problem:
@@ -166,13 +203,14 @@ export const projects: Project[] = [
       "Centralizing content in data files makes a 'living' portfolio actually maintainable.",
     ],
     future: ["Blog with MDX case studies", "AI assistant trained on my project history"],
-    screenshots: ["/images/project-uiux.png", "/images/work-4.png"],
+    screenshots: ["/images/shot-portfolio.webp"],
   },
   {
     slug: "freelancer-crm",
     title: "Freelancer CRM",
     tagline: "Production-grade CRM taking freelancers from lead to payment — live as LancerFlow",
-    image: "/images/project-freelancer-crm.png",
+    domain: "saas",
+    image: "/images/shot-freelancer-crm.webp",
     tech: ["Next.js", "TypeScript", "Express", "MongoDB", "Turborepo", "pnpm"],
     github: "https://github.com/mahesh123-pro",
     live: "https://freelancer-crm-ten.vercel.app/login",
@@ -203,7 +241,7 @@ export const projects: Project[] = [
       "PDF generation and email delivery for quotes and invoices",
       "Dashboard with revenue analytics and payment reminders",
     ],
-    screenshots: ["/images/project-freelancer-crm.png", "/images/work-2.png"],
+    screenshots: ["/images/shot-freelancer-crm.webp"],
     howToUse: [
       "Open the live app (LancerFlow) and create your account, then sign in",
       "Set up your workspace and invite teammates with owner, admin, or member roles",
@@ -222,11 +260,12 @@ export const projects: Project[] = [
     slug: "focus-ring",
     title: "Focus Ring",
     tagline: "A beautifully minimal pomodoro timer for deep work",
-    image: "/images/project-focus-ring.png",
+    domain: "tools",
+    image: "/images/shot-focus-ring.webp",
     tech: ["JavaScript", "HTML", "CSS", "GitHub Actions", "GitHub Pages"],
     github: "https://github.com/mahesh123-pro/focus-ring",
     live: "https://mahesh123-pro.github.io/focus-ring/",
-    featured: false,
+    featured: true,
     accent: "#ff6b6b",
     problem:
       "Most pomodoro apps bury a simple timer under accounts, subscriptions, and cluttered UI — all you want is to start a focus session in one click.",
@@ -249,7 +288,7 @@ export const projects: Project[] = [
       "Small finished projects beat large unfinished ones for demonstrating craft.",
     ],
     future: ["Session stats and streaks stored locally", "Optional ambient soundscapes"],
-    screenshots: ["/images/project-focus-ring.png"],
+    screenshots: ["/images/shot-focus-ring.webp"],
     howToUse: [
       "Open the live link — no install, no sign-up, it works instantly in any browser",
       "Pick a mode: Focus (25 min), Short Break, or Long Break",
@@ -265,10 +304,127 @@ export const projects: Project[] = [
     ],
   },
   {
+    slug: "elegance-events",
+    title: "Elegance Events",
+    tagline: "Lead-generation website for a premium event management agency",
+    domain: "ecommerce",
+    image: "/images/shot-elegance-events.webp",
+    tech: ["React", "Vite", "Tailwind", "Framer Motion", "Node.js", "MongoDB"],
+    github: "https://github.com/mahesh123-pro/Event-Management-",
+    live: "https://event-management-nine-chi.vercel.app",
+    featured: true,
+    accent: "#d4af37",
+    problem:
+      "A premium event management agency was losing enquiries to competitors with better-looking websites. Their existing presence didn't convey luxury, and every enquiry arrived as an untracked email.",
+    solution:
+      "A gold-and-cream luxury website built to convert: a filterable portfolio gallery, animated service breakdowns, and an enquiry system that stores every lead in a database with a secure admin console to manage them.",
+    features: [
+      "Premium gold and cream theme with Playfair Display typography",
+      "Filterable gallery of past events",
+      "Animated service sections with smooth scroll effects",
+      "Enquiry form with backend storage — no more lost emails",
+      "Secure admin dashboard for enquiries and gallery assets",
+      "Fully responsive across mobile, tablet, and desktop",
+    ],
+    architecture:
+      "React (Vite) frontend with Tailwind CSS, Framer Motion, and Lucide icons, backed by a Node.js API and MongoDB for enquiries and gallery content. Admin routes sit behind authentication; the frontend deploys to Vercel.",
+    results:
+      "The agency now has a presence that matches the events they run, and every enquiry lands in one dashboard instead of a shared inbox.",
+    timeline: "Client project — designed, built, and deployed end to end",
+    lessons: [
+      "For luxury brands, typography and whitespace do more selling than any feature list.",
+      "An admin console is what turns a brochure site into a tool the client actually opens daily.",
+    ],
+    future: ["Automated enquiry email notifications", "Package builder with instant quote estimates"],
+    screenshots: ["/images/shot-elegance-events.webp"],
+    useCases: [
+      "Event agencies that need a portfolio site which also captures leads",
+      "Any service business where the website has to look as premium as the service",
+    ],
+  },
+  {
+    slug: "krishiunnati",
+    title: "KrishiUnnati",
+    tagline: "Premium organic farm storefront with a full product catalogue",
+    domain: "ecommerce",
+    image: "/images/shot-krishiunnati.webp",
+    tech: ["Next.js", "TypeScript", "Tailwind", "Vercel"],
+    github: "https://github.com/mahesh123-pro/krishiUnnati01",
+    live: "https://krishi-unnati01.vercel.app",
+    featured: true,
+    accent: "#34d399",
+    problem:
+      "An organic farm selling heritage rice, cold-pressed oils, and stone-ground spices had no way to sell online — buyers had to call, and the brand story that justified premium pricing was never told.",
+    solution:
+      "A storefront that leads with the story: curated collections, a bespoke gifting flow, and product pages that explain the farming method behind each item — designed so the provenance sells the price.",
+    features: [
+      "Curated collections — rice, spices, millets, wooden-ghani oils, groceries",
+      "Product catalogue with cart and bespoke gifting flow",
+      "Farm story and provenance pages supporting premium positioning",
+      "Trending and latest-harvest merchandising sections",
+      "Responsive editorial layout with warm, natural design language",
+    ],
+    architecture:
+      "Next.js and TypeScript with Tailwind CSS, deployed on Vercel. Catalogue content is data-driven so the farm can add seasonal harvests without touching layout code.",
+    results:
+      "The farm moved from phone-only orders to an online storefront that presents its heritage products the way a premium brand should.",
+    timeline: "Client project — full design and build",
+    lessons: [
+      "For provenance-led products, the story pages convert better than the product grid.",
+      "Warm, editorial design beats generic e-commerce templates when the price point is premium.",
+    ],
+    future: ["Payment gateway and order tracking", "Subscription boxes for seasonal harvests"],
+    screenshots: ["/images/shot-krishiunnati.webp"],
+    useCases: [
+      "Farms and artisanal producers selling direct to consumers",
+      "Premium D2C brands where provenance justifies the price",
+    ],
+  },
+  {
+    slug: "harish-reddy-portfolio",
+    title: "Harish Reddy — Personal Brand Site",
+    tagline: "Executive personal site for the founder of VisaEnsure",
+    domain: "ecommerce",
+    image: "/images/shot-harish-portfolio.webp",
+    tech: ["Next.js", "TypeScript", "Tailwind", "Framer Motion"],
+    github: "https://github.com/mahesh123-pro/harsha_portfolio",
+    live: "https://harsha-portfolio-nine-kappa.vercel.app",
+    featured: true,
+    accent: "#0ea5e9",
+    problem:
+      "A global mobility strategist with 14+ years of experience had all his credibility locked inside his company's brand. Prospective clients researching him personally found nothing that conveyed his track record.",
+    solution:
+      "An executive personal site built around proof: animated counters for years, cases, countries, and university partners, plus destination coverage, success stories, and a direct consultation booking path.",
+    features: [
+      "Credibility-first hero with headline metrics",
+      "Animated achievement counters — consultations, success rate, destinations",
+      "Destination network and expertise breakdowns",
+      "Success stories and insights sections",
+      "Prominent 'Book Executive Consultation' conversion path",
+      "Polished motion design throughout",
+    ],
+    architecture:
+      "Next.js App Router with TypeScript, Tailwind CSS, and Framer Motion for scroll-driven animation. Content is data-driven so achievements and destinations update without layout changes. Deployed on Vercel.",
+    results:
+      "The founder now has a personal presence that establishes authority before the first call, separate from the company site.",
+    timeline: "Client project — concept to deployment",
+    lessons: [
+      "Personal brand sites live or die on specific numbers — vague authority claims convince nobody.",
+      "One clear conversion path beats five competing calls to action.",
+    ],
+    future: ["Case-study detail pages per destination", "Integrated consultation scheduling"],
+    screenshots: ["/images/shot-harish-portfolio.webp"],
+    useCases: [
+      "Founders and consultants who need authority separate from their company brand",
+      "Any expert whose sales process starts with a prospect googling their name",
+    ],
+  },
+  {
     slug: "cloud-deployments",
     title: "Cloud Infrastructure Projects",
     tagline: "Production deployments and automation on AWS and Azure",
-    image: "/images/project-content.png",
+    domain: "cloud-ai",
+    image: "/images/shot-cloud-deployments.webp",
     tech: ["AWS", "Azure", "GitHub Actions", "Docker", "Nginx"],
     github: "https://github.com/mahesh123-pro",
     live: "",
@@ -293,13 +449,14 @@ export const projects: Project[] = [
       "Boring, repeatable deployments are a feature clients feel immediately.",
     ],
     future: ["Terraform modules for repeatable client infrastructure"],
-    screenshots: ["/images/project-content.png"],
+    screenshots: ["/images/shot-cloud-deployments.webp"],
   },
   {
     slug: "ai-experiments",
     title: "AI Experiments",
     tagline: "LLM-powered tools and AI integrations",
-    image: "/images/project-ai.png",
+    domain: "cloud-ai",
+    image: "/images/shot-ai-experiments.webp",
     tech: ["Python", "LLM APIs", "Node.js", "React"],
     github: "https://github.com/mahesh123-pro",
     live: "",
@@ -323,7 +480,7 @@ export const projects: Project[] = [
       "Prompt pipelines need the same rigor as code — versioning, evals, and fallbacks.",
     ],
     future: ["Agentic workflows for operations automation"],
-    screenshots: ["/images/project-ai.png"],
+    screenshots: ["/images/shot-ai-experiments.webp"],
   },
 ];
 

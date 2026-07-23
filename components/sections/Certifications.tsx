@@ -12,21 +12,22 @@ export default function Certifications() {
       <div className="mx-auto max-w-6xl">
         <SectionHeading
           eyebrow="Certifications"
+          index="09"
           title="Credentials that back the craft"
         />
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {certifications.map((cert, i) => (
             <GlassCard key={cert.title} delay={i * 0.06} className="overflow-hidden">
               {cert.image ? (
-                <div className="relative h-36 w-full">
+                // 16:9 matches the badge artwork, so nothing gets cropped away.
+                <div className="relative aspect-[16/9] w-full">
                   <Image
                     src={cert.image}
-                    alt={`${cert.title} certificate`}
+                    alt={`${cert.title} — ${cert.issuer}`}
                     fill
                     sizes="(min-width: 1024px) 30vw, 90vw"
-                    className="object-cover opacity-90"
+                    className="object-cover"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[var(--background)] to-transparent" />
                 </div>
               ) : (
                 <div

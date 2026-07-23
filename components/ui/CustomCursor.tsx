@@ -13,6 +13,7 @@ export default function CustomCursor() {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (!finePointer || reduced) return;
 
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setEnabled(true);
     document.body.classList.add("custom-cursor-active");
 

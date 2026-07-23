@@ -20,7 +20,7 @@ export default function Footer() {
           <div className="flex items-center gap-2">
             <Image src="/images/logo-mk.png" alt="MK logo" width={32} height={32} className="rounded-lg" />
             <span className="font-display text-sm font-semibold">
-              Mahesh<span className="text-[var(--cyan)]">.dev</span>
+              Mahesh<span className="text-[var(--cyan)]">.tech</span>
             </span>
           </div>
           <p className="mt-3 max-w-xs text-sm text-[var(--muted)]">

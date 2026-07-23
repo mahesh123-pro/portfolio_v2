@@ -1,37 +1,40 @@
 "use client";
 
-import { useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { Float, Text } from "@react-three/drei";
 import * as THREE from "three";
+
+// Helper function to generate particle positions and colors outside of the render context.
+function generateParticles(count: number) {
+  const positions = new Float32Array(count * 3);
+  const colors = new Float32Array(count * 3);
+  const palette = [
+    new THREE.Color("#7c3aed"),
+    new THREE.Color("#3b82f6"),
+    new THREE.Color("#22d3ee"),
+    new THREE.Color("#a78bfa"),
+  ];
+  for (let i = 0; i < count; i++) {
+    const r = 6 + Math.random() * 10;
+    const theta = Math.random() * Math.PI * 2;
+    const phi = Math.acos(2 * Math.random() - 1);
+    positions[i * 3] = r * Math.sin(phi) * Math.cos(theta);
+    positions[i * 3 + 1] = (r * Math.sin(phi) * Math.sin(theta)) * 0.6;
+    positions[i * 3 + 2] = r * Math.cos(phi) - 4;
+    const c = palette[Math.floor(Math.random() * palette.length)];
+    colors[i * 3] = c.r;
+    colors[i * 3 + 1] = c.g;
+    colors[i * 3 + 2] = c.b;
+  }
+  return { positions, colors };
+}
 
 // Drifting particle field that leans toward the mouse.
 function Particles({ count = 1600 }: { count?: number }) {
   const ref = useRef<THREE.Points>(null);
 
-  const { positions, colors } = useMemo(() => {
-    const positions = new Float32Array(count * 3);
-    const colors = new Float32Array(count * 3);
-    const palette = [
-      new THREE.Color("#7c3aed"),
-      new THREE.Color("#3b82f6"),
-      new THREE.Color("#22d3ee"),
-      new THREE.Color("#a78bfa"),
-    ];
-    for (let i = 0; i < count; i++) {
-      const r = 6 + Math.random() * 10;
-      const theta = Math.random() * Math.PI * 2;
-      const phi = Math.acos(2 * Math.random() - 1);
-      positions[i * 3] = r * Math.sin(phi) * Math.cos(theta);
-      positions[i * 3 + 1] = (r * Math.sin(phi) * Math.sin(theta)) * 0.6;
-      positions[i * 3 + 2] = r * Math.cos(phi) - 4;
-      const c = palette[Math.floor(Math.random() * palette.length)];
-      colors[i * 3] = c.r;
-      colors[i * 3 + 1] = c.g;
-      colors[i * 3 + 2] = c.b;
-    }
-    return { positions, colors };
-  }, [count]);
+  const { positions, colors } = useMemo(() => generateParticles(count), [count]);
 
   useFrame((state, delta) => {
     if (!ref.current) return;
@@ -148,19 +151,50 @@ function CameraRig() {
 }
 
 export default function HeroScene() {
+  const wrap = useRef<HTMLDivElement>(null);
+  // Rendering only while the hero is on screen — otherwise this canvas burns
+  // a full 60fps for the entire length of the page.
+  const [visible, setVisible] = useState(true);
+  // Phones get a lighter scene; the particle field dominates the frame cost.
+  const [compact, setCompact] = useState(false);
+  const [enabled, setEnabled] = useState(true);
+
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setEnabled(false);
+      return;
+    }
+    setCompact(window.matchMedia("(max-width: 767px)").matches);
+
+    const el = wrap.current;
+    if (!el) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => setVisible(entry.isIntersecting),
+      { threshold: 0 }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  if (!enabled) return null;
+
   return (
-    <Canvas
-      className="!absolute inset-0"
-      camera={{ position: [0, 0, 8], fov: 50 }}
-      dpr={[1, 1.5]}
-      gl={{ antialias: false, powerPreference: "high-performance", preserveDrawingBuffer: true }}
-    >
-      <ambientLight intensity={0.4} />
-      <MovingLights />
-      <Particles />
-      <CoreShape />
-      <FloatingTech />
-      <CameraRig />
-    </Canvas>
+    <div ref={wrap} className="absolute inset-0">
+      <Canvas
+        className="!absolute inset-0"
+        camera={{ position: [0, 0, 8], fov: 50 }}
+        dpr={[1, compact ? 1.25 : 1.5]}
+        frameloop={visible ? "always" : "never"}
+        gl={{ antialias: false, powerPreference: "high-performance", preserveDrawingBuffer: true }}
+      >
+        <ambientLight intensity={0.4} />
+        <MovingLights />
+        <Particles count={compact ? 600 : 1600} />
+        <CoreShape />
+        {!compact && <FloatingTech />}
+        <CameraRig />
+      </Canvas>
+    </div>
   );
 }

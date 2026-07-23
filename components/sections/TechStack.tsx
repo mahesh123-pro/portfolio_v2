@@ -16,6 +16,7 @@ export default function TechStack() {
       <div className="mx-auto max-w-6xl">
         <SectionHeading
           eyebrow="Tech Stack"
+          index="10"
           title="Tools I speak fluently"
           description="Hover any technology to see how I use it."
         />

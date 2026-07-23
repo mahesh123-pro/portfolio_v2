@@ -20,27 +20,20 @@ function SkillSphere({
   const radius = 92;
   return (
     <motion.div
-      initial={{ opacity: 0, scale: 0.85 }}
-      whileInView={{ opacity: 1, scale: 1 }}
+      initial={{ opacity: 0, scale: 0.96, y: 20 }}
+      whileInView={{ opacity: 1, scale: 1, y: 0 }}
       viewport={{ once: true, margin: "-60px" }}
-      transition={{ duration: 0.6, delay }}
-      className="glass relative flex h-64 flex-col items-center justify-center overflow-hidden rounded-3xl p-4"
+      transition={{ duration: 0.5, delay, ease: [0.22, 1, 0.36, 1] }}
+      className="relative flex h-64 flex-col items-center justify-center overflow-hidden rounded-2xl border border-[var(--rule)] bg-[var(--glass)] p-4"
     >
-      {/* glow backdrop */}
+      {/* faint tint backdrop */}
       <div
-        className="absolute inset-0 opacity-20"
+        className="absolute inset-0 opacity-[0.09]"
         style={{ background: `radial-gradient(circle at 50% 50%, ${color}, transparent 70%)` }}
         aria-hidden
       />
       {/* core */}
-      <div
-        className="relative z-10 flex h-24 w-24 items-center justify-center rounded-full text-center font-display text-sm font-semibold"
-        style={{
-          background: `radial-gradient(circle at 35% 35%, ${color}44, transparent 75%)`,
-          border: `1px solid ${color}66`,
-          boxShadow: `0 0 34px -6px ${color}88`,
-        }}
-      >
+      <div className="display relative z-10 flex h-24 w-24 items-center justify-center rounded-full border border-[var(--rule)] bg-[var(--background)] text-center text-sm">
         {name}
       </div>
       {/* orbit ring */}
@@ -61,13 +54,8 @@ function SkillSphere({
             >
               {/* counter-spin keeps the label upright while the ring rotates */}
               <span
-                className="block whitespace-nowrap rounded-full px-2.5 py-1 text-[11px] font-medium"
-                style={{
-                  animation: "orbit-spin 26s linear infinite reverse",
-                  background: "var(--glass)",
-                  border: `1px solid ${color}55`,
-                  color,
-                }}
+                className="block whitespace-nowrap rounded-full border border-[var(--rule)] bg-[var(--background)] px-2.5 py-1 text-[11px] font-medium text-[var(--muted)]"
+                style={{ animation: "orbit-spin 26s linear infinite reverse" }}
               >
                 {skill}
               </span>
@@ -88,6 +76,7 @@ export default function Skills() {
       <div className="relative mx-auto max-w-6xl">
         <SectionHeading
           eyebrow="Skills"
+          index="07"
           title="My technology universe"
           description="Orbiting constellations of the tools I work with every day."
         />
@@ -98,7 +87,7 @@ export default function Skills() {
               name={cat.name}
               color={cat.color}
               skills={cat.skills}
-              delay={i * 0.08}
+              delay={Math.min(i * 0.06, 0.3)}
             />
           ))}
         </div>

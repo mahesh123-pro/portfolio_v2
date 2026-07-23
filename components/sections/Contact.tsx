@@ -57,6 +57,7 @@ export default function Contact() {
       <div className="mx-auto max-w-6xl">
         <SectionHeading
           eyebrow="Contact"
+          index="13"
           title="Let's build something together"
           description="Have a project, an opportunity, or just want to talk tech? My inbox is open."
         />
@@ -112,7 +113,7 @@ export default function Contact() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: "-60px" }}
             transition={{ duration: 0.6 }}
-            className="glass rounded-3xl p-8"
+            className="glass gradient-border rounded-3xl p-8"
           >
             <div className="grid gap-5 sm:grid-cols-2">
               <label className="flex flex-col gap-2 text-sm">

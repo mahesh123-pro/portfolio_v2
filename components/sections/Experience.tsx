@@ -12,6 +12,7 @@ export default function Experience() {
       <div className="mx-auto max-w-5xl">
         <SectionHeading
           eyebrow="Experience"
+          index="08"
           title="The journey so far"
           description="From college hackathons to leading production teams."
         />
@@ -38,11 +39,11 @@ export default function Experience() {
                     whileInView={{ opacity: 1, x: 0 }}
                     viewport={{ once: true, margin: "-80px" }}
                     transition={{ duration: 0.65 }}
-                    className={`ml-10 md:ml-0 md:w-[calc(50%-2.5rem)] ${
+                    className={`ml-10 w-[calc(100%-2.5rem)] md:ml-0 md:w-[calc(50%-2.5rem)] ${
                       left ? "md:mr-auto" : "md:ml-auto"
                     }`}
                   >
-                    <div className="glass overflow-hidden rounded-2xl transition-shadow hover:shadow-[0_0_50px_-12px_var(--glow-primary)]">
+                    <div className="glass gradient-border overflow-hidden rounded-2xl transition-shadow hover:shadow-[0_0_50px_-12px_var(--glow-primary)]">
                       {item.image && (
                         <div className="relative h-40 w-full">
                           <Image

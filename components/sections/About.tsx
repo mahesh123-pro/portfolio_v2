@@ -25,6 +25,7 @@ export default function About() {
       <div className="mx-auto max-w-6xl">
         <SectionHeading
           eyebrow="About Me"
+          index="01"
           title="Engineer. Leader. Builder."
           description="The story behind the code — who I am and what drives my work."
         />
@@ -32,14 +33,14 @@ export default function About() {
         <div className="grid gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
           {/* Portrait card */}
           <motion.div
-            initial={{ opacity: 0, x: -40 }}
+            initial={{ opacity: 0, x: -24 }}
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true, margin: "-80px" }}
-            transition={{ duration: 0.7 }}
+            transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
             className="relative"
           >
-            <div className="glass relative overflow-hidden rounded-3xl">
-              <div className="absolute inset-0 bg-gradient-to-tr from-[var(--primary)]/25 via-transparent to-[var(--cyan)]/20" />
+            {/* No frame or backing plate — just the photograph. */}
+            <div className="relative overflow-hidden rounded-2xl">
               <Image
                 src="/images/about-portrait.png"
                 alt="Portrait of Mahesh Kumar"
@@ -48,8 +49,8 @@ export default function About() {
                 className="h-auto w-full object-cover"
               />
             </div>
-            <div className="glass absolute -bottom-5 left-1/2 w-max -translate-x-1/2 rounded-full px-5 py-2 text-sm glow-primary">
-              <span className="text-gradient font-semibold">Tech Lead @ GKLT</span>
+            <div className="absolute -bottom-5 left-1/2 w-max -translate-x-1/2 rounded-full border border-[var(--rule)] bg-[var(--background)] px-5 py-2.5">
+              <span className="label">Tech Lead @ GKLT</span>
             </div>
           </motion.div>
 
@@ -61,7 +62,11 @@ export default function About() {
                 initial={{ opacity: 0, y: 24 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, margin: "-60px" }}
-                transition={{ duration: 0.6, delay: i * 0.12 }}
+                transition={{
+                  duration: 0.5,
+                  delay: Math.min(i * 0.1, 0.3),
+                  ease: [0.22, 1, 0.36, 1],
+                }}
                 className="leading-relaxed text-[var(--muted)]"
               >
                 {para}
@@ -70,11 +75,9 @@ export default function About() {
 
             <div className="mt-2 grid grid-cols-2 gap-4 sm:grid-cols-3">
               {personalInfo.map((info, i) => (
-                <GlassCard key={info.label} delay={i * 0.06} className="p-4">
-                  <p className="text-[11px] uppercase tracking-widest text-[var(--cyan)]">
-                    {info.label}
-                  </p>
-                  <p className="mt-1 text-sm font-medium">{info.value}</p>
+                <GlassCard key={info.label} delay={Math.min(i * 0.05, 0.3)} className="p-4">
+                  <p className="label">{info.label}</p>
+                  <p className="mt-1.5 text-sm font-medium">{info.value}</p>
                 </GlassCard>
               ))}
             </div>
@@ -92,11 +95,11 @@ export default function About() {
             {whatIDo.map((item, i) => {
               const Icon = iconMap[item.icon as keyof typeof iconMap] ?? Layers;
               return (
-                <GlassCard key={item.title} delay={i * 0.05} className="group p-6">
-                  <div className="mb-4 inline-flex rounded-xl bg-gradient-to-br from-[var(--primary)]/30 to-[var(--electric)]/20 p-3 text-[var(--primary-soft)] transition-transform duration-300 group-hover:scale-110 group-hover:text-[var(--cyan)]">
-                    <Icon size={22} />
+                <GlassCard key={item.title} delay={Math.min(i * 0.04, 0.3)} className="group p-6">
+                  <div className="mb-5 inline-flex rounded-xl border border-[var(--rule)] p-3 text-[var(--muted)] transition-colors duration-300 group-hover:text-[var(--primary-soft)]">
+                    <Icon size={20} />
                   </div>
-                  <h3 className="font-display text-base font-semibold">{item.title}</h3>
+                  <h3 className="display text-base">{item.title}</h3>
                   <p className="mt-2 text-sm leading-relaxed text-[var(--muted)]">
                     {item.description}
                   </p>
@@ -108,17 +111,16 @@ export default function About() {
 
         {/* Philosophy */}
         <motion.blockquote
-          initial={{ opacity: 0, scale: 0.96 }}
-          whileInView={{ opacity: 1, scale: 1 }}
+          initial={{ opacity: 0, y: 24 }}
+          whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: "-80px" }}
-          transition={{ duration: 0.7 }}
-          className="glass relative mx-auto mt-24 max-w-3xl rounded-3xl p-10 text-center glow-primary"
+          transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+          className="relative mx-auto mt-24 max-w-3xl rounded-2xl border border-[var(--rule)] bg-[var(--glass)] p-10 text-center sm:p-12"
         >
-          <Quote className="mx-auto mb-4 text-[var(--primary-soft)]" size={28} aria-hidden />
-          <p className="font-display text-xl font-medium leading-relaxed sm:text-2xl">
-            “{philosophy.quote}”
-          </p>
-          <footer className="mt-4 text-sm text-[var(--muted)]">— {philosophy.author}</footer>
+          <Quote className="mx-auto mb-6 text-[var(--primary-soft)]" size={24} aria-hidden />
+          <p className="display text-2xl sm:text-3xl">“{philosophy.quote}”</p>
+          <hr className="rule mx-auto mt-8 w-16" />
+          <footer className="label mt-5">— {philosophy.author}</footer>
         </motion.blockquote>
       </div>
     </section>
