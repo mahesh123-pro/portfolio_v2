@@ -5,8 +5,8 @@ export const siteConfig = {
   role: "Tech Lead | Full Stack Developer | Cloud Enthusiast | AI Explorer",
   company: "GKLT Global Solutions Pvt Ltd",
   location: "India",
-  email: "hrvisaensure@gmail.com",
-  url: "https://maheshkumar.dev", // update after deploying
+  email: "kolim5263@gmail.com",
+  url: "https://maheshkumar.tech", // update after deploying
   description:
     "I build scalable web applications, cloud-powered solutions, AI-driven experiences, and modern digital products that solve real-world problems.",
 
@@ -21,7 +21,7 @@ export const siteConfig = {
     github: "https://github.com/mahesh123-pro",
     linkedin: "https://www.linkedin.com/in/mahesh-kumar",
     twitter: "https://x.com/mahesh_kumar",
-    email: "mailto:hrvisaensure@gmail.com",
+    email: "mailto:kolim5263@gmail.com",
   },
 } as const;
 

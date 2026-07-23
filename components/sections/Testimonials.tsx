@@ -23,6 +23,7 @@ export default function Testimonials() {
       <div className="relative mx-auto max-w-6xl">
         <SectionHeading
           eyebrow="Testimonials"
+          index="04"
           title="What clients say"
           description="The part of the work that doesn't show up in a screenshot."
         />
@@ -36,13 +37,13 @@ export default function Testimonials() {
           initial={{ opacity: 0, y: 30 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: "-60px" }}
-          transition={{ duration: 0.6 }}
+          transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
           className="flex w-max gap-6 animate-marquee [animation-duration:48s]"
         >
           {track.map((t, i) => (
             <figure
               key={`${t.name}-${i}`}
-              className="glass gradient-border w-[340px] shrink-0 rounded-3xl p-7 transition-shadow duration-300 hover:shadow-[0_0_50px_-14px_var(--glow-primary)] sm:w-[400px]"
+              className="w-[340px] shrink-0 rounded-2xl border border-[var(--rule)] bg-[var(--glass)] p-7 transition-colors duration-300 hover:border-[var(--primary-soft)]/40 sm:w-[400px]"
             >
               <div className="flex items-center justify-between">
                 <Quote className="text-[var(--primary-soft)]" size={22} aria-hidden />
@@ -57,13 +58,13 @@ export default function Testimonials() {
                 &ldquo;{t.text}&rdquo;
               </blockquote>
 
-              <figcaption className="mt-6 flex items-center gap-3 border-t border-[var(--glass-border)] pt-5">
-                <span className="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-[var(--primary)] to-[var(--electric)] text-xs font-semibold text-white">
+              <figcaption className="mt-6 flex items-center gap-3 border-t border-[var(--rule)] pt-5">
+                <span className="flex h-10 w-10 items-center justify-center rounded-full border border-[var(--rule)] bg-[var(--primary)]/12 text-xs font-semibold text-[var(--primary-soft)]">
                   {initials(t.name)}
                 </span>
                 <span>
-                  <span className="block text-sm font-medium">{t.name}</span>
-                  <span className="block text-xs text-[var(--muted)]">{t.role}</span>
+                  <span className="display block text-sm">{t.name}</span>
+                  <span className="mt-0.5 block text-xs text-[var(--muted)]">{t.role}</span>
                 </span>
               </figcaption>
             </figure>

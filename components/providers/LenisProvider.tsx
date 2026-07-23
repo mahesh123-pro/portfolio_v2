@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { MotionConfig } from "framer-motion";
 import Lenis from "lenis";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -40,5 +41,7 @@ export default function LenisProvider({ children }: { children: React.ReactNode 
     };
   }, []);
 
-  return <>{children}</>;
+  // "user" makes every Framer transform/opacity animation resolve instantly for
+  // visitors who ask for reduced motion, instead of each component checking.
+  return <MotionConfig reducedMotion="user">{children}</MotionConfig>;
 }

@@ -57,7 +57,6 @@ export default function CommandPalette() {
       {
         id: "theme",
         label: "Toggle Theme",
-        hint: "T",
         icon:
           typeof document !== "undefined" &&
           document.documentElement.dataset.theme === "light" ? (
@@ -77,6 +76,7 @@ export default function CommandPalette() {
     return actions.filter((a) => a.label.toLowerCase().includes(q));
   }, [actions, query]);
 
+  // eslint-disable-next-line react-hooks/set-state-in-effect
   useEffect(() => setActive(0), [query, open]);
 
   // Global shortcuts: Ctrl/⌘+K, plus "g x" chords and "t" for theme.
@@ -114,12 +114,14 @@ export default function CommandPalette() {
         chord = "";
         return;
       }
+      // No bare single-key theme toggle. Typing "t" anywhere on the page used to
+      // flip the site to the light theme and persist it to localStorage, so the
+      // site then loaded white on every later visit with no obvious cause.
+      // Theme switching now lives in the palette (Ctrl/⌘+K) and the navbar button.
       if (k === "g") {
         chord = "g";
         clearTimeout(chordTimer);
         chordTimer = setTimeout(() => (chord = ""), 800);
-      } else if (k === "t") {
-        toggleTheme();
       }
     };
 

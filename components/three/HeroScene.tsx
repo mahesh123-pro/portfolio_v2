@@ -5,33 +5,36 @@ import { Canvas, useFrame } from "@react-three/fiber";
 import { Float, Text } from "@react-three/drei";
 import * as THREE from "three";
 
+// Helper function to generate particle positions and colors outside of the render context.
+function generateParticles(count: number) {
+  const positions = new Float32Array(count * 3);
+  const colors = new Float32Array(count * 3);
+  const palette = [
+    new THREE.Color("#7c3aed"),
+    new THREE.Color("#3b82f6"),
+    new THREE.Color("#22d3ee"),
+    new THREE.Color("#a78bfa"),
+  ];
+  for (let i = 0; i < count; i++) {
+    const r = 6 + Math.random() * 10;
+    const theta = Math.random() * Math.PI * 2;
+    const phi = Math.acos(2 * Math.random() - 1);
+    positions[i * 3] = r * Math.sin(phi) * Math.cos(theta);
+    positions[i * 3 + 1] = (r * Math.sin(phi) * Math.sin(theta)) * 0.6;
+    positions[i * 3 + 2] = r * Math.cos(phi) - 4;
+    const c = palette[Math.floor(Math.random() * palette.length)];
+    colors[i * 3] = c.r;
+    colors[i * 3 + 1] = c.g;
+    colors[i * 3 + 2] = c.b;
+  }
+  return { positions, colors };
+}
+
 // Drifting particle field that leans toward the mouse.
 function Particles({ count = 1600 }: { count?: number }) {
   const ref = useRef<THREE.Points>(null);
 
-  const { positions, colors } = useMemo(() => {
-    const positions = new Float32Array(count * 3);
-    const colors = new Float32Array(count * 3);
-    const palette = [
-      new THREE.Color("#7c3aed"),
-      new THREE.Color("#3b82f6"),
-      new THREE.Color("#22d3ee"),
-      new THREE.Color("#a78bfa"),
-    ];
-    for (let i = 0; i < count; i++) {
-      const r = 6 + Math.random() * 10;
-      const theta = Math.random() * Math.PI * 2;
-      const phi = Math.acos(2 * Math.random() - 1);
-      positions[i * 3] = r * Math.sin(phi) * Math.cos(theta);
-      positions[i * 3 + 1] = (r * Math.sin(phi) * Math.sin(theta)) * 0.6;
-      positions[i * 3 + 2] = r * Math.cos(phi) - 4;
-      const c = palette[Math.floor(Math.random() * palette.length)];
-      colors[i * 3] = c.r;
-      colors[i * 3 + 1] = c.g;
-      colors[i * 3 + 2] = c.b;
-    }
-    return { positions, colors };
-  }, [count]);
+  const { positions, colors } = useMemo(() => generateParticles(count), [count]);
 
   useFrame((state, delta) => {
     if (!ref.current) return;
@@ -158,6 +161,7 @@ export default function HeroScene() {
 
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setEnabled(false);
       return;
     }

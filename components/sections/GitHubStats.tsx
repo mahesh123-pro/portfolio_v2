@@ -29,6 +29,7 @@ export default function GitHubStats() {
       <div className="mx-auto max-w-6xl">
         <SectionHeading
           eyebrow="GitHub"
+          index="11"
           title="Live from my keyboard"
           description={`Real-time activity from github.com/${siteConfig.githubUsername}${
             stats && !stats.live ? " (cached snapshot — API rate limited)" : ""

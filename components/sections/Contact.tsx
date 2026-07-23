@@ -57,6 +57,7 @@ export default function Contact() {
       <div className="mx-auto max-w-6xl">
         <SectionHeading
           eyebrow="Contact"
+          index="13"
           title="Let's build something together"
           description="Have a project, an opportunity, or just want to talk tech? My inbox is open."
         />

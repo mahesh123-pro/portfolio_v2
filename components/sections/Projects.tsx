@@ -12,7 +12,7 @@ import { DOMAINS, projects, type DomainId, type Project } from "@/lib/data/proje
 function LiveBadge({ live }: { live?: string }) {
   if (!live) return null;
   return (
-    <span className="inline-flex items-center gap-1.5 rounded-full border border-[#34d399]/30 bg-[#34d399]/10 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-[#34d399]">
+    <span className="inline-flex items-center gap-1.5 rounded-full border border-[#34d399]/30 bg-[#34d399]/10 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#34d399]">
       <span className="h-1.5 w-1.5 rounded-full bg-[#34d399]" aria-hidden />
       Live
     </span>
@@ -26,12 +26,12 @@ function ProjectCard({ project, index }: { project: Project; index: number }) {
       initial={{ opacity: 0, y: 30 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: -12 }}
-      transition={{ duration: 0.45, delay: Math.min(index * 0.06, 0.3) }}
+      transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1], delay: Math.min(index * 0.05, 0.3) }}
       className="group flex flex-col"
     >
       <Link
         href={`/projects/${project.slug}`}
-        className="glass gradient-border flex flex-1 flex-col overflow-hidden rounded-3xl transition-all duration-300 hover:-translate-y-2 hover:shadow-[0_0_60px_-14px_var(--glow-primary)]"
+        className="flex flex-1 flex-col overflow-hidden rounded-2xl border border-[var(--rule)] bg-[var(--glass)] transition-colors duration-300 hover:border-[var(--primary-soft)]/45"
       >
         <div className="relative h-48 overflow-hidden sm:h-52">
           <Image
@@ -43,10 +43,7 @@ function ProjectCard({ project, index }: { project: Project; index: number }) {
           />
           <div className="absolute inset-0 bg-gradient-to-t from-[var(--background)] via-transparent to-transparent" />
           <div className="absolute left-4 top-4 flex flex-wrap items-center gap-2">
-            <span
-              className="rounded-full px-3 py-1 text-[10px] font-semibold uppercase tracking-wider text-white"
-              style={{ background: `${project.accent}cc` }}
-            >
+            <span className="rounded-full border border-white/15 bg-[#0b0a0d]/70 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#f5f1ea] backdrop-blur-sm">
               Case Study
             </span>
             <LiveBadge live={project.live} />
@@ -56,13 +53,13 @@ function ProjectCard({ project, index }: { project: Project; index: number }) {
         <div className="flex flex-1 flex-col p-5 sm:p-6">
           <div className="flex items-start justify-between gap-3">
             <div>
-              <h3 className="font-display text-lg font-semibold transition-colors group-hover:text-[var(--primary-soft)]">
+              <h3 className="display text-lg transition-colors group-hover:text-[var(--primary-soft)]">
                 {project.title}
               </h3>
-              <p className="mt-1 text-sm text-[var(--muted)]">{project.tagline}</p>
+              <p className="mt-1.5 text-sm text-[var(--muted)]">{project.tagline}</p>
             </div>
             <ArrowUpRight
-              className="mt-1 shrink-0 text-[var(--muted)] transition-all group-hover:-translate-y-1 group-hover:translate-x-1 group-hover:text-[var(--cyan)]"
+              className="mt-1 shrink-0 text-[var(--muted)] transition-all group-hover:-translate-y-1 group-hover:translate-x-1 group-hover:text-[var(--primary-soft)]"
               size={20}
             />
           </div>
@@ -71,7 +68,7 @@ function ProjectCard({ project, index }: { project: Project; index: number }) {
             {project.tech.slice(0, 4).map((t) => (
               <span
                 key={t}
-                className="rounded-full border border-[var(--glass-border)] px-2.5 py-1 text-[11px] text-[var(--muted)]"
+                className="rounded-full border border-[var(--rule)] px-2.5 py-1 text-[11px] text-[var(--muted)]"
               >
                 {t}
               </span>
@@ -87,7 +84,7 @@ function ProjectCard({ project, index }: { project: Project; index: number }) {
               href={project.live}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--cyan)] transition-opacity hover:opacity-80"
+              className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--primary-soft)] transition-opacity hover:opacity-80"
             >
               <ExternalLink size={13} /> Visit live site
             </a>
@@ -114,12 +111,12 @@ function DomainHeader({ label, description, count }: { label: string; descriptio
       initial={{ opacity: 0, y: 20 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "-60px" }}
-      transition={{ duration: 0.5 }}
-      className="mb-7 flex flex-col gap-2 border-l-2 border-[var(--primary-soft)]/50 pl-5"
+      transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+      className="mb-7 flex flex-col gap-2 border-l border-[var(--rule)] pl-5"
     >
-      <div className="flex flex-wrap items-center gap-3">
-        <h3 className="font-display text-xl font-semibold sm:text-2xl">{label}</h3>
-        <span className="rounded-full border border-[var(--glass-border)] px-2.5 py-0.5 text-[11px] text-[var(--muted)]">
+      <div className="flex flex-wrap items-baseline gap-3">
+        <h3 className="display text-xl sm:text-2xl">{label}</h3>
+        <span className="label">
           {count} {count === 1 ? "project" : "projects"}
         </span>
       </div>
@@ -149,6 +146,7 @@ export default function Projects() {
       <div className="relative mx-auto max-w-6xl">
         <SectionHeading
           eyebrow="Featured Work"
+          index="03"
           title="Products, not just projects"
           description={`${projects.length} builds across ${byDomain.length} domains — ${liveCount} of them live right now. Click any card for the full case study.`}
         />
@@ -163,15 +161,15 @@ export default function Projects() {
                   key={chip.id}
                   onClick={() => setActive(chip.id)}
                   aria-pressed={isActive}
-                  className={`relative rounded-full px-4 py-2 text-sm transition-colors ${
-                    isActive ? "text-white" : "glass text-[var(--muted)] hover:text-foreground"
+                  className={`relative rounded-full border border-[var(--rule)] px-4 py-2 text-sm transition-colors ${
+                    isActive ? "text-white" : "text-[var(--muted)] hover:text-foreground"
                   }`}
                 >
                   {isActive && (
                     <motion.span
                       layoutId="project-domain-pill"
                       transition={{ type: "spring", stiffness: 380, damping: 32 }}
-                      className="absolute inset-0 -z-10 rounded-full bg-gradient-to-r from-[var(--primary)] to-[var(--electric)]"
+                      className="absolute inset-0 -z-10 rounded-full bg-[var(--primary)]"
                     />
                   )}
                   {chip.label}
@@ -216,7 +214,7 @@ export default function Projects() {
             href="https://github.com/mahesh123-pro"
             target="_blank"
             rel="noopener noreferrer"
-            className="text-[var(--cyan)] underline-offset-4 hover:underline"
+            className="text-[var(--primary-soft)] underline-offset-4 hover:underline"
           >
             GitHub
           </a>

@@ -11,6 +11,7 @@ export default function Achievements() {
       <div className="mx-auto max-w-6xl">
         <SectionHeading
           eyebrow="Achievements"
+          index="06"
           title="Numbers that tell a story"
         />
         <div className="grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-6">

@@ -12,6 +12,7 @@ export default function Experience() {
       <div className="mx-auto max-w-5xl">
         <SectionHeading
           eyebrow="Experience"
+          index="08"
           title="The journey so far"
           description="From college hackathons to leading production teams."
         />

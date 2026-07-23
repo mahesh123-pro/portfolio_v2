@@ -2,54 +2,67 @@
 
 import { motion } from "framer-motion";
 import { ArrowRight, FileDown } from "lucide-react";
-import MagneticButton from "@/components/ui/MagneticButton";
 import { siteConfig } from "@/lib/config";
 
-// Final conversion block, sits between Contact and the Footer.
+// The one inverted band on the page — cream on ink, for contrast and rhythm.
 export default function CTABand() {
   return (
-    <section className="relative px-6 pb-24">
-      <motion.div
-        initial={{ opacity: 0, y: 40 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, margin: "-80px" }}
-        transition={{ duration: 0.7 }}
-        className="glass gradient-border relative mx-auto max-w-5xl overflow-hidden rounded-[2rem] px-8 py-14 text-center sm:px-14"
-      >
-        <div className="aurora" />
-        <div className="relative">
-          <span className="inline-flex items-center gap-2 rounded-full border border-[var(--glass-border)] bg-[var(--glass)] px-4 py-1.5 text-xs font-medium text-[var(--muted)]">
-            <span className="pulse-dot" aria-hidden />
-            Currently taking on new projects
-          </span>
-
-          <h2 className="mt-6 font-display text-3xl font-bold leading-tight sm:text-4xl md:text-5xl">
-            Have an idea worth <span className="text-gradient-animated">building</span>?
-          </h2>
-          <p className="mx-auto mt-4 max-w-xl text-[var(--muted)]">
-            Tell me what you&apos;re trying to launch. You&apos;ll get an honest assessment, a clear
-            plan, and a fixed quote — usually within two working days.
-          </p>
-
-          <div className="mt-9 flex flex-wrap items-center justify-center gap-4">
-            <MagneticButton href="#contact">
-              Start a project <ArrowRight size={16} />
-            </MagneticButton>
-            <MagneticButton href={siteConfig.resumePath} download variant="ghost">
-              <FileDown size={16} /> Download Resume
-            </MagneticButton>
+    <section className="band-paper relative my-8 overflow-hidden py-20 sm:py-28">
+      <div className="mx-auto max-w-[92rem] px-6">
+        <motion.div
+          initial={{ opacity: 0, y: 26 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: "-80px" }}
+          transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+        >
+          <div className="flex items-baseline justify-between gap-4">
+            <span className="label">Next step</span>
+            <span className="label hidden sm:block">Reply within 2 working days</span>
           </div>
+          <hr className="rule my-6" />
 
-          <p className="mt-7 text-xs text-[var(--muted)]">
-            Prefer email? <a
-              href={siteConfig.socials.email}
-              className="text-[var(--cyan)] underline-offset-4 hover:underline"
-            >
-              {siteConfig.email}
-            </a>
-          </p>
-        </div>
-      </motion.div>
+          <div className="grid gap-10 lg:grid-cols-12 lg:items-end">
+            <h2 className="display display-lg lg:col-span-7">
+              Have an idea
+              <br />
+              worth building?
+            </h2>
+
+            <div className="lg:col-span-5">
+              <p className="max-w-md text-base leading-relaxed text-[#57525f]">
+                Tell me what you&apos;re trying to launch. You&apos;ll get an honest assessment, a
+                clear plan, and a fixed quote — no obligation, no sales call.
+              </p>
+
+              <div className="mt-8 flex flex-wrap items-center gap-4">
+                <a
+                  href="#contact"
+                  className="inline-flex items-center gap-2 rounded-full bg-[#14121a] px-7 py-3.5 text-sm font-semibold text-[#f5f1ea] transition-transform hover:-translate-y-0.5"
+                >
+                  Start a project <ArrowRight size={16} />
+                </a>
+                <a
+                  href={siteConfig.resumePath}
+                  download
+                  className="inline-flex items-center gap-2 rounded-full border border-[#14121a]/25 px-7 py-3.5 text-sm font-semibold text-[#14121a] transition-colors hover:border-[#14121a]"
+                >
+                  <FileDown size={16} /> Resume
+                </a>
+              </div>
+
+              <p className="mt-6 text-sm text-[#57525f]">
+                Or email me directly —{" "}
+                <a
+                  href={siteConfig.socials.email}
+                  className="font-medium text-[#14121a] underline underline-offset-4"
+                >
+                  {siteConfig.email}
+                </a>
+              </p>
+            </div>
+          </div>
+        </motion.div>
+      </div>
     </section>
   );
 }

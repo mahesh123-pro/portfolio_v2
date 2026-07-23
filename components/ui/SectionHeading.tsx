@@ -6,26 +6,53 @@ type Props = {
   eyebrow: string;
   title: string;
   description?: string;
+  /** Editorial section number, e.g. "02". Rendered oversized and outlined. */
+  index?: string;
   align?: "left" | "center";
 };
 
-export default function SectionHeading({ eyebrow, title, description, align = "center" }: Props) {
-  const alignCls = align === "center" ? "items-center text-center" : "items-start text-left";
+export default function SectionHeading({
+  eyebrow,
+  title,
+  description,
+  index,
+  align = "left",
+}: Props) {
+  const centered = align === "center";
+
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 32 }}
+    <motion.header
+      initial={{ opacity: 0, y: 22 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "-80px" }}
-      transition={{ duration: 0.6, ease: "easeOut" }}
-      className={`mb-14 flex flex-col gap-3 ${alignCls}`}
+      transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+      className={`mb-12 sm:mb-16 ${centered ? "text-center" : ""}`}
     >
-      <span className="rounded-full border border-[var(--glass-border)] bg-[var(--glass)] px-4 py-1 text-xs font-medium uppercase tracking-[0.2em] text-[var(--cyan)]">
-        {eyebrow}
-      </span>
-      <h2 className="font-display text-3xl font-bold sm:text-4xl md:text-5xl">
-        <span className="text-gradient">{title}</span>
-      </h2>
-      {description && <p className="max-w-2xl text-[var(--muted)]">{description}</p>}
-    </motion.div>
+      <div
+        className={`flex items-baseline gap-4 ${centered ? "justify-center" : ""}`}
+      >
+        {index && !centered && (
+          <span className="index text-4xl sm:text-5xl" aria-hidden>
+            {index}
+          </span>
+        )}
+        <span className="label">{eyebrow}</span>
+      </div>
+
+      <hr className="rule my-5" />
+
+      <div
+        className={`flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between ${
+          centered ? "items-center" : ""
+        }`}
+      >
+        <h2 className="display display-lg max-w-3xl">{title}</h2>
+        {description && (
+          <p className="max-w-md text-sm leading-relaxed text-[var(--muted)] sm:text-base">
+            {description}
+          </p>
+        )}
+      </div>
+    </motion.header>
   );
 }

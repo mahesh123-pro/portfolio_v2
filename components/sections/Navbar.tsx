@@ -4,13 +4,39 @@ import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowRight, Command, Menu, X } from "lucide-react";
+import { ArrowRight, Command, Menu, X, Sun, Moon } from "lucide-react";
 import { navLinks } from "@/lib/config";
 
 export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState<string>("");
+  const [theme, setTheme] = useState<"light" | "dark">("dark");
+
+  useEffect(() => {
+    const currentTheme = (document.documentElement.dataset.theme as "light" | "dark") || "dark";
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setTheme(currentTheme);
+
+    const observer = new MutationObserver((mutations) => {
+      mutations.forEach((mutation) => {
+        if (mutation.attributeName === "data-theme") {
+          const nextTheme = (document.documentElement.dataset.theme as "light" | "dark") || "dark";
+          setTheme(nextTheme);
+        }
+      });
+    });
+
+    observer.observe(document.documentElement, { attributes: true });
+    return () => observer.disconnect();
+  }, []);
+
+  const toggleTheme = () => {
+    const next = theme === "light" ? "dark" : "light";
+    document.documentElement.dataset.theme = next;
+    localStorage.setItem("theme", next);
+    setTheme(next);
+  };
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 40);
@@ -45,15 +71,29 @@ export default function Navbar() {
       initial={{ y: -80, opacity: 0 }}
       animate={{ y: 0, opacity: 1 }}
       transition={{ duration: 0.6, delay: 1.2 }}
+      // Inline style, not a utility class: the header needs its own opaque fill so
+      // that scrolling past the cream band cannot tint it white. Tailwind's layered
+      // utilities outrank a plain .nav-solid rule, and an opacity modifier on an
+      // arbitrary var() (bg-[var(--background)]/92) silently resolves to transparent.
+      style={
+        scrolled
+          ? {
+              background: "var(--nav-bg)",
+              backdropFilter: "blur(18px)",
+              WebkitBackdropFilter: "blur(18px)",
+              borderBottom: "1px solid var(--rule)",
+            }
+          : undefined
+      }
       className={`fixed inset-x-0 top-0 z-50 transition-all duration-300 ${
-        scrolled ? "glass shadow-lg" : "bg-transparent"
+        scrolled ? "shadow-lg" : "bg-transparent"
       }`}
     >
       <nav className="mx-auto flex max-w-6xl items-center justify-between px-6 py-3">
         <Link href="/" className="flex items-center gap-2" aria-label="Mahesh Kumar — home">
           <Image src="/images/logo-mk.png" alt="MK logo" width={36} height={36} className="rounded-lg" />
           <span className="font-display text-sm font-semibold tracking-wide">
-            Mahesh<span className="text-[var(--cyan)]">.dev</span>
+            Mahesh<span className="text-[var(--cyan)]">.tech</span>
           </span>
         </Link>
 
@@ -89,6 +129,13 @@ export default function Navbar() {
           >
             Hire Me <ArrowRight size={13} />
           </a>
+          <button
+            onClick={toggleTheme}
+            className="glass flex h-8 w-8 items-center justify-center rounded-full text-[var(--muted)] transition-colors hover:text-foreground"
+            aria-label="Toggle theme"
+          >
+            {theme === "light" ? <Moon size={15} /> : <Sun size={15} />}
+          </button>
           <button
             onClick={() =>
               window.dispatchEvent(
