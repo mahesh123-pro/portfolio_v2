@@ -6,36 +6,39 @@ export type SkillCategory = {
   skills: string[];
 };
 
+// Exactly six categories — Skills.tsx renders these on an `lg:grid-cols-3`
+// grid, so six fills two clean rows and a seventh would leave a ragged one.
+// Cloud & Infra leads; keep it that way.
 export const skillCategories: SkillCategory[] = [
   {
-    name: "Frontend",
-    color: "#a78bfa",
-    skills: ["React", "Next.js", "JavaScript", "TypeScript", "Tailwind"],
+    name: "Cloud & Infra",
+    color: "#f59e0b",
+    skills: ["AWS", "EC2", "S3", "VPC", "IAM", "RDS", "Route 53", "Azure"],
+  },
+  {
+    name: "DevOps",
+    color: "#3b82f6",
+    skills: ["Terraform", "Docker", "GitHub Actions", "CI/CD", "Nginx", "Vercel"],
+  },
+  {
+    name: "Systems",
+    color: "#22d3ee",
+    skills: ["Linux", "Networking", "Shell", "SSH", "Monitoring"],
   },
   {
     name: "Backend",
-    color: "#3b82f6",
-    skills: ["Node.js", "Express", "REST API", "Authentication"],
-  },
-  {
-    name: "Databases",
-    color: "#22d3ee",
-    skills: ["MongoDB", "Firebase", "SQL"],
-  },
-  {
-    name: "Cloud",
-    color: "#f59e0b",
-    skills: ["AWS", "Azure", "Vercel", "GitHub Actions"],
-  },
-  {
-    name: "Tools",
     color: "#34d399",
-    skills: ["Git", "GitHub", "VS Code", "Figma", "Canva", "Postman", "Render"],
+    skills: ["Node.js", "Express", "REST API", "WebSockets", "MongoDB", "SQL"],
+  },
+  {
+    name: "Frontend",
+    color: "#a78bfa",
+    skills: ["React", "Next.js", "TypeScript", "JavaScript", "Tailwind"],
   },
   {
     name: "Learning",
     color: "#f472b6",
-    skills: ["Docker", "Kubernetes", "AI APIs", "System Design"],
+    skills: ["Kubernetes", "Observability", "System Design"],
   },
 ];
 
@@ -47,20 +50,23 @@ export type TechItem = {
   description: string;
 };
 
+// Cloud and DevOps entries lead. Note Docker's `years` — it previously read
+// "Learning" while Docker was also being presented as a core skill, which
+// contradicted itself on the same page.
 export const techStack: TechItem[] = [
-  { name: "React", years: "3+ yrs", projects: 15, description: "My daily driver for building interactive UIs." },
-  { name: "Next.js", years: "2+ yrs", projects: 10, description: "App Router, SSR, and SEO-friendly products." },
-  { name: "TypeScript", years: "2+ yrs", projects: 12, description: "Types everywhere — fewer bugs, better refactors." },
-  { name: "Node.js", years: "3+ yrs", projects: 14, description: "APIs, services, and tooling on the server." },
+  { name: "AWS", years: "2+ yrs", projects: 8, description: "EC2, S3, RDS, VPC and Route 53 — the infrastructure everything else runs on." },
+  { name: "Terraform", years: "1+ yr", projects: 4, description: "Infrastructure as code — environments that rebuild identically." },
+  { name: "Docker", years: "2+ yrs", projects: 6, description: "Containerized services that behave the same everywhere they run." },
+  { name: "GitHub Actions", years: "2+ yrs", projects: 10, description: "Build, test and deploy pipelines that fire on every push." },
+  { name: "Linux", years: "3+ yrs", projects: 12, description: "Server administration, hardening, routing and Nginx." },
+  { name: "Nginx", years: "2+ yrs", projects: 7, description: "Reverse proxying, TLS termination and zero-downtime cutovers." },
+  { name: "Node.js", years: "3+ yrs", projects: 14, description: "APIs, WebSocket services, and tooling on the server." },
   { name: "Express", years: "3+ yrs", projects: 12, description: "Lightweight REST APIs with middleware patterns." },
   { name: "MongoDB", years: "3+ yrs", projects: 10, description: "Flexible document modeling for fast-moving products." },
-  { name: "Tailwind", years: "2+ yrs", projects: 12, description: "Design systems at the speed of thought." },
-  { name: "AWS", years: "2+ yrs", projects: 8, description: "EC2, S3, Lambda — cloud infrastructure that scales." },
-  { name: "Azure", years: "1+ yr", projects: 4, description: "Enterprise cloud deployments and services." },
-  { name: "Firebase", years: "2+ yrs", projects: 6, description: "Auth, Firestore, and realtime features fast." },
+  { name: "Next.js", years: "2+ yrs", projects: 10, description: "App Router, SSR, and SEO-friendly products." },
+  { name: "React", years: "3+ yrs", projects: 15, description: "My daily driver for building interactive UIs." },
+  { name: "TypeScript", years: "2+ yrs", projects: 12, description: "Types everywhere — fewer bugs, better refactors." },
+  { name: "Azure", years: "1+ yr", projects: 4, description: "Enterprise cloud deployments and App Service hosting." },
   { name: "Git", years: "3+ yrs", projects: 25, description: "Version control and collaborative workflows." },
-  { name: "Figma", years: "2+ yrs", projects: 10, description: "From wireframe to polished design handoff." },
-  { name: "Docker", years: "Learning", projects: 3, description: "Containerizing services for consistent deploys." },
-  { name: "GSAP", years: "1+ yr", projects: 5, description: "Scroll-driven animation and timelines." },
-  { name: "Three.js", years: "1+ yr", projects: 3, description: "3D scenes and WebGL experiences like this site." },
+  { name: "Kubernetes", years: "Learning", projects: 1, description: "Orchestration beyond single-host Docker — currently going deeper." },
 ];

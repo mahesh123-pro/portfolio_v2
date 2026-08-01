@@ -12,8 +12,8 @@ export default function Certifications() {
       <div className="mx-auto max-w-6xl">
         <SectionHeading
           eyebrow="Certifications"
-          index="09"
-          title="Credentials that back the craft"
+          index="05"
+          title="AWS certified, and verifiable"
         />
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {certifications.map((cert, i) => (
@@ -40,10 +40,28 @@ export default function Certifications() {
                 </div>
               )}
               <div className="p-5">
-                <h3 className="font-display text-sm font-semibold">{cert.title}</h3>
+                <div className="flex items-start justify-between gap-2">
+                  <h3 className="font-display text-sm font-semibold">{cert.title}</h3>
+                  {cert.status === "in-progress" && (
+                    <span className="shrink-0 rounded-full border border-[var(--rule)] px-2 py-0.5 text-[10px] uppercase tracking-wider text-[var(--muted)]">
+                      In progress
+                    </span>
+                  )}
+                </div>
                 <p className="mt-1 text-xs text-[var(--muted)]">
                   {cert.issuer} · {cert.year}
+                  {cert.expires && ` · valid to ${cert.expires}`}
                 </p>
+                {cert.verifyUrl && (
+                  <a
+                    href={cert.verifyUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mt-2.5 inline-flex items-center gap-1 text-xs font-medium text-[var(--cyan)] transition-colors hover:text-[var(--foreground)]"
+                  >
+                    Verify credential →
+                  </a>
+                )}
               </div>
             </GlassCard>
           ))}

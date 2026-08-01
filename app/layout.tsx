@@ -7,6 +7,7 @@ import CommandPalette from "@/components/ui/CommandPalette";
 import BackToTop from "@/components/ui/BackToTop";
 import ScrollProgress from "@/components/ui/ScrollProgress";
 import { siteConfig } from "@/lib/config";
+import { certifications } from "@/lib/data/experience";
 
 const inter = Inter({
   variable: "--font-inter",
@@ -20,35 +21,44 @@ const spaceGrotesk = Space_Grotesk({
   display: "swap",
 });
 
+// Hoisted so the page title, OG title, and Twitter title cannot drift apart —
+// this string was previously duplicated three times. Keep it under ~60 chars;
+// Google truncates past that.
+const TITLE = `${siteConfig.name} — ${siteConfig.role}`;
+
 export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.url),
   title: {
-    default: `${siteConfig.name} — Tech Lead & Full Stack Developer`,
+    default: TITLE,
     template: `%s | ${siteConfig.name}`,
   },
   description: siteConfig.description,
+  // <meta name="keywords"> carries no ranking weight — kept accurate rather
+  // than exhaustive. The title, H1, and structured data below do the work.
   keywords: [
-    "Mahesh Kumar",
-    "Tech Lead",
-    "Full Stack Developer",
-    "React",
-    "Next.js",
-    "Cloud",
+    siteConfig.name,
+    "Cloud Engineer",
+    "DevOps Engineer",
     "AWS",
+    "Terraform",
+    "Docker",
+    "CI/CD",
+    "Linux",
+    "Hyderabad",
     "Portfolio",
   ],
   authors: [{ name: siteConfig.name, url: siteConfig.url }],
   openGraph: {
     type: "website",
     url: siteConfig.url,
-    title: `${siteConfig.name} — Tech Lead & Full Stack Developer`,
+    title: TITLE,
     description: siteConfig.description,
     siteName: siteConfig.name,
     images: [{ url: "/images/hero-portrait.png", width: 1200, height: 800 }],
   },
   twitter: {
     card: "summary_large_image",
-    title: `${siteConfig.name} — Tech Lead & Full Stack Developer`,
+    title: TITLE,
     description: siteConfig.description,
     images: ["/images/hero-portrait.png"],
   },
@@ -59,11 +69,44 @@ const personJsonLd = {
   "@context": "https://schema.org",
   "@type": "Person",
   name: siteConfig.name,
-  jobTitle: "Tech Lead",
+  jobTitle: siteConfig.role,
   worksFor: { "@type": "Organization", name: siteConfig.company },
   url: siteConfig.url,
   email: siteConfig.email,
-  address: { "@type": "PostalAddress", addressCountry: "IN" },
+  address: {
+    "@type": "PostalAddress",
+    addressLocality: siteConfig.locality,
+    addressRegion: siteConfig.region,
+    addressCountry: siteConfig.countryCode,
+  },
+  // Only skills that actually appear in lib/data/skills.ts and toolbox.ts.
+  knowsAbout: [
+    "Amazon Web Services",
+    "DevOps",
+    "Terraform",
+    "Docker",
+    "CI/CD",
+    "GitHub Actions",
+    "Linux",
+    "Infrastructure as Code",
+    "Node.js",
+    "Next.js",
+  ],
+  // Structured data is machine-readable and gets crawled and archived, so only
+  // credentials that are actually held belong here.
+  hasCredential: certifications
+    .filter((c) => c.status !== "in-progress")
+    .map((c) => ({
+      "@type": "EducationalOccupationalCredential",
+      name: c.title,
+      credentialCategory: "certificate",
+      recognizedBy: { "@type": "Organization", name: c.issuer },
+      ...(c.verifyUrl ? { url: c.verifyUrl } : {}),
+    })),
+  // NOTE: `alumniOf` is deliberately omitted. education.college is still the
+  // placeholder "Engineering College, India" — emitting that into structured
+  // data would make a placeholder permanent and public. Add it once the real
+  // institution name is in lib/data/experience.ts.
   sameAs: [siteConfig.socials.github, siteConfig.socials.linkedin, siteConfig.socials.twitter],
 };
 

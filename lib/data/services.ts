@@ -1,99 +1,96 @@
-// Client-facing service offerings and engagement process. Plain strings only.
+// Capability statements + how I work. Plain strings only.
+//
+// `tag` is the primary tool for each capability. It replaced a `timeline`
+// field ("3–10 weeks") that rendered as a rate card — wrong signal for a
+// recruiter reading this as a skills summary rather than a quote.
 
 export const services = [
   {
-    title: "Web & SaaS Products",
-    icon: "Layers",
-    description:
-      "Full-stack web apps and SaaS platforms built with React, Next.js, and Node.js — from first wireframe to a live product your users log into every day.",
-    deliverables: [
-      "Responsive, animated frontend",
-      "Secure REST API & auth",
-      "Database design & migrations",
-      "Deployment + handover docs",
-    ],
-    timeline: "3–10 weeks",
-    accent: "#7c3aed",
-  },
-  {
-    title: "Cloud & DevOps",
+    title: "Cloud Infrastructure",
     icon: "Cloud",
     description:
-      "Move off fragile hosting and onto infrastructure that scales. AWS/Azure architecture, CI/CD pipelines, and cost tuning that usually pays for itself.",
+      "Designing and running workloads on AWS — multi-AZ VPCs with isolated web, app and database tiers, load balancing, and DNS that fails over instead of falling over.",
     deliverables: [
-      "Cloud architecture plan",
-      "CI/CD with GitHub Actions",
-      "Dockerized environments",
-      "Monitoring & cost review",
+      "VPC, subnet & routing design",
+      "EC2, S3, RDS provisioning",
+      "Load balancing & health checks",
+      "Least-privilege IAM policies",
     ],
-    timeline: "2–5 weeks",
+    tag: "AWS",
     accent: "#3b82f6",
   },
   {
-    title: "AI-Powered Features",
-    icon: "Brain",
+    title: "Infrastructure as Code",
+    icon: "FileCode",
     description:
-      "Add genuinely useful AI to your product — assistants, document understanding, smart search — wired into your real data, not a demo.",
+      "Environments defined in Terraform rather than assembled by hand in a console — so they can be reviewed in a pull request, torn down, and rebuilt identically.",
     deliverables: [
-      "Use-case & feasibility review",
-      "LLM integration & prompts",
-      "Retrieval over your data",
-      "Cost & safety guardrails",
+      "Reusable Terraform modules",
+      "Version-controlled environments",
+      "Reproducible rebuilds",
+      "Documented variables & outputs",
     ],
-    timeline: "2–6 weeks",
+    tag: "Terraform",
+    accent: "#7c3aed",
+  },
+  {
+    title: "CI/CD & Containers",
+    icon: "Rocket",
+    description:
+      "Docker images that behave the same on a laptop and in production, wired into GitHub Actions pipelines that build, test and deploy on every push.",
+    deliverables: [
+      "Dockerized services",
+      "GitHub Actions pipelines",
+      "Automated build & test gates",
+      "Repeatable, rollback-safe deploys",
+    ],
+    tag: "GitHub Actions",
     accent: "#22d3ee",
   },
   {
-    title: "UI/UX Engineering",
-    icon: "Palette",
+    title: "Full-Stack Development",
+    icon: "Layers",
     description:
-      "Interfaces that make people trust your product on first sight. Design systems, motion, accessibility, and Lighthouse-grade performance.",
+      "The application layer that runs on top — Next.js and Node.js services with REST APIs, authentication, and data models designed for the queries they actually serve.",
     deliverables: [
-      "Design system & components",
-      "Motion & micro-interactions",
-      "Accessibility pass (WCAG)",
-      "Performance optimisation",
+      "Next.js / React frontends",
+      "Node.js & Express APIs",
+      "MongoDB & PostgreSQL schemas",
+      "Auth and access control",
     ],
-    timeline: "2–6 weeks",
+    tag: "Next.js",
     accent: "#a78bfa",
   },
 ];
 
+// How I work — an engineering practice, not a sales funnel.
 export const processSteps = [
   {
     step: "01",
-    title: "Discovery call",
+    title: "Plan & design",
     description:
-      "A free 30-minute conversation about your goals, users, and constraints. You leave with an honest read on scope — even if I'm not the right fit.",
-    icon: "MessageSquare",
-  },
-  {
-    step: "02",
-    title: "Proposal & plan",
-    description:
-      "A written scope with milestones, timeline, and a fixed quote. No vague estimates, no surprise invoices halfway through.",
+      "Requirements become an architecture before anything is provisioned — network boundaries, security groups, and failure modes decided on paper first.",
     icon: "ClipboardList",
   },
   {
-    step: "03",
-    title: "Build in sprints",
+    step: "02",
+    title: "Provision as code",
     description:
-      "You get a working preview link from week one, plus a weekly update. Feedback goes in early, when changes are still cheap.",
+      "Infrastructure goes in as Terraform, not console clicks. It gets reviewed like application code and can be rebuilt from scratch at any time.",
     icon: "Code2",
   },
   {
-    step: "04",
-    title: "Launch & support",
+    step: "03",
+    title: "Automate delivery",
     description:
-      "Deployment, documentation, and a walkthrough so your team owns it. Then 30 days of post-launch support included.",
+      "Services are containerized and shipped through a pipeline. Build, test and deploy run on every push, so releasing stops being an event.",
     icon: "Rocket",
   },
-];
-
-// Short trust signals shown under the hero.
-export const trustPoints = [
-  { value: "5+", label: "Years building" },
-  { value: "25+", label: "Products shipped" },
-  { value: "12+", label: "Happy clients" },
-  { value: "100%", label: "On-time delivery" },
+  {
+    step: "04",
+    title: "Observe & iterate",
+    description:
+      "Health checks, logs and metrics go in from day one — so a failure surfaces on a dashboard rather than in a user's message, and rollback is one step.",
+    icon: "Activity",
+  },
 ];

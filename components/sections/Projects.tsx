@@ -8,6 +8,7 @@ import { ArrowUpRight, ExternalLink } from "lucide-react";
 import { Github } from "@/components/ui/BrandIcons";
 import SectionHeading from "@/components/ui/SectionHeading";
 import { DOMAINS, projects, type DomainId, type Project } from "@/lib/data/projects";
+import { siteConfig } from "@/lib/config";
 
 function LiveBadge({ live }: { live?: string }) {
   if (!live) return null;
@@ -89,7 +90,7 @@ function ProjectCard({ project, index }: { project: Project; index: number }) {
               <ExternalLink size={13} /> Visit live site
             </a>
           )}
-          {project.github && (
+          {project.github ? (
             <a
               href={project.github}
               target="_blank"
@@ -98,6 +99,12 @@ function ProjectCard({ project, index }: { project: Project; index: number }) {
             >
               <Github size={13} /> Source
             </a>
+          ) : (
+            project.repoStatus === "private" && (
+              <span className="inline-flex items-center gap-1.5 text-xs text-[var(--muted)]/70">
+                <Github size={13} /> Private repo
+              </span>
+            )
           )}
         </div>
       )}
@@ -146,8 +153,8 @@ export default function Projects() {
       <div className="relative mx-auto max-w-6xl">
         <SectionHeading
           eyebrow="Featured Work"
-          index="03"
-          title="Products, not just projects"
+          index="02"
+          title="Infrastructure, products, and the pipelines between"
           description={`${projects.length} builds across ${byDomain.length} domains — ${liveCount} of them live right now. Click any card for the full case study.`}
         />
 
@@ -211,7 +218,7 @@ export default function Projects() {
         <p className="mt-16 text-center text-sm text-[var(--muted)]">
           More experiments and source code on{" "}
           <a
-            href="https://github.com/mahesh123-pro"
+            href={siteConfig.socials.github}
             target="_blank"
             rel="noopener noreferrer"
             className="text-[var(--primary-soft)] underline-offset-4 hover:underline"

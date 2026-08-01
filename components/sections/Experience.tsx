@@ -12,9 +12,9 @@ export default function Experience() {
       <div className="mx-auto max-w-5xl">
         <SectionHeading
           eyebrow="Experience"
-          index="08"
+          index="06"
           title="The journey so far"
-          description="From college hackathons to leading production teams."
+          description="From electronics fundamentals to provisioning and running infrastructure in production."
         />
 
         <div className="relative">
@@ -57,11 +57,23 @@ export default function Experience() {
                         </div>
                       )}
                       <div className="p-6">
-                        <span className="text-xs font-semibold uppercase tracking-widest text-[var(--cyan)]">
-                          {item.period}
-                        </span>
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="text-xs font-semibold uppercase tracking-widest text-[var(--cyan)]">
+                            {item.period}
+                          </span>
+                          {item.type && item.type !== "work" && (
+                            <span className="rounded-full border border-[var(--rule)] px-2 py-0.5 text-[10px] uppercase tracking-wider text-[var(--muted)]">
+                              {item.type === "self-study" ? "Self-study" : item.type}
+                            </span>
+                          )}
+                        </div>
                         <h3 className="mt-1 font-display text-lg font-semibold">{item.title}</h3>
-                        <p className="text-sm text-[var(--primary-soft)]">{item.org}</p>
+                        <p className="text-sm text-[var(--primary-soft)]">
+                          {item.org}
+                          {item.location && (
+                            <span className="text-[var(--muted)]"> · {item.location}</span>
+                          )}
+                        </p>
                         <p className="mt-3 text-sm text-[var(--muted)]">{item.description}</p>
                         <ul className="mt-4 space-y-2">
                           {item.points.map((p) => (
@@ -71,6 +83,18 @@ export default function Experience() {
                             </li>
                           ))}
                         </ul>
+                        {item.tech && (
+                          <div className="mt-5 flex flex-wrap gap-1.5">
+                            {item.tech.map((t) => (
+                              <span
+                                key={t}
+                                className="rounded-full border border-[var(--rule)] px-2.5 py-1 text-[11px] text-[var(--muted)]"
+                              >
+                                {t}
+                              </span>
+                            ))}
+                          </div>
+                        )}
                       </div>
                     </div>
                   </motion.div>

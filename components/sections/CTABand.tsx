@@ -17,36 +17,36 @@ export default function CTABand() {
         >
           <div className="flex items-baseline justify-between gap-4">
             <span className="label">Next step</span>
-            <span className="label hidden sm:block">Reply within 2 working days</span>
+            <span className="label hidden sm:block">{siteConfig.responseTime}</span>
           </div>
           <hr className="rule my-6" />
 
           <div className="grid gap-10 lg:grid-cols-12 lg:items-end">
             <h2 className="display display-lg lg:col-span-7">
-              Have an idea
+              Looking for a
               <br />
-              worth building?
+              Cloud/DevOps engineer?
             </h2>
 
             <div className="lg:col-span-5">
               <p className="max-w-md text-base leading-relaxed text-[#57525f]">
-                Tell me what you&apos;re trying to launch. You&apos;ll get an honest assessment, a
-                clear plan, and a fixed quote — no obligation, no sales call.
+                {siteConfig.seekingStatus}, based in {siteConfig.workPreference}. Start with
+                the resume — it has the full stack, certifications, and project detail.
               </p>
 
               <div className="mt-8 flex flex-wrap items-center gap-4">
                 <a
-                  href="#contact"
-                  className="inline-flex items-center gap-2 rounded-full bg-[#14121a] px-7 py-3.5 text-sm font-semibold text-[#f5f1ea] transition-transform hover:-translate-y-0.5"
-                >
-                  Start a project <ArrowRight size={16} />
-                </a>
-                <a
                   href={siteConfig.resumePath}
                   download
+                  className="inline-flex items-center gap-2 rounded-full bg-[#14121a] px-7 py-3.5 text-sm font-semibold text-[#f5f1ea] transition-transform hover:-translate-y-0.5"
+                >
+                  <FileDown size={16} /> Download Resume
+                </a>
+                <a
+                  href="#contact"
                   className="inline-flex items-center gap-2 rounded-full border border-[#14121a]/25 px-7 py-3.5 text-sm font-semibold text-[#14121a] transition-colors hover:border-[#14121a]"
                 >
-                  <FileDown size={16} /> Resume
+                  Get in touch <ArrowRight size={16} />
                 </a>
               </div>
 

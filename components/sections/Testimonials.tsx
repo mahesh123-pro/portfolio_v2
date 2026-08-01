@@ -23,7 +23,7 @@ export default function Testimonials() {
       <div className="relative mx-auto max-w-6xl">
         <SectionHeading
           eyebrow="Testimonials"
-          index="04"
+          index="13"
           title="What clients say"
           description="The part of the work that doesn't show up in a screenshot."
         />
@@ -64,7 +64,20 @@ export default function Testimonials() {
                 </span>
                 <span>
                   <span className="display block text-sm">{t.name}</span>
-                  <span className="mt-0.5 block text-xs text-[var(--muted)]">{t.role}</span>
+                  <span className="mt-0.5 block text-xs text-[var(--muted)]">
+                    {t.role}
+                    {t.company && ` · ${t.company}`}
+                  </span>
+                  {t.proofUrl && (
+                    <a
+                      href={t.proofUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="mt-1 inline-block text-[11px] font-medium text-[var(--cyan)]"
+                    >
+                      View on LinkedIn →
+                    </a>
+                  )}
                 </span>
               </figcaption>
             </figure>

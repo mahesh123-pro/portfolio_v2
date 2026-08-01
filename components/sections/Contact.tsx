@@ -57,7 +57,7 @@ export default function Contact() {
       <div className="mx-auto max-w-6xl">
         <SectionHeading
           eyebrow="Contact"
-          index="13"
+          index="15"
           title="Let's build something together"
           description="Have a project, an opportunity, or just want to talk tech? My inbox is open."
         />
@@ -99,7 +99,7 @@ export default function Contact() {
                 <span>
                   <span className="block text-xs uppercase tracking-widest text-[var(--muted)]">Availability</span>
                   <span className="mt-0.5 block text-sm font-medium">
-                    Open for freelance projects & collaborations
+                    {siteConfig.seekingStatus}
                   </span>
                 </span>
               </div>

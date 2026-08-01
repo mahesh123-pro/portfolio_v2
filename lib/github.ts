@@ -17,15 +17,20 @@ export type GitHubStats = {
   live: boolean; // false when using fallback data
 };
 
+// Shown when the unauthenticated GitHub API rate-limits (60 req/hr per IP,
+// which does happen in practice). These are REAL figures captured from the
+// public API on 2026-08-01 — the previous values here were invented and
+// overstated followers and stars by roughly an order of magnitude.
+// Re-capture with: curl -s https://api.github.com/users/mahesh123-pro
 const FALLBACK: GitHubStats = {
-  followers: 12,
-  publicRepos: 24,
-  totalStars: 30,
+  followers: 1,
+  publicRepos: 38,
+  totalStars: 2,
   topLanguages: [
-    { name: "TypeScript", count: 8 },
-    { name: "JavaScript", count: 7 },
+    { name: "TypeScript", count: 18 },
+    { name: "JavaScript", count: 5 },
+    { name: "HTML", count: 4 },
     { name: "Python", count: 3 },
-    { name: "HTML", count: 3 },
   ],
   pinnedRepos: [],
   live: false,

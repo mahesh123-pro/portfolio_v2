@@ -2,12 +2,13 @@
 
 import dynamic from "next/dynamic";
 import Image from "next/image";
-import { motion } from "framer-motion";
-import { ArrowDown, ArrowRight, FileDown, Mail } from "lucide-react";
-import { Github, Linkedin, Twitter } from "@/components/ui/BrandIcons";
+import { motion, useMotionValue, useSpring } from "framer-motion";
+import { ArrowUpRight, FileDown, CalendarClock } from "lucide-react";
+import { Mail } from "lucide-react";
+import { Github, Linkedin, Twitter, Instagram } from "@/components/ui/BrandIcons";
 import MagneticButton from "@/components/ui/MagneticButton";
+import RotatingText from "@/components/ui/RotatingText";
 import { siteConfig } from "@/lib/config";
-import { trustPoints } from "@/lib/data/services";
 
 const HeroScene = dynamic(() => import("@/components/three/HeroScene"), {
   ssr: false,
@@ -15,194 +16,232 @@ const HeroScene = dynamic(() => import("@/components/three/HeroScene"), {
 });
 
 const socials = [
-  { icon: Github, href: siteConfig.socials.github, label: "GitHub" },
-  { icon: Linkedin, href: siteConfig.socials.linkedin, label: "LinkedIn" },
-  { icon: Mail, href: siteConfig.socials.email, label: "Email" },
-  { icon: Twitter, href: siteConfig.socials.twitter, label: "Twitter / X" },
+  { icon: Github, href: siteConfig.socials.github, label: "GitHub", external: true },
+  { icon: Linkedin, href: siteConfig.socials.linkedin, label: "LinkedIn", external: true },
+  { icon: Mail, href: siteConfig.socials.email, label: "Email", external: false },
+  { icon: Instagram, href: siteConfig.socials.instagram, label: "Instagram", external: true },
+  { icon: Twitter, href: siteConfig.socials.twitter, label: "X", external: true },
 ];
 
-// Discrete disciplines read far better than one pipe-separated résumé line.
-const disciplines = ["Full Stack", "Cloud", "AI", "Tech Lead"];
-
-// One shared, quick entrance. Nothing on screen waits longer than ~0.5s.
+// One shared, quick staggered entrance.
 const rise = {
-  hidden: { opacity: 0, y: 18 },
+  hidden: { opacity: 0, y: 20 },
   show: (i: number) => ({
     opacity: 1,
     y: 0,
-    transition: { duration: 0.55, delay: 0.06 * i, ease: [0.22, 1, 0.36, 1] as const },
+    transition: { duration: 0.6, delay: 0.08 * i, ease: [0.22, 1, 0.36, 1] as const },
   }),
 };
 
+const NAME = siteConfig.name;
+
 export default function Hero() {
+  // Portrait tilt driven by the pointer.
+  const mvX = useMotionValue(0);
+  const mvY = useMotionValue(0);
+  const rotateX = useSpring(mvX, { stiffness: 150, damping: 15 });
+  const rotateY = useSpring(mvY, { stiffness: 150, damping: 15 });
+
+  const onTilt = (e: React.MouseEvent) => {
+    const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
+    const px = (e.clientX - r.left) / r.width - 0.5;
+    const py = (e.clientY - r.top) / r.height - 0.5;
+    mvY.set(px * 14);
+    mvX.set(-py * 14);
+  };
+  const resetTilt = () => {
+    mvX.set(0);
+    mvY.set(0);
+  };
+
   return (
     <section id="home" className="relative flex min-h-svh flex-col overflow-hidden">
-      <div className="aurora" />
+      <div className="aurora" aria-hidden />
+      <div className="grid-texture" aria-hidden />
       <div className="absolute inset-0" aria-hidden>
         <HeroScene />
       </div>
 
-      {/* Editorial masthead rule */}
-      <motion.div
-        variants={rise}
-        initial="hidden"
-        animate="show"
-        custom={0}
-        className="relative z-10 mx-auto mt-24 flex w-full max-w-[92rem] items-center justify-between gap-4 px-6 pb-5 sm:mt-28"
-      >
-        <span className="label">Portfolio — {new Date().getFullYear()}</span>
-        <span className="label hidden sm:block">{siteConfig.location}</span>
-        <span className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.18em]">
-          <span className="pulse-dot" aria-hidden />
-          <span className="text-[var(--muted)]">Available for work</span>
-        </span>
-      </motion.div>
-      <hr className="rule relative z-10 mx-auto w-full max-w-[92rem]" />
-
-      {/* Main editorial block */}
-      <div className="relative z-10 mx-auto grid w-full max-w-[92rem] flex-1 grid-cols-1 gap-10 px-6 pt-10 pb-12 lg:grid-cols-12 lg:gap-8 lg:pt-14">
-        {/* Left: the statement */}
-        <div className="flex flex-col justify-center lg:col-span-7">
-          <motion.h1
+      <div className="relative z-10 mx-auto grid w-full max-w-[92rem] flex-1 grid-cols-1 items-center gap-12 px-6 pt-28 pb-24 lg:grid-cols-12 lg:gap-8 lg:pt-24">
+        {/* Left — the introduction */}
+        <div className="flex flex-col lg:col-span-7">
+          <motion.span
             variants={rise}
             initial="hidden"
             animate="show"
-            custom={1}
-            className="display display-xl"
+            custom={0}
+            className="inline-flex w-max items-center gap-2 rounded-full border border-[var(--glass-border)] bg-[var(--glass)] px-4 py-1.5 text-xs backdrop-blur-md"
           >
-            I build products
-            <br />
-            people actually
-            <br />
-            <span className="accent">enjoy using.</span>
-          </motion.h1>
+            <span className="pulse-dot" aria-hidden />
+            <span className="text-[var(--muted)]">{siteConfig.seekingStatus}</span>
+          </motion.span>
 
           <motion.p
             variants={rise}
             initial="hidden"
             animate="show"
-            custom={2}
-            className="mt-8 max-w-xl text-base leading-relaxed text-[var(--muted)] sm:text-lg"
+            custom={1}
+            className="mt-7 text-lg text-[var(--muted)] sm:text-xl"
+          >
+            Hello, I&apos;m
+          </motion.p>
+
+          <h1 className="display display-xl mt-1" aria-label={NAME}>
+            {NAME.split("").map((ch, i) => (
+              <motion.span
+                key={`${ch}-${i}`}
+                aria-hidden
+                initial={{ opacity: 0, y: "0.5em" }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{
+                  duration: 0.6,
+                  delay: 0.25 + i * 0.035,
+                  ease: [0.22, 1, 0.36, 1],
+                }}
+                className="inline-block"
+              >
+                {ch === " " ? " " : ch}
+              </motion.span>
+            ))}
+          </h1>
+
+          <motion.div
+            variants={rise}
+            initial="hidden"
+            animate="show"
+            custom={5}
+            className="mt-5 flex items-baseline gap-3 text-2xl font-semibold sm:text-3xl"
+          >
+            <span className="text-[var(--muted)]">I&apos;m a</span>
+            <RotatingText words={[...siteConfig.roles]} className="text-gradient-animated font-display" />
+          </motion.div>
+
+          <motion.p
+            variants={rise}
+            initial="hidden"
+            animate="show"
+            custom={6}
+            className="mt-7 max-w-xl text-base leading-relaxed text-[var(--muted)] sm:text-lg"
           >
             {siteConfig.description}
+          </motion.p>
+
+          <motion.p
+            variants={rise}
+            initial="hidden"
+            animate="show"
+            custom={6}
+            className="mt-4 text-sm text-[var(--muted)]/80"
+          >
+            {siteConfig.roleLong}
           </motion.p>
 
           <motion.div
             variants={rise}
             initial="hidden"
             animate="show"
-            custom={3}
+            custom={7}
             className="mt-9 flex flex-wrap items-center gap-3"
           >
-            <MagneticButton href="#contact">
-              Start a project <ArrowRight size={16} />
+            <MagneticButton href={siteConfig.resumePath} download ripple>
+              <FileDown size={15} /> Download Resume
             </MagneticButton>
-            <MagneticButton href="#projects" variant="ghost">
-              See selected work
+            <MagneticButton href="#projects" variant="outline">
+              View Projects <ArrowUpRight size={16} />
             </MagneticButton>
             <a
-              href={siteConfig.resumePath}
-              download
-              className="inline-flex items-center gap-2 px-2 py-3 text-sm text-[var(--muted)] underline-offset-4 transition-colors hover:text-[var(--foreground)] hover:underline"
+              href="#contact"
+              className="group inline-flex items-center gap-2 px-3 py-3 text-sm text-[var(--muted)] transition-colors hover:text-foreground"
             >
-              <FileDown size={15} /> Resume
+              <CalendarClock size={15} /> Get in touch
+              <span className="transition-transform duration-300 group-hover:translate-x-1">→</span>
             </a>
           </motion.div>
 
+          {/* Socials with tooltips */}
           <motion.div
             variants={rise}
             initial="hidden"
             animate="show"
-            custom={4}
+            custom={8}
             className="mt-10 flex items-center gap-3"
           >
             {socials.map((s) => (
               <a
                 key={s.label}
                 href={s.href}
-                target="_blank"
-                rel="noopener noreferrer"
+                target={s.external ? "_blank" : undefined}
+                rel={s.external ? "noopener noreferrer" : undefined}
                 aria-label={s.label}
-                className="rounded-full border border-[var(--rule)] p-2.5 text-[var(--muted)] transition-colors hover:border-[var(--primary-soft)] hover:text-[var(--foreground)]"
+                className="group relative grid h-10 w-10 place-items-center rounded-full border border-[var(--glass-border)] bg-[var(--glass)] text-[var(--muted)] backdrop-blur-md transition-all duration-300 hover:-translate-y-1 hover:rotate-6 hover:text-[var(--cyan)] hover:shadow-[0_0_26px_-6px_var(--glow-cyan)]"
               >
-                <s.icon size={16} />
+                <s.icon size={17} />
+                <span className="pointer-events-none absolute -top-9 left-1/2 -translate-x-1/2 scale-90 rounded-md border border-[var(--glass-border)] bg-[var(--card)] px-2 py-1 text-[10px] font-medium text-foreground opacity-0 shadow-lg transition-all duration-200 group-hover:-translate-y-0.5 group-hover:scale-100 group-hover:opacity-100">
+                  {s.label}
+                </span>
               </a>
             ))}
           </motion.div>
         </div>
 
-        {/* Right: portrait floats free — no frame, no backing plate. The source PNG
-            has an alpha channel, so object-contain keeps the cut-out uncropped. */}
+        {/* Right — portrait in a rotating glow ring */}
         <motion.div
-          variants={rise}
-          initial="hidden"
-          animate="show"
-          custom={2}
-          className="relative hidden lg:col-span-5 lg:flex lg:flex-col lg:justify-end"
+          initial={{ opacity: 0, scale: 0.92 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 0.8, delay: 0.3, ease: [0.22, 1, 0.36, 1] }}
+          className="hidden items-center justify-center lg:col-span-5 lg:flex"
         >
-          <div className="relative min-h-[26rem] flex-1">
-            <Image
-              src="/images/hero-portrait.png"
-              alt="Mahesh Kumar"
-              fill
-              priority
-              sizes="(min-width: 1024px) 40vw, 0px"
-              // Fade the cut-out's bottom edge, otherwise the PNG's boundary
-              // reads as a hard rectangle now that there's no frame around it.
-              className="object-contain object-bottom [mask-image:linear-gradient(to_bottom,black_80%,transparent_100%)] [-webkit-mask-image:linear-gradient(to_bottom,black_80%,transparent_100%)]"
-            />
-          </div>
-
-          {/* Caption sits below the portrait now, as plain type */}
-          <div className="mt-5">
-            <p className="display text-xl">Mahesh Kumar</p>
-            <p className="mt-1 text-xs text-[var(--muted)]">Tech Lead · GKLT Global Solutions</p>
-            <div className="mt-3 flex flex-wrap gap-1.5">
-              {disciplines.map((d) => (
-                <span
-                  key={d}
-                  className="rounded-full border border-[var(--rule)] px-2.5 py-1 text-[10px] uppercase tracking-wider text-[var(--muted)]"
-                >
-                  {d}
-                </span>
-              ))}
-            </div>
-          </div>
-        </motion.div>
-      </div>
-
-      {/* Footer rail: stats on a single consistent baseline */}
-      <div className="relative z-10 mx-auto w-full max-w-[92rem] px-6 pb-8">
-        <hr className="rule mb-5" />
-        <motion.div
-          variants={rise}
-          initial="hidden"
-          animate="show"
-          custom={5}
-          className="flex flex-wrap items-end justify-between gap-x-8 gap-y-5"
-        >
-          <dl className="grid flex-1 grid-cols-2 gap-x-8 gap-y-5 sm:grid-cols-4">
-            {trustPoints.map((p) => (
-              <div key={p.label} className="min-w-0">
-                <dt className="display text-3xl sm:text-4xl">{p.value}</dt>
-                <dd className="label mt-1.5 whitespace-nowrap">{p.label}</dd>
-              </div>
-            ))}
-          </dl>
-          <a
-            href="#about"
-            className="hidden shrink-0 items-center gap-2 text-xs uppercase tracking-[0.18em] text-[var(--muted)] transition-colors hover:text-[var(--foreground)] sm:inline-flex"
-          >
-            Scroll
-            <motion.span
-              animate={{ y: [0, 5, 0] }}
-              transition={{ repeat: Infinity, duration: 1.8, ease: "easeInOut" }}
+          <div className="animate-float-soft">
+            <motion.div
+              onMouseMove={onTilt}
+              onMouseLeave={resetTilt}
+              style={{ rotateX, rotateY, transformPerspective: 900 }}
+              className="relative aspect-square w-[min(30rem,32vw)]"
             >
-              <ArrowDown size={14} />
-            </motion.span>
-          </a>
+              {/* soft rotating halo */}
+              <div className="glow-ring animate-ring absolute -inset-6 rounded-full opacity-40 blur-2xl" aria-hidden />
+              {/* rotating gradient ring */}
+              <div className="glow-ring animate-ring absolute inset-0 rounded-full" aria-hidden />
+              {/* photo */}
+              <div className="glass absolute inset-[5px] overflow-hidden rounded-full">
+                <Image
+                  src="/images/about-portrait.png"
+                  alt={siteConfig.name}
+                  fill
+                  priority
+                  sizes="(min-width: 1024px) 30rem, 0px"
+                  className="object-cover"
+                />
+                {/* light reflection */}
+                <div
+                  className="pointer-events-none absolute inset-0 bg-[radial-gradient(120%_80%_at_30%_8%,rgba(255,255,255,0.3),transparent_46%)]"
+                  aria-hidden
+                />
+              </div>
+              {/* floating status chip */}
+              <div className="glass absolute -bottom-2 left-1/2 flex w-max -translate-x-1/2 items-center gap-2 rounded-full px-4 py-2 text-xs backdrop-blur-md">
+                <span className="pulse-dot" aria-hidden />
+                <span>{siteConfig.seekingShort}</span>
+              </div>
+            </motion.div>
+          </div>
         </motion.div>
       </div>
+
+      {/* Scroll indicator — animated mouse */}
+      <motion.a
+        href="#about"
+        aria-label="Scroll to about"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ delay: 1.4, duration: 0.6 }}
+        className="absolute bottom-6 left-1/2 z-10 flex -translate-x-1/2 flex-col items-center gap-2 text-[var(--muted)] transition-colors hover:text-foreground"
+      >
+        <span className="label text-[10px]">Scroll</span>
+        <span className="flex h-9 w-[22px] justify-center rounded-full border border-[var(--rule)] pt-2">
+          <span className="scroll-wheel-dot h-1.5 w-1.5 rounded-full bg-[var(--cyan)]" />
+        </span>
+      </motion.a>
     </section>
   );
 }

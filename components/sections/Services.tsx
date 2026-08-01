@@ -1,12 +1,13 @@
 "use client";
 
-import { Layers, Cloud, Brain, Palette, Check, Clock, ArrowRight } from "lucide-react";
+import { Layers, Cloud, Brain, Palette, FileCode, Rocket, Check, ArrowRight } from "lucide-react";
 import SectionHeading from "@/components/ui/SectionHeading";
 import GlassCard from "@/components/ui/GlassCard";
 import MagneticButton from "@/components/ui/MagneticButton";
 import { services } from "@/lib/data/services";
+import { siteConfig } from "@/lib/config";
 
-const iconMap = { Layers, Cloud, Brain, Palette } as const;
+const iconMap = { Layers, Cloud, Brain, Palette, FileCode, Rocket } as const;
 
 export default function Services() {
   return (
@@ -14,10 +15,10 @@ export default function Services() {
       <div className="grid-texture" />
       <div className="relative mx-auto max-w-6xl">
         <SectionHeading
-          eyebrow="Services"
-          index="02"
-          title="How I can help your business"
-          description="Clear scope, fixed quotes, and a working preview from week one — pick the engagement that matches where you are."
+          eyebrow="Capabilities"
+          index="10"
+          title="What I can build"
+          description="The four layers I work across — from the VPC underneath to the application running on top."
         />
 
         <div className="grid gap-6 md:grid-cols-2">
@@ -30,7 +31,7 @@ export default function Services() {
                     <Icon size={22} />
                   </span>
                   <span className="label inline-flex items-center gap-1.5 rounded-full border border-[var(--rule)] px-3 py-1">
-                    <Clock size={12} /> {service.timeline}
+                    {service.tag}
                   </span>
                 </div>
 
@@ -51,10 +52,10 @@ export default function Services() {
                 </ul>
 
                 <a
-                  href="#contact"
+                  href="#projects"
                   className="mt-6 inline-flex items-center gap-1.5 text-sm font-medium text-[var(--primary-soft)] transition-colors hover:text-[var(--foreground)]"
                 >
-                  Discuss this project
+                  See it in the work
                   <ArrowRight
                     size={15}
                     className="transition-transform duration-300 group-hover:translate-x-1"
@@ -67,10 +68,10 @@ export default function Services() {
 
         <div className="mt-12 flex flex-col items-center gap-3 text-center">
           <p className="text-sm text-[var(--muted)]">
-            Not sure which one you need? Start with a free 30-minute call.
+            The full detail — stack, certifications and project write-ups — is in the resume.
           </p>
-          <MagneticButton href="#contact">
-            Book a discovery call <ArrowRight size={16} />
+          <MagneticButton href={siteConfig.resumePath} download>
+            Download Resume <ArrowRight size={16} />
           </MagneticButton>
         </div>
       </div>

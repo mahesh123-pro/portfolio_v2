@@ -1,32 +1,41 @@
 // Featured projects + full case-study content for /projects/[slug] pages.
 
-// Domains group the work by the kind of problem it solves, so a visitor can
-// jump straight to the category that matches their own project.
+// Projects are segregated by the kind of build, so a visitor can jump straight
+// to the category that matches what they're looking for.
+//
+// ORDER MATTERS: Projects.tsx renders groups in this array's order and builds
+// the filter chips from it, so the first entry is what a visitor sees first.
+// `featured` only sorts *within* a group — it does not promote across groups.
 export const DOMAINS = [
   {
-    id: "saas",
-    label: "SaaS & Platforms",
-    description: "Multi-user products with accounts, roles, and business workflows.",
+    id: "cloud",
+    label: "Cloud & DevOps",
+    description: "Infrastructure, delivery pipelines, and the automation that keeps them reproducible.",
   },
   {
-    id: "ecommerce",
-    label: "E-Commerce & Brand Sites",
-    description: "Storefronts and brand presences built to sell and capture leads.",
+    id: "crm",
+    label: "CRM & Operations Platforms",
+    description: "Production software teams run on daily — pipelines, records, roles, and workflows.",
   },
   {
-    id: "agritech",
-    label: "AgriTech & IoT",
-    description: "Field data, sensors, and tools built for on-the-ground users.",
+    id: "startup",
+    label: "Startup Products",
+    description: "Multi-user products built like ventures — networks, live platforms, and marketplaces.",
   },
   {
-    id: "cloud-ai",
-    label: "Cloud, DevOps & AI",
-    description: "Infrastructure, delivery pipelines, and applied AI work.",
+    id: "brand",
+    label: "Business & Brand Sites",
+    description: "Conversion-focused marketing and brand sites that sell and capture leads for real businesses.",
+  },
+  {
+    id: "portfolio",
+    label: "Portfolios & Personal Brand",
+    description: "Personal and executive sites built to establish authority and showcase craft.",
   },
   {
     id: "tools",
-    label: "Creative & Developer Tools",
-    description: "Focused tools and interactive experiences built for craft.",
+    label: "Developer Tools",
+    description: "Focused tools, experiments, and interactive experiences built for craft.",
   },
 ] as const;
 
@@ -54,6 +63,14 @@ export type Project = {
   screenshots: string[];
   howToUse?: string[];
   useCases?: string[];
+  year?: string;
+  role?: string;
+  metrics?: { label: string; value: string }[];
+  diagram?: string;
+  // Gates the "Source" link. Without this, a project with no real repo still
+  // rendered a Source button pointing at the bare GitHub profile — worse for a
+  // reader than showing no link at all.
+  repoStatus?: "public" | "private" | "none";
 };
 
 export const projects: Project[] = [
@@ -61,7 +78,7 @@ export const projects: Project[] = [
     slug: "prolance",
     title: "Prolance",
     tagline: "Tech career networking platform connecting students, professionals, and startups",
-    domain: "saas",
+    domain: "startup",
     image: "/images/shot-prolance.webp",
     tech: ["Next.js", "React", "TypeScript", "Node.js", "MongoDB", "Tailwind"],
     github: "https://github.com/mahesh123-pro/prolanceWebsite",
@@ -99,7 +116,7 @@ export const projects: Project[] = [
     slug: "visaensure",
     title: "VisaEnsure",
     tagline: "Immigration operations platform for a visa consultancy",
-    domain: "saas",
+    domain: "crm",
     image: "/images/shot-visaensure.webp",
     tech: ["Next.js", "TypeScript", "Node.js", "MongoDB", "Tailwind"],
     github: "https://github.com/mahesh123-pro/visaensure",
@@ -136,33 +153,36 @@ export const projects: Project[] = [
   {
     slug: "manakrishi",
     title: "ManaKrishi",
-    tagline: "Agri-tech platform helping farmers access market insights",
-    domain: "agritech",
+    tagline: "Real-time drone telemetry and field insights for agriculture",
+    domain: "startup",
     image: "/images/shot-manakrishi.webp",
-    tech: ["React", "Node.js", "Firebase", "IoT", "Chart.js"],
-    github: "https://github.com/mahesh123-pro",
+    tech: ["WebSockets", "AWS EC2", "Node.js", "React", "MQTT", "IoT", "Firebase"],
+    repoStatus: "private",
     live: "",
     featured: true,
     accent: "#34d399",
+    year: "2024 — Present",
+    role: "Backend & cloud — telemetry pipeline and VPC design",
     problem:
-      "Small-scale farmers lacked timely access to crop prices, weather insights, and modern farming techniques — decisions were made on word-of-mouth, often at the cost of yield and income.",
+      "Drone-based crop spraying gave operators no live picture of what was happening in the field. Telemetry arrived after the fact, so a bad run could not be corrected while it was still running — and the farmer records and IoT streams behind it had no network isolation.",
     solution:
-      "ManaKrishi brings market prices, weather-aware advisories, and crop guidance into one simple, regional-language-friendly app, with drone and IoT sensor data feeding field-level insights.",
+      "A real-time telemetry backend that streams flight data from drone transponders straight to operator dashboards over WebSockets, running on AWS EC2 inside a multi-tier VPC that keeps farmer records and device traffic on isolated subnets.",
     features: [
-      "Daily mandi (market) price tracking by crop and region",
-      "Weather-based crop advisories",
-      "IoT sensor dashboard for soil moisture and field conditions",
+      "Live drone telemetry streamed to operator dashboards over WebSockets",
+      "Multi-tier VPC with isolated subnets and least-privilege IAM for farmer and device data",
+      "IoT sensor ingestion for soil moisture and field conditions",
       "Drone survey imagery for crop health monitoring",
-      "Simple, low-bandwidth UI designed for rural connectivity",
+      "Market price tracking and weather-aware advisories for farmers",
+      "Low-bandwidth UI designed for rural connectivity",
     ],
     architecture:
-      "React frontend with Firebase auth and Firestore for realtime data. Node.js ingestion service pulls market feeds; IoT sensors push readings via MQTT to a lightweight broker, visualized with Chart.js dashboards.",
+      "Node.js WebSocket service on AWS EC2 inside a multi-tier VPC — public subnet for the load balancer, private subnets for application and data tiers, with security groups and least-privilege IAM between them. Drone transponders and IoT sensors publish over MQTT to a lightweight broker; a React frontend renders live telemetry, with Firebase handling auth and Firestore backing the farmer-facing data.",
     results:
-      "Piloted with a local farming community — farmers checked prices before selling and reported better negotiating positions at market.",
-    timeline: "4 months — built with a two-person team",
+      "Operators see flight data live instead of reviewing it afterwards, and the platform piloted with a local farming community where farmers checked prices before selling.",
+    timeline: "Ongoing — built with a small team",
     lessons: [
-      "Designing for low bandwidth changes every decision — image sizes, offline caching, and font choices matter.",
-      "Realtime data is only useful if the UI makes 'what should I do?' obvious.",
+      "Streaming telemetry is a network problem before it is a UI problem — subnet layout and security groups shaped the design more than the dashboard did.",
+      "Designing for low bandwidth changes every decision — payload size, offline caching, and font choices all matter.",
     ],
     future: [
       "AI crop disease detection from phone photos",
@@ -174,7 +194,7 @@ export const projects: Project[] = [
     slug: "portfolio",
     title: "This Portfolio",
     tagline: "Interactive 3D portfolio built with Next.js and Three.js",
-    domain: "tools",
+    domain: "portfolio",
     image: "/images/shot-portfolio.webp",
     tech: ["Next.js", "TypeScript", "Three.js", "R3F", "GSAP", "Framer Motion", "Tailwind"],
     github: "https://github.com/mahesh123-pro/portfolio_v2",
@@ -209,10 +229,10 @@ export const projects: Project[] = [
     slug: "freelancer-crm",
     title: "Freelancer CRM",
     tagline: "Production-grade CRM taking freelancers from lead to payment — live as LancerFlow",
-    domain: "saas",
+    domain: "crm",
     image: "/images/shot-freelancer-crm.webp",
     tech: ["Next.js", "TypeScript", "Express", "MongoDB", "Turborepo", "pnpm"],
-    github: "https://github.com/mahesh123-pro",
+    repoStatus: "private",
     live: "https://freelancer-crm-ten.vercel.app/login",
     featured: true,
     accent: "#6366f1",
@@ -307,7 +327,7 @@ export const projects: Project[] = [
     slug: "elegance-events",
     title: "Elegance Events",
     tagline: "Lead-generation website for a premium event management agency",
-    domain: "ecommerce",
+    domain: "brand",
     image: "/images/shot-elegance-events.webp",
     tech: ["React", "Vite", "Tailwind", "Framer Motion", "Node.js", "MongoDB"],
     github: "https://github.com/mahesh123-pro/Event-Management-",
@@ -346,7 +366,7 @@ export const projects: Project[] = [
     slug: "krishiunnati",
     title: "KrishiUnnati",
     tagline: "Premium organic farm storefront with a full product catalogue",
-    domain: "ecommerce",
+    domain: "brand",
     image: "/images/shot-krishiunnati.webp",
     tech: ["Next.js", "TypeScript", "Tailwind", "Vercel"],
     github: "https://github.com/mahesh123-pro/krishiUnnati01",
@@ -384,7 +404,7 @@ export const projects: Project[] = [
     slug: "harish-reddy-portfolio",
     title: "Harish Reddy — Personal Brand Site",
     tagline: "Executive personal site for the founder of VisaEnsure",
-    domain: "ecommerce",
+    domain: "portfolio",
     image: "/images/shot-harish-portfolio.webp",
     tech: ["Next.js", "TypeScript", "Tailwind", "Framer Motion"],
     github: "https://github.com/mahesh123-pro/harsha_portfolio",
@@ -421,15 +441,16 @@ export const projects: Project[] = [
   },
   {
     slug: "cloud-deployments",
-    title: "Cloud Infrastructure Projects",
-    tagline: "Production deployments and automation on AWS and Azure",
-    domain: "cloud-ai",
+    title: "Containerized CI/CD Pipeline",
+    tagline: "Dockerized deploys behind Nginx, automated with GitHub Actions",
+    domain: "cloud",
     image: "/images/shot-cloud-deployments.webp",
-    tech: ["AWS", "Azure", "GitHub Actions", "Docker", "Nginx"],
-    github: "https://github.com/mahesh123-pro",
+    tech: ["Docker", "GitHub Actions", "Nginx", "AWS", "Azure"],
+    repoStatus: "none",
     live: "",
-    featured: false,
+    featured: true,
     accent: "#f59e0b",
+    role: "Solo — pipeline design and rollout across client projects",
     problem:
       "Client applications were deployed manually — SSH sessions, hand-edited configs, and no rollback story. Every release was risky and slow.",
     solution:
@@ -455,10 +476,10 @@ export const projects: Project[] = [
     slug: "ai-experiments",
     title: "AI Experiments",
     tagline: "LLM-powered tools and AI integrations",
-    domain: "cloud-ai",
+    domain: "tools",
     image: "/images/shot-ai-experiments.webp",
     tech: ["Python", "LLM APIs", "Node.js", "React"],
-    github: "https://github.com/mahesh123-pro",
+    repoStatus: "none",
     live: "",
     featured: false,
     accent: "#f472b6",
@@ -482,9 +503,213 @@ export const projects: Project[] = [
     future: ["Agentic workflows for operations automation"],
     screenshots: ["/images/shot-ai-experiments.webp"],
   },
+  {
+    slug: "varahi-solarx",
+    title: "Varahi SolarX",
+    tagline: "Premium solar-energy company site — rooftop homes to megawatt plants",
+    domain: "brand",
+    image: "/images/shot-varahi-solarx.webp",
+    tech: ["Next.js", "TypeScript", "Tailwind", "Framer Motion", "Vercel"],
+    live: "https://varahisolar-z.vercel.app",
+    featured: true,
+    accent: "#f59e0b",
+    problem:
+      "Solar buyers can't tell a premium, certified installer from a fly-by-night one, and government subsidies like PM Surya Ghar are confusing. Quality installers keep losing deals to whoever answers the phone first.",
+    solution:
+      "A luxury-technology marketing site built to sell trust: certifications up front (MNRE, PM Surya Ghar, ISO 9001, BIS), a savings calculator, and clear solution paths for homes, businesses, industry and farms — every route ending in a free consultation.",
+    features: [
+      "Credential-first hero — MNRE, PM Surya Ghar, ISO & BIS badges",
+      "Savings / ROI calculator that turns browsers into leads",
+      "Solutions for residential, commercial, industrial & agricultural solar",
+      "Solar water pumps (PM-KUSUM) and battery storage",
+      "Company journey timeline and animated impact stats",
+      "Premium dark, fully animated design language",
+    ],
+    architecture:
+      "Next.js App Router with TypeScript, Tailwind CSS, and Framer Motion, deployed on Vercel. Solutions, stats, and the journey timeline are content-driven so the team can update figures without touching layout.",
+    results:
+      "A premium presence that positions Varahi as a trustworthy, subsidy-ready installer and routes high-intent visitors straight into consultations.",
+    timeline: "Client project — design and frontend build",
+    lessons: [
+      "For high-consideration purchases, credentials and transparency convert better than product specs.",
+      "A savings calculator is the single strongest lead magnet on an energy site.",
+    ],
+    future: [
+      "Live subsidy calculator wired to per-state rules",
+      "Customer portal for system monitoring and generation stats",
+    ],
+    screenshots: ["/images/shot-varahi-solarx.webp"],
+    useCases: [
+      "Solar and clean-energy companies needing a premium lead-generation presence",
+      "Any high-trust service business where certifications drive the sale",
+    ],
+  },
+  {
+    slug: "ignus-sports",
+    title: "IGNUS Sports Portal",
+    tagline: "Intra-college house championship — live scores, standings & athlete registration",
+    domain: "startup",
+    image: "/images/shot-ignus.webp",
+    tech: ["Next.js", "TypeScript", "Tailwind", "Framer Motion"],
+    live: "https://ignus-delta.vercel.app",
+    featured: true,
+    accent: "#8b5cf6",
+    problem:
+      "Campus sports ran on WhatsApp groups and paper scoresheets — live scores were lost, house standings were disputed, and athletes never knew when or where they were playing.",
+    solution:
+      "A single digital hub for the college championship: sideline live scoring, real-time house standings, fixtures, player statistics, and role-based dashboards for athletes, captains, coaches and scorers — every event played on campus between the houses.",
+    features: [
+      "Live scoring feed with real-time tickers synced to campus fans",
+      "House championship standings with point rollups across sports",
+      "Athlete registration, rosters, and player statistics",
+      "Fixtures, scheduling, and grounds bookings",
+      "Multi-role dashboards — athlete, captain, coach, and scorer",
+      "House pages with mottos, leadership, and sport-by-sport splits",
+    ],
+    architecture:
+      "Next.js App Router with TypeScript, Tailwind CSS, and Framer Motion. Live scores update in real time to spectator views, and each role is served an adaptive dashboard scoped to what that user can do.",
+    results:
+      "The campus championship's digital operating hub — one source of truth for scores, standings, fixtures, and registration.",
+    timeline: "Real launch — built for an on-campus championship",
+    lessons: [
+      "Real-time standings only matter if scorers can input results from the sideline in seconds.",
+      "Role-specific dashboards beat one crowded interface — an athlete and a scorer need different things.",
+    ],
+    future: [
+      "Push notifications for fixtures and live match events",
+      "Season archives and a permanent hall of fame",
+    ],
+    screenshots: ["/images/shot-ignus.webp"],
+    useCases: [
+      "Colleges and schools running inter-house or intramural sports",
+      "Any tournament that needs live scoring, standings, and registration in one place",
+    ],
+  },
+  {
+    slug: "visaensure-website",
+    title: "VisaEnsure — Website",
+    tagline: "Marketing & lead-gen site for the visa consultancy — the public face of the platform",
+    domain: "brand",
+    image: "/images/shot-visaensure-website.webp",
+    tech: ["Next.js", "TypeScript", "Tailwind", "Framer Motion", "Vercel"],
+    live: "https://visaensure02.vercel.app",
+    featured: true,
+    accent: "#f97316",
+    problem:
+      "The consultancy's credibility lived in reviews scattered across Google. Prospective students and workers researching them found no single, trustworthy place that explained services and destinations — or let them start.",
+    solution:
+      "A conversion-focused marketing site: guides for 50+ destination countries, visa-type breakdowns for study, work, PR, visitor and business, an eligibility checker, and a free-consultation flow — the client-facing front door to the VisaEnsure operations platform.",
+    features: [
+      "Guides for 50+ destination countries (US, Canada, UK, Australia, Germany…)",
+      "Visa-type breakdowns per country — student, skilled, PR, graduate routes",
+      "Eligibility checker to qualify visitors before the call",
+      "Free-consultation booking as the primary conversion path",
+      "Trust signals — 4.9★ rating, 1,200+ reviews, certified consultants",
+      "Light and dark themes with polished motion throughout",
+    ],
+    architecture:
+      "Next.js App Router with TypeScript, Tailwind CSS, and Framer Motion on Vercel. Country and visa content is data-driven, and the site pairs with the VisaEnsure CRM (a separate case study) that runs operations behind it.",
+    results:
+      "A premium public presence that turns searches into booked consultations and feeds qualified leads into the consultancy's CRM pipeline.",
+    timeline: "Client project — marketing site, companion to the CRM",
+    lessons: [
+      "For immigration, specificity sells — country-by-country visa detail builds trust faster than generic promises.",
+      "The marketing site and the operations CRM are one system; designing them to hand off cleanly matters.",
+    ],
+    future: [
+      "Live eligibility scoring per visa program",
+      "Multilingual destination guides",
+    ],
+    screenshots: ["/images/shot-visaensure-website.webp"],
+    useCases: [
+      "Immigration and study-abroad consultancies needing a lead-generation site",
+      "Service businesses with many 'products' (here, destinations) to explain and rank",
+    ],
+  },
+  {
+    slug: "6s-greentech",
+    title: "6S Green Tech",
+    tagline: "Brand & product site for an agricultural-machinery manufacturer",
+    domain: "brand",
+    image: "/images/shot-6s-greentech.webp",
+    tech: ["Next.js", "TypeScript", "Tailwind", "Framer Motion"],
+    live: "https://6sgreentech.vercel.app",
+    featured: true,
+    accent: "#22c55e",
+    problem:
+      "A maker of threshers, shredders, and chaff cutters sold entirely through word-of-mouth and dealer visits. With no digital catalog, farmers and prospective dealers couldn't see the range or reach the company.",
+    solution:
+      "A bold, dark-themed brand site that showcases the full machinery fleet with spec-style product cards, tells the company's vision and mission, and opens two channels: direct enquiries and a dealership-partner program.",
+    features: [
+      "Animated intro and a 'Real Impact' machinery showcase with spec cards",
+      "Full catalog — threshers, shredders, chaff cutters, ploughs and more",
+      "Enquiry form routed to the company inbox",
+      "Dealership application to recruit regional partners",
+      "Vision & mission story that frames the brand",
+      "Contact with location, phone, and map details",
+    ],
+    architecture:
+      "Next.js App Router with TypeScript, Tailwind CSS, and Framer Motion. The product catalog is data-driven so the fleet can grow without layout changes.",
+    results:
+      "A professional digital storefront that finally presents the full machinery range and opens a dealer-recruitment channel the business never had online.",
+    timeline: "Client project — full design and build",
+    lessons: [
+      "For industrial products, a spec-forward 'operational' aesthetic builds credibility.",
+      "A dealership call-to-action turns a brochure site into an actual growth channel.",
+    ],
+    future: [
+      "Downloadable spec sheets per machine",
+      "Dealer locator by region",
+    ],
+    screenshots: ["/images/shot-6s-greentech.webp"],
+    useCases: [
+      "Manufacturers and industrial brands needing a product showcase",
+      "Businesses recruiting dealers or distributors through their site",
+    ],
+  },
+  {
+    slug: "rk-projects",
+    title: "RK Projects",
+    tagline: "Brand site for a civil-construction & heavy-machinery company",
+    domain: "brand",
+    image: "/images/shot-rk-projects.webp",
+    tech: ["Next.js", "TypeScript", "Tailwind", "Framer Motion"],
+    live: "https://rkprojects.vercel.app",
+    featured: true,
+    accent: "#eab308",
+    problem:
+      "A civil-construction and machinery firm competing for serious infrastructure contracts looked small online. Decision-makers researching contractors found nothing that conveyed scale, capability, or reliability.",
+    solution:
+      "A bold, industrial brand site built to win bigger contracts: clear service lines (building, roads, heavy machinery), a machinery catalog, credibility metrics, and a direct 'Get a Quote' path.",
+    features: [
+      "Industrial hero with a prominent 'Get a Quote' path",
+      "Service lines — building construction, road infrastructure, heavy machinery",
+      "Machinery & equipment catalog (threshers, shredders, rotavators…)",
+      "Credibility stats — projects delivered and years of experience",
+      "Enquiry and contact flow for new work",
+      "Heavy, confident visual language suited to infrastructure",
+    ],
+    architecture:
+      "Next.js App Router with TypeScript, Tailwind CSS, and Framer Motion. Services and machinery are data-driven so the catalog stays easy to extend.",
+    results:
+      "A presence that matches the scale of the projects RK bids for, with one clear path from visitor to quote request.",
+    timeline: "Client project — design and build",
+    lessons: [
+      "For B2B and infrastructure, conveying scale and reliability up front matters more than visual flourish.",
+      "One decisive 'Get a Quote' path outperforms five competing calls to action.",
+    ],
+    future: [
+      "Completed-project portfolio with case studies",
+      "Machinery spec-sheet downloads",
+    ],
+    screenshots: ["/images/shot-rk-projects.webp"],
+    useCases: [
+      "Construction and industrial firms bidding for larger contracts",
+      "B2B companies that need to convey scale and win trust fast",
+    ],
+  },
 ];
 
-export const featuredProjects = projects.filter((p) => p.featured);
 
 export function getProject(slug: string) {
   return projects.find((p) => p.slug === slug);

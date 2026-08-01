@@ -1,11 +1,11 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { MessageSquare, ClipboardList, Code2, Rocket } from "lucide-react";
+import { MessageSquare, ClipboardList, Code2, Rocket, Activity } from "lucide-react";
 import SectionHeading from "@/components/ui/SectionHeading";
 import { processSteps } from "@/lib/data/services";
 
-const iconMap = { MessageSquare, ClipboardList, Code2, Rocket } as const;
+const iconMap = { MessageSquare, ClipboardList, Code2, Rocket, Activity } as const;
 
 export default function Process() {
   return (
@@ -13,10 +13,10 @@ export default function Process() {
       <div className="aurora" />
       <div className="relative mx-auto max-w-6xl">
         <SectionHeading
-          eyebrow="The Process"
-          index="05"
-          title="What working together looks like"
-          description="No black boxes. You always know what's being built, what it costs, and when it lands."
+          eyebrow="Practice"
+          index="11"
+          title="How I work"
+          description="Plan it, provision it as code, automate the delivery, then watch it — the same loop on every system I build."
         />
 
         <div className="relative">

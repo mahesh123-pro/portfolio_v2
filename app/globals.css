@@ -1,22 +1,24 @@
 @import "tailwindcss";
 
 :root {
-  /* Editorial palette: warm ink, cream paper, one accent used sparingly. */
-  --background: #0b0a0d;
-  --background-soft: #131117;
+  /* Futuristic dark system: deep navy-black base, cool white text,
+     blue → purple → cyan accents. */
+  --background: #050816;
+  --background-soft: #0b1222;
+  --card: #0f172a;
   --paper: #f5f1ea;
-  --foreground: #f5f1ea;
-  --muted: #a09aa8;
+  --foreground: #f2f5f9;
+  --muted: #94a3b8;
   --primary: #7c3aed;
   --primary-soft: #a78bfa;
   --electric: #3b82f6;
   --cyan: #22d3ee;
-  --rule: rgba(245, 241, 234, 0.14);
+  --rule: rgba(255, 255, 255, 0.12);
   /* Opaque-enough header fill. Must be a literal rgba: Tailwind cannot apply an
      opacity modifier to an arbitrary var(), which silently yields transparent. */
-  --nav-bg: rgba(11, 10, 13, 0.92);
-  --glass: rgba(245, 241, 234, 0.045);
-  --glass-border: rgba(245, 241, 234, 0.11);
+  --nav-bg: rgba(5, 8, 22, 0.72);
+  --glass: rgba(255, 255, 255, 0.055);
+  --glass-border: rgba(255, 255, 255, 0.11);
   --glow-primary: rgba(124, 58, 237, 0.4);
   --glow-cyan: rgba(34, 211, 238, 0.3);
 }
@@ -24,6 +26,7 @@
 :root[data-theme="light"] {
   --background: #f5f1ea;
   --background-soft: #ffffff;
+  --card: #ffffff;
   --paper: #14121a;
   --foreground: #14121a;
   --muted: #57525f;
@@ -468,6 +471,104 @@ body {
   }
 }
 
+/* Heartbeat for the footer "Made with ♥" line */
+@keyframes heartbeat {
+  0%, 100% { transform: scale(1); }
+  15% { transform: scale(1.28); }
+  30% { transform: scale(1); }
+  45% { transform: scale(1.18); }
+}
+.animate-heartbeat {
+  display: inline-block;
+  animation: heartbeat 1.6s ease-in-out infinite;
+}
+
+/* Animated mouse scroll indicator — the dot drifts down the wheel */
+@keyframes scroll-wheel {
+  0% { transform: translateY(0); opacity: 0; }
+  25% { opacity: 1; }
+  60% { transform: translateY(9px); opacity: 1; }
+  100% { transform: translateY(13px); opacity: 0; }
+}
+.scroll-wheel-dot {
+  animation: scroll-wheel 1.9s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+/* Flowing, glowing gradient divider — the footer's animated top border */
+.divider-flow {
+  height: 1px;
+  width: 100%;
+  border: 0;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--primary-soft),
+    var(--cyan),
+    var(--electric),
+    transparent
+  );
+  background-size: 200% 100%;
+  animation: divider-shift 6s linear infinite;
+}
+@keyframes divider-shift {
+  to { background-position: 200% 0; }
+}
+
+/* Rotating conic glow ring (used behind the hero portrait) */
+.glow-ring {
+  background: conic-gradient(
+    from 0deg,
+    var(--primary),
+    var(--electric),
+    var(--cyan),
+    var(--primary-soft),
+    var(--primary)
+  );
+}
+.animate-ring {
+  animation: orbit-spin 9s linear infinite;
+}
+
+/* Ripple that pops from a button on click */
+@keyframes ripple-pop {
+  from { transform: scale(0); opacity: 0.45; }
+  to { transform: scale(2.8); opacity: 0; }
+}
+
+/* --- Skill orbital systems (Skills section) --- */
+@keyframes core-pulse {
+  0%, 100% { transform: scale(0.85); opacity: 0.5; }
+  50% { transform: scale(1.55); opacity: 0; }
+}
+.orbit-rotate {
+  animation: orbit-spin var(--orbit-dur, 28s) linear infinite;
+}
+.orbit-counter {
+  animation: orbit-spin var(--orbit-dur, 28s) linear infinite reverse;
+}
+.orbit-core-glow {
+  animation: core-pulse 3.6s ease-in-out infinite;
+}
+/* Pause the whole system while its card is hovered, so labels are readable */
+.orbit-stage:hover .orbit-rotate,
+.orbit-stage:hover .orbit-counter {
+  animation-play-state: paused;
+}
+/* Skill nodes light up in their category colour */
+.orbit-node {
+  transition: border-color 0.25s ease, box-shadow 0.25s ease, color 0.2s ease, transform 0.2s ease;
+}
+.orbit-stage:hover .orbit-node {
+  border-color: var(--cat);
+  box-shadow: 0 0 16px -5px var(--cat);
+  color: var(--foreground);
+}
+.orbit-node:hover {
+  transform: scale(1.14);
+  color: var(--cat);
+  border-color: var(--cat);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .aurora::before,
   .aurora::after,
@@ -475,7 +576,14 @@ body {
   .animate-marquee,
   .text-gradient-animated,
   .pulse-dot::after,
-  .preloader-bar {
+  .preloader-bar,
+  .animate-heartbeat,
+  .scroll-wheel-dot,
+  .divider-flow,
+  .animate-ring,
+  .orbit-rotate,
+  .orbit-counter,
+  .orbit-core-glow {
     animation: none !important;
   }
 

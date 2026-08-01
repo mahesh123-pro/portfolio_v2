@@ -11,13 +11,31 @@ import {
   Database,
   Gauge,
   Rocket,
+  FileCode,
+  Container,
+  Terminal,
+  ShieldCheck,
   Quote,
 } from "lucide-react";
 import SectionHeading from "@/components/ui/SectionHeading";
 import GlassCard from "@/components/ui/GlassCard";
 import { personalInfo, philosophy, professionalSummary, whatIDo } from "@/lib/data/profile";
+import { siteConfig } from "@/lib/config";
 
-const iconMap = { Layers, Cloud, Palette, Plug, Brain, Database, Gauge, Rocket } as const;
+const iconMap = {
+  Layers,
+  Cloud,
+  Palette,
+  Plug,
+  Brain,
+  Database,
+  Gauge,
+  Rocket,
+  FileCode,
+  Container,
+  Terminal,
+  ShieldCheck,
+} as const;
 
 export default function About() {
   return (
@@ -26,7 +44,7 @@ export default function About() {
         <SectionHeading
           eyebrow="About Me"
           index="01"
-          title="Engineer. Leader. Builder."
+          title="Infrastructure, not just interfaces."
           description="The story behind the code — who I am and what drives my work."
         />
 
@@ -43,14 +61,14 @@ export default function About() {
             <div className="relative overflow-hidden rounded-2xl">
               <Image
                 src="/images/about-portrait.png"
-                alt="Portrait of Mahesh Kumar"
+                alt={`Portrait of ${siteConfig.name}`}
                 width={640}
                 height={720}
                 className="h-auto w-full object-cover"
               />
             </div>
             <div className="absolute -bottom-5 left-1/2 w-max -translate-x-1/2 rounded-full border border-[var(--rule)] bg-[var(--background)] px-5 py-2.5">
-              <span className="label">Tech Lead @ GKLT</span>
+              <span className="label">{siteConfig.currentRoleLabel}</span>
             </div>
           </motion.div>
 
@@ -88,8 +106,8 @@ export default function About() {
         <div className="mt-24">
           <SectionHeading
             eyebrow="What I Do"
-            title="From idea to production"
-            description="The capabilities I bring to every product I touch."
+            title="From provisioning to production"
+            description="The capabilities I bring to every system I build and run."
           />
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {whatIDo.map((item, i) => {
