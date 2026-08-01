@@ -9,6 +9,12 @@ const R_OUTER = 110;
 const R_INNER = 74;
 const Y = 0.6; // squash into an ellipse for an orbital-plane feel
 
+// Math.sin/cos are NOT spec'd to a fixed precision, so V8 in Node (SSR) and V8
+// in the browser can disagree in the last ULP — enough to render a different
+// transform string on each side and trip a React hydration mismatch. Rounding
+// to 2 dp (sub-pixel) collapses that divergence so both serialize identically.
+const px = (n: number) => Math.round(n * 100) / 100;
+
 // Each category is its own little solar system: a glowing core with skills
 // orbiting on two rings. Pure CSS transforms — no extra WebGL.
 function OrbitSystem({
@@ -81,8 +87,8 @@ function OrbitSystem({
         {skills.map((skill, i) => {
           const angle = (i / skills.length) * 2 * Math.PI;
           const r = i % 2 === 0 ? R_OUTER : R_INNER;
-          const x = Math.cos(angle) * r;
-          const y = Math.sin(angle) * r * Y;
+          const x = px(Math.cos(angle) * r);
+          const y = px(Math.sin(angle) * r * Y);
           return (
             <span
               key={skill}

@@ -1,21 +1,57 @@
 // Client-side fetchers for the public GitHub API with graceful fallbacks.
 
 import { siteConfig } from "./config";
+import { projects } from "./data/projects";
+
+export type GitHubRepo = {
+  name: string;
+  description: string | null;
+  stars: number;
+  language: string | null;
+  url: string;
+  /** ISO timestamp of the last push, or null when we only have curated data. */
+  pushedAt: string | null;
+};
 
 export type GitHubStats = {
   followers: number;
   publicRepos: number;
   totalStars: number;
   topLanguages: { name: string; count: number }[];
-  pinnedRepos: {
-    name: string;
-    description: string | null;
-    stars: number;
-    language: string | null;
-    url: string;
-  }[];
+  recentRepos: GitHubRepo[];
   live: boolean; // false when using fallback data
 };
+
+// These repos mostly have no `description` set on GitHub. Rendering "No
+// description" four times running is worse than reusing the tagline already
+// written for the same project in projects.ts, so we backfill from there.
+const TAGLINE_BY_REPO = new Map(
+  projects
+    .filter((p) => p.github)
+    .map((p) => [normalizeRepoUrl(p.github!), p.tagline] as const),
+);
+
+function normalizeRepoUrl(url: string) {
+  return url.replace(/\/+$/, "").toLowerCase();
+}
+
+function describeRepo(url: string, apiDescription: string | null) {
+  return apiDescription ?? TAGLINE_BY_REPO.get(normalizeRepoUrl(url)) ?? null;
+}
+
+// Curated stand-in list so the "Recent activity" panel is never an empty box.
+// Real repos, real taglines — just no live timestamps behind them.
+const FALLBACK_REPOS: GitHubRepo[] = projects
+  .filter((p) => p.github)
+  .slice(0, 4)
+  .map((p) => ({
+    name: p.github!.split("/").pop() ?? p.slug,
+    description: p.tagline,
+    stars: 0,
+    language: p.tech[0] ?? null,
+    url: p.github!,
+    pushedAt: null,
+  }));
 
 // Shown when the unauthenticated GitHub API rate-limits (60 req/hr per IP,
 // which does happen in practice). These are REAL figures captured from the
@@ -32,7 +68,7 @@ const FALLBACK: GitHubStats = {
     { name: "HTML", count: 4 },
     { name: "Python", count: 3 },
   ],
-  pinnedRepos: [],
+  recentRepos: FALLBACK_REPOS,
   live: false,
 };
 
@@ -52,6 +88,7 @@ export async function fetchGitHubStats(): Promise<GitHubStats> {
       stargazers_count: number;
       language: string | null;
       html_url: string;
+      pushed_at: string;
       fork: boolean;
     }[] = await reposRes.json();
 
@@ -67,15 +104,19 @@ export async function fetchGitHubStats(): Promise<GitHubStats> {
       .sort((a, b) => b.count - a.count)
       .slice(0, 5);
 
-    const pinnedRepos = [...own]
-      .sort((a, b) => b.stargazers_count - a.stargazers_count)
-      .slice(0, 4)
+    // Ranked by last push, NOT by stars. The section is called "Live from my
+    // keyboard" and promises real-time activity — and with every repo sitting
+    // at 0–1 stars, star order was arbitrary noise dressed up as a ranking.
+    const recentRepos = [...own]
+      .sort((a, b) => Date.parse(b.pushed_at) - Date.parse(a.pushed_at))
+      .slice(0, 5)
       .map((r) => ({
         name: r.name,
-        description: r.description,
+        description: describeRepo(r.html_url, r.description),
         stars: r.stargazers_count,
         language: r.language,
         url: r.html_url,
+        pushedAt: r.pushed_at,
       }));
 
     return {
@@ -83,7 +124,7 @@ export async function fetchGitHubStats(): Promise<GitHubStats> {
       publicRepos: userData.public_repos ?? own.length,
       totalStars,
       topLanguages,
-      pinnedRepos,
+      recentRepos,
       live: true,
     };
   } catch {

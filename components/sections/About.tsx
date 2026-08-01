@@ -67,7 +67,10 @@ export default function About() {
                 className="h-auto w-full object-cover"
               />
             </div>
-            <div className="absolute -bottom-5 left-1/2 w-max -translate-x-1/2 rounded-full border border-[var(--rule)] bg-[var(--background)] px-5 py-2.5">
+            {/* w-max keeps it one line where there's room; the max-width lets it
+                wrap instead of being clipped by the page's overflow-x on ~320px
+                phones, where the label is wider than the portrait column. */}
+            <div className="absolute -bottom-5 left-1/2 w-max max-w-[calc(100%-1.5rem)] -translate-x-1/2 rounded-full border border-[var(--rule)] bg-[var(--background)] px-5 py-2.5 text-center">
               <span className="label">{siteConfig.currentRoleLabel}</span>
             </div>
           </motion.div>

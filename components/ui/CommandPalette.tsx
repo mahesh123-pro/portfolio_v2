@@ -21,6 +21,7 @@ import {
 } from "lucide-react";
 import { Github, Linkedin } from "@/components/ui/BrandIcons";
 import { siteConfig } from "@/lib/config";
+import { applyTheme } from "@/lib/theme";
 
 type Action = {
   id: string;
@@ -42,10 +43,8 @@ export default function CommandPalette() {
   const inputRef = useRef<HTMLInputElement>(null);
 
   const toggleTheme = useCallback(() => {
-    const root = document.documentElement;
-    const next = root.dataset.theme === "light" ? "dark" : "light";
-    root.dataset.theme = next;
-    localStorage.setItem("theme", next);
+    const next = document.documentElement.dataset.theme === "light" ? "dark" : "light";
+    applyTheme(next);
   }, []);
 
   const actions: Action[] = useMemo(

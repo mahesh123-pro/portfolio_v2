@@ -79,15 +79,21 @@ export default function Toolbox() {
                   <GlassCard
                     key={tool.name}
                     delay={Math.min(i * 0.05, 0.3)}
-                    className="p-4 sm:p-5"
+                    className="group relative overflow-hidden p-4 sm:p-5"
                   >
+                    {/* Signature colour bar — each tool announces itself on hover */}
+                    <span
+                      className="absolute inset-x-5 top-0 h-[2px] origin-left scale-x-0 rounded-full transition-transform duration-300 ease-out group-hover:scale-x-100 motion-reduce:transition-none"
+                      style={{ background: tool.color }}
+                      aria-hidden
+                    />
                     <div className="flex items-center gap-4">
                       <motion.span
                         whileHover={{ rotate: -6, scale: 1.08 }}
                         transition={{ type: "spring", stiffness: 300, damping: 18 }}
-                        className="grid h-11 w-11 shrink-0 place-items-center rounded-xl border"
+                        className="grid h-12 w-12 shrink-0 place-items-center rounded-xl border"
                         style={{
-                          borderColor: `${tool.color}33`,
+                          borderColor: `${tool.color}40`,
                           background: `${tool.color}14`,
                           color: tool.color,
                         }}

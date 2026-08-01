@@ -13,6 +13,7 @@ import { ArrowUpRight, FileDown, Sun, Moon } from "lucide-react";
 import { Github, Linkedin } from "@/components/ui/BrandIcons";
 import MagneticButton from "@/components/ui/MagneticButton";
 import { navLinks, siteConfig } from "@/lib/config";
+import { applyTheme } from "@/lib/theme";
 
 /* ---------- Magnetic, active-aware nav link ---------- */
 function NavLink({
@@ -117,10 +118,9 @@ export default function Navbar() {
     return () => observer.disconnect();
   }, []);
 
-  const toggleTheme = () => {
+  const onToggleTheme = () => {
     const next = theme === "light" ? "dark" : "light";
-    document.documentElement.dataset.theme = next;
-    localStorage.setItem("theme", next);
+    applyTheme(next);
     setTheme(next);
   };
 
@@ -233,7 +233,7 @@ export default function Navbar() {
               </a>
             </div>
 
-            <button onClick={toggleTheme} className={iconBtn} aria-label="Toggle theme">
+            <button onClick={onToggleTheme} className={iconBtn} aria-label="Toggle theme">
               {theme === "light" ? <Moon size={15} /> : <Sun size={15} />}
             </button>
 

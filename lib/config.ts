@@ -11,7 +11,9 @@ export const siteConfig = {
 
   company: "GKLT Global Solutions Pvt Ltd",
   // Label for the badge under the About portrait — whatever is currently true.
-  currentRoleLabel: "Tech Lead @ GKLT",
+  // Deliberately the positioning role, not the literal job title: the Experience
+  // timeline still carries "Tech Lead" for this same 2024—Present entry.
+  currentRoleLabel: "Cloud & DevOps Engineer @ GKLT",
 
   // Location is split because JSON-LD wants separate atoms, while the UI wants
   // a single display string. Keep them in sync.

@@ -1,7 +1,14 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { MessageSquare, ClipboardList, Code2, Rocket, Activity } from "lucide-react";
+import {
+  MessageSquare,
+  ClipboardList,
+  Code2,
+  Rocket,
+  Activity,
+  RotateCw,
+} from "lucide-react";
 import SectionHeading from "@/components/ui/SectionHeading";
 import { processSteps } from "@/lib/data/services";
 
@@ -20,13 +27,13 @@ export default function Process() {
         />
 
         <div className="relative">
-          {/* Connecting line across the four steps on desktop */}
+          {/* Connecting line threaded through the icon tiles on desktop */}
           <div
-            className="absolute left-0 right-0 top-8 hidden h-px bg-[var(--rule)] lg:block"
+            className="absolute left-0 right-0 top-8 hidden h-px bg-gradient-to-r from-[var(--primary)] via-[var(--electric)] to-[var(--cyan)] opacity-40 lg:block"
             aria-hidden
           />
 
-          <ol className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+          <ol className="grid gap-y-10 sm:grid-cols-2 sm:gap-x-8 lg:grid-cols-4">
             {processSteps.map((step, i) => {
               const Icon = iconMap[step.icon as keyof typeof iconMap] ?? MessageSquare;
               return (
@@ -42,18 +49,33 @@ export default function Process() {
                   }}
                   className="group relative"
                 >
-                  <div className="relative z-10 inline-flex h-16 w-16 items-center justify-center rounded-xl border border-[var(--rule)] bg-[var(--background)] text-[var(--primary-soft)] transition-transform duration-300 group-hover:-translate-y-1">
-                    <Icon size={24} />
+                  {/* Gradient-ring icon tile sits on the connector line */}
+                  <div className="gradient-border relative z-10 inline-flex h-16 w-16 items-center justify-center rounded-2xl border border-[var(--rule)] bg-[var(--background)] text-[var(--primary-soft)] transition-transform duration-300 group-hover:-translate-y-1">
+                    <Icon size={24} aria-hidden />
                   </div>
-                  <p className="index mt-5 text-4xl">{step.step}</p>
-                  <h3 className="display mt-2 text-lg">{step.title}</h3>
-                  <p className="mt-2 text-sm leading-relaxed text-[var(--muted)]">
+
+                  <div className="mt-5 flex items-baseline gap-3">
+                    <span className="index text-3xl sm:text-4xl" aria-hidden>
+                      {step.step}
+                    </span>
+                    <h3 className="display text-lg">{step.title}</h3>
+                  </div>
+
+                  <p className="mt-2.5 text-sm leading-relaxed text-[var(--muted)]">
                     {step.description}
                   </p>
                 </motion.li>
               );
             })}
           </ol>
+        </div>
+
+        {/* The loop is the point — say so, rather than leaving it implied */}
+        <div className="mt-14 flex justify-center">
+          <span className="inline-flex items-center gap-2 rounded-full border border-[var(--rule)] bg-[var(--glass)] px-4 py-2 text-xs text-[var(--muted)]">
+            <RotateCw size={13} className="text-[var(--cyan)]" aria-hidden />
+            Then back to the top — every change runs the same loop
+          </span>
         </div>
       </div>
     </section>

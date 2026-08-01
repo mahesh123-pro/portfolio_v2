@@ -37,11 +37,24 @@
   --primary-soft: #7c3aed;
   --electric: #2563eb;
   --cyan: #0e7490;
-  /* Frosted white cards read far better on light than a dark tint */
-  --glass: rgba(255, 255, 255, 0.72);
-  --glass-border: rgba(20, 20, 40, 0.09);
+  /* Frosted white cards read far better on light than a dark tint. Slightly
+     more opaque + a firmer hairline than before, so cards keep their edges on
+     the cream page instead of washing out. */
+  --glass: rgba(255, 255, 255, 0.82);
+  --glass-border: rgba(20, 20, 40, 0.13);
   --glow-primary: rgba(124, 58, 237, 0.18);
   --glow-cyan: rgba(14, 116, 144, 0.14);
+}
+
+/* Theme switch must be instant. Any element with a color/border transition
+   otherwise freezes its colour on toggle (a transitioned property fed by an
+   inherited var() doesn't re-run when the var changes), leaving stale, often
+   invisible text. lib/theme.ts adds this class for the single switch frame. */
+:root.theme-switching,
+:root.theme-switching *,
+:root.theme-switching *::before,
+:root.theme-switching *::after {
+  transition: none !important;
 }
 
 @theme inline {
@@ -248,17 +261,30 @@ body {
   color: var(--primary-soft);
 }
 
-/* Inverted cream band, used once for contrast against the ink page */
+/* Inverted contrast band. It must always be the OPPOSITE of the surrounding
+   page: a cream block on the ink page in dark mode, an ink block on the cream
+   page in light mode. Driven by band-scoped vars so the inner content (buttons,
+   links, muted text) inverts with it instead of vanishing cream-on-cream. */
 .band-paper {
-  background: #f5f1ea;
-  color: #14121a;
+  --band-bg: #f5f1ea;
+  --band-fg: #14121a;
+  --band-muted: #57525f;
+  --band-rule: rgba(20, 18, 26, 0.16);
+  background: var(--band-bg);
+  color: var(--band-fg);
+}
+:root[data-theme="light"] .band-paper {
+  --band-bg: #14121a;
+  --band-fg: #f5f1ea;
+  --band-muted: #a8a2b0;
+  --band-rule: rgba(245, 241, 234, 0.18);
 }
 .band-paper .label,
 .band-paper .text-muted-ink {
-  color: #57525f;
+  color: var(--band-muted);
 }
 .band-paper .rule {
-  border-color: rgba(20, 18, 26, 0.16);
+  border-color: var(--band-rule);
 }
 
 /* Gradient hairline border — used on premium cards and CTA panels */

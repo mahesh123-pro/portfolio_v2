@@ -29,7 +29,7 @@ export default function CTABand() {
             </h2>
 
             <div className="lg:col-span-5">
-              <p className="max-w-md text-base leading-relaxed text-[#57525f]">
+              <p className="max-w-md text-base leading-relaxed text-[var(--band-muted)]">
                 {siteConfig.seekingStatus}, based in {siteConfig.workPreference}. Start with
                 the resume — it has the full stack, certifications, and project detail.
               </p>
@@ -38,23 +38,23 @@ export default function CTABand() {
                 <a
                   href={siteConfig.resumePath}
                   download
-                  className="inline-flex items-center gap-2 rounded-full bg-[#14121a] px-7 py-3.5 text-sm font-semibold text-[#f5f1ea] transition-transform hover:-translate-y-0.5"
+                  className="inline-flex items-center gap-2 rounded-full bg-[var(--band-fg)] px-7 py-3.5 text-sm font-semibold text-[var(--band-bg)] transition-transform hover:-translate-y-0.5"
                 >
                   <FileDown size={16} /> Download Resume
                 </a>
                 <a
                   href="#contact"
-                  className="inline-flex items-center gap-2 rounded-full border border-[#14121a]/25 px-7 py-3.5 text-sm font-semibold text-[#14121a] transition-colors hover:border-[#14121a]"
+                  className="inline-flex items-center gap-2 rounded-full border border-[var(--band-fg)]/25 px-7 py-3.5 text-sm font-semibold text-[var(--band-fg)] transition-colors hover:border-[var(--band-fg)]"
                 >
                   Get in touch <ArrowRight size={16} />
                 </a>
               </div>
 
-              <p className="mt-6 text-sm text-[#57525f]">
+              <p className="mt-6 text-sm text-[var(--band-muted)]">
                 Or email me directly —{" "}
                 <a
                   href={siteConfig.socials.email}
-                  className="font-medium text-[#14121a] underline underline-offset-4"
+                  className="font-medium text-[var(--band-fg)] underline underline-offset-4"
                 >
                   {siteConfig.email}
                 </a>

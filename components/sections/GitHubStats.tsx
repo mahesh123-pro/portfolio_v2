@@ -3,7 +3,7 @@
 /* eslint-disable @next/next/no-img-element */
 
 import { useEffect, useState } from "react";
-import { Star, Users, FolderGit2, ExternalLink } from "lucide-react";
+import { Star, Users, FolderGit2, ExternalLink, GitBranch } from "lucide-react";
 import { Github } from "@/components/ui/BrandIcons";
 import SectionHeading from "@/components/ui/SectionHeading";
 import GlassCard from "@/components/ui/GlassCard";
@@ -11,16 +11,61 @@ import Counter from "@/components/ui/Counter";
 import { fetchGitHubStats, type GitHubStats as Stats } from "@/lib/github";
 import { siteConfig } from "@/lib/config";
 
+// GitHub's own language hues — the dot is the fastest way to tell repos apart
+// at a glance, and borrowed colours read as "familiar" rather than invented.
+const LANG_COLOR: Record<string, string> = {
+  TypeScript: "#3178c6",
+  JavaScript: "#f1e05a",
+  HTML: "#e34c26",
+  CSS: "#563d7c",
+  Python: "#3572A5",
+  Dart: "#00B4AB",
+  Java: "#b07219",
+  Go: "#00ADD8",
+  Shell: "#89e051",
+  "C++": "#f34b7d",
+};
+
+const langColor = (lang: string | null) =>
+  (lang && LANG_COLOR[lang]) || "var(--muted)";
+
+// Compact relative time. Only ever runs after the client fetch resolves, so it
+// can safely read the clock without risking an SSR hydration mismatch.
+function timeAgo(iso: string | null): string | null {
+  if (!iso) return null;
+  const diff = Date.now() - Date.parse(iso);
+  if (Number.isNaN(diff)) return null;
+  const mins = Math.round(diff / 60000);
+  if (mins < 60) return `${Math.max(mins, 1)}m ago`;
+  const hours = Math.round(mins / 60);
+  if (hours < 24) return `${hours}h ago`;
+  const days = Math.round(hours / 24);
+  if (days < 30) return `${days}d ago`;
+  const months = Math.round(days / 30);
+  if (months < 12) return `${months}mo ago`;
+  return `${Math.round(months / 12)}y ago`;
+}
+
+function Skeleton({ className = "" }: { className?: string }) {
+  return (
+    <div
+      className={`animate-pulse rounded bg-[var(--glass)] motion-reduce:animate-none ${className}`}
+      aria-hidden
+    />
+  );
+}
+
 export default function GitHubStats() {
   const [stats, setStats] = useState<Stats | null>(null);
+  const [chartFailed, setChartFailed] = useState(false);
 
   useEffect(() => {
     fetchGitHubStats().then(setStats);
   }, []);
 
-  const cards = [
+  const metrics = [
     { label: "Public Repos", value: stats?.publicRepos ?? 0, icon: FolderGit2 },
-    { label: "Total Stars", value: stats?.totalStars ?? 0, icon: Star },
+    { label: "Stars", value: stats?.totalStars ?? 0, icon: Star },
     { label: "Followers", value: stats?.followers ?? 0, icon: Users },
   ];
 
@@ -31,95 +76,162 @@ export default function GitHubStats() {
           eyebrow="GitHub"
           index="08"
           title="Live from my keyboard"
-          description={`Real-time activity from github.com/${siteConfig.githubUsername}${
-            stats && !stats.live ? " (cached snapshot — API rate limited)" : ""
-          }`}
+          description={`What I've actually pushed lately, pulled live from github.com/${siteConfig.githubUsername}.`}
         />
 
-        <div className="grid gap-5 sm:grid-cols-3">
-          {cards.map((c, i) => (
-            <GlassCard key={c.label} delay={i * 0.08} className="p-6 text-center">
-              <c.icon className="mx-auto mb-3 text-[var(--cyan)]" size={22} aria-hidden />
-              <p className="font-display text-3xl font-bold text-gradient">
-                <Counter value={c.value} />
-              </p>
-              <p className="mt-1 text-xs text-[var(--muted)]">{c.label}</p>
-            </GlassCard>
-          ))}
+        {/* Connection status — replaces a parenthetical buried in the heading */}
+        <div className="mb-5 flex items-center gap-2.5">
+          {stats === null ? (
+            <Skeleton className="h-5 w-40" />
+          ) : stats.live ? (
+            <>
+              <span className="pulse-dot" aria-hidden />
+              <span className="label">Live from the GitHub API</span>
+            </>
+          ) : (
+            <>
+              <span
+                className="inline-block h-2 w-2 rounded-full bg-[var(--muted)]"
+                aria-hidden
+              />
+              <span className="label">Cached snapshot — API rate limited</span>
+            </>
+          )}
         </div>
 
-        {/* Contribution graph */}
-        <GlassCard className="mt-6 overflow-x-auto p-6" hover={false}>
-          <p className="mb-4 text-xs font-semibold uppercase tracking-widest text-[var(--muted)]">
-            Contribution Graph
-          </p>
-          <img
-            src={`https://ghchart.rshah.org/7C3AED/${siteConfig.githubUsername}`}
-            alt={`GitHub contribution graph for ${siteConfig.githubUsername}`}
-            className="min-w-[640px] w-full"
-            loading="lazy"
-          />
+        {/* Metrics: one editorial spec row rather than three trophy cards.
+            These are small, honest numbers; monumentalising them in oversized
+            gradient type drew the eye straight to the weakest fact on the page. */}
+        <GlassCard className="grid grid-cols-3 overflow-hidden" hover={false}>
+          {metrics.map((m, i) => (
+            <div
+              key={m.label}
+              className={`flex flex-col items-center gap-1.5 px-3 py-7 text-center sm:flex-row sm:items-baseline sm:justify-center sm:gap-3 ${
+                i > 0 ? "border-l border-[var(--rule)]" : ""
+              }`}
+            >
+              <m.icon
+                className="shrink-0 text-[var(--muted)] sm:self-center"
+                size={16}
+                aria-hidden
+              />
+              {stats === null ? (
+                <Skeleton className="h-8 w-12" />
+              ) : (
+                <p className="display text-3xl tabular-nums sm:text-4xl">
+                  <Counter value={m.value} />
+                </p>
+              )}
+              <p className="label sm:self-center">{m.label}</p>
+            </div>
+          ))}
         </GlassCard>
 
-        <div className="mt-6 grid gap-5 lg:grid-cols-[2fr_1fr]">
-          {/* Top repos */}
+        <div className="mt-5 grid gap-5 lg:grid-cols-[2fr_1fr]">
+          {/* Recent activity — ordered by last push, matching the section title */}
           <GlassCard className="p-6" hover={false}>
-            <p className="mb-4 text-xs font-semibold uppercase tracking-widest text-[var(--muted)]">
-              Top Repositories
-            </p>
+            <div className="mb-5 flex items-center justify-between gap-3">
+              <p className="label">Recent Activity</p>
+              <GitBranch size={14} className="text-[var(--muted)]" aria-hidden />
+            </div>
+
             {stats === null ? (
-              <p className="text-sm text-[var(--muted)]">Loading repositories…</p>
-            ) : stats.pinnedRepos.length === 0 ? (
-              <p className="text-sm text-[var(--muted)]">
-                Visit my GitHub profile to explore all repositories.
-              </p>
-            ) : (
               <ul className="space-y-3">
-                {stats.pinnedRepos.map((repo) => (
-                  <li key={repo.name}>
-                    <a
-                      href={repo.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="group flex items-center justify-between gap-4 rounded-xl border border-[var(--glass-border)] p-4 transition-colors hover:border-[var(--primary-soft)]"
-                    >
-                      <div className="min-w-0">
-                        <p className="truncate text-sm font-medium group-hover:text-[var(--cyan)]">
-                          {repo.name}
-                        </p>
-                        <p className="mt-0.5 truncate text-xs text-[var(--muted)]">
-                          {repo.description ?? "No description"}
-                        </p>
-                      </div>
-                      <div className="flex shrink-0 items-center gap-3 text-xs text-[var(--muted)]">
-                        {repo.language && <span>{repo.language}</span>}
-                        <span className="flex items-center gap-1">
-                          <Star size={12} /> {repo.stars}
-                        </span>
-                      </div>
-                    </a>
+                {[0, 1, 2, 3].map((i) => (
+                  <li key={i} className="rounded-xl border border-[var(--glass-border)] p-4">
+                    <Skeleton className="h-4 w-40" />
+                    <Skeleton className="mt-2.5 h-3 w-full" />
+                    <Skeleton className="mt-2 h-3 w-24" />
                   </li>
                 ))}
+              </ul>
+            ) : (
+              <ul className="space-y-3">
+                {stats.recentRepos.map((repo) => {
+                  const pushed = timeAgo(repo.pushedAt);
+                  return (
+                    <li key={repo.name}>
+                      <a
+                        href={repo.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="group block rounded-xl border border-[var(--glass-border)] p-4 transition-colors duration-300 hover:border-[var(--primary-soft)]"
+                      >
+                        <div className="flex items-start justify-between gap-4">
+                          <p className="min-w-0 truncate text-sm font-medium transition-colors group-hover:text-[var(--cyan)]">
+                            {repo.name}
+                          </p>
+                          {pushed && (
+                            <span className="shrink-0 text-xs tabular-nums text-[var(--muted)]">
+                              {pushed}
+                            </span>
+                          )}
+                        </div>
+
+                        {repo.description && (
+                          <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-[var(--muted)]">
+                            {repo.description}
+                          </p>
+                        )}
+
+                        <div className="mt-3 flex items-center gap-4 text-xs text-[var(--muted)]">
+                          {repo.language && (
+                            <span className="flex items-center gap-1.5">
+                              <span
+                                className="inline-block h-2 w-2 shrink-0 rounded-full"
+                                style={{ background: langColor(repo.language) }}
+                                aria-hidden
+                              />
+                              {repo.language}
+                            </span>
+                          )}
+                          {/* Only rendered above zero — a row of "0" star counts
+                              advertises the absence rather than the work. */}
+                          {repo.stars > 0 && (
+                            <span className="flex items-center gap-1">
+                              <Star size={12} aria-hidden /> {repo.stars}
+                            </span>
+                          )}
+                        </div>
+                      </a>
+                    </li>
+                  );
+                })}
               </ul>
             )}
           </GlassCard>
 
           {/* Languages */}
-          <GlassCard className="p-6" hover={false}>
-            <p className="mb-4 text-xs font-semibold uppercase tracking-widest text-[var(--muted)]">
-              Top Languages
-            </p>
+          <GlassCard className="flex flex-col p-6" hover={false}>
+            <p className="label mb-5">Top Languages</p>
+
             {stats === null ? (
-              <p className="text-sm text-[var(--muted)]">Loading…</p>
+              <ul className="space-y-4">
+                {[0, 1, 2, 3].map((i) => (
+                  <li key={i}>
+                    <Skeleton className="h-3 w-24" />
+                    <Skeleton className="mt-2 h-1.5 w-full" />
+                  </li>
+                ))}
+              </ul>
             ) : (
-              <ul className="space-y-3">
+              <ul className="space-y-4">
                 {stats.topLanguages.map((lang) => {
                   const max = stats.topLanguages[0]?.count ?? 1;
                   return (
                     <li key={lang.name}>
-                      <div className="mb-1 flex justify-between text-xs">
-                        <span>{lang.name}</span>
-                        <span className="text-[var(--muted)]">{lang.count} repos</span>
+                      <div className="mb-1.5 flex items-center justify-between gap-3 text-xs">
+                        <span className="flex min-w-0 items-center gap-2">
+                          <span
+                            className="inline-block h-2 w-2 shrink-0 rounded-full"
+                            style={{ background: langColor(lang.name) }}
+                            aria-hidden
+                          />
+                          <span className="truncate">{lang.name}</span>
+                        </span>
+                        <span className="shrink-0 tabular-nums text-[var(--muted)]">
+                          {lang.count}
+                        </span>
                       </div>
                       <div className="h-1.5 overflow-hidden rounded-full bg-[var(--glass)]">
                         <div
@@ -132,16 +244,49 @@ export default function GitHubStats() {
                 })}
               </ul>
             )}
+
             <a
               href={siteConfig.socials.github}
               target="_blank"
               rel="noopener noreferrer"
-              className="mt-6 inline-flex items-center gap-2 text-sm text-[var(--cyan)] hover:underline"
+              className="mt-auto inline-flex items-center gap-2 pt-6 text-sm text-[var(--cyan)] transition-opacity hover:opacity-75"
             >
-              <Github size={15} /> View full profile <ExternalLink size={12} />
+              <Github size={15} aria-hidden /> View full profile
+              <ExternalLink size={12} aria-hidden />
             </a>
           </GlassCard>
         </div>
+
+        {/* Contribution graph. The chart is a third-party image service, so it
+            gets a real failure path: an empty card captioned "Contribution
+            Graph" is worse than a single honest line. */}
+        {chartFailed ? (
+          <p className="mt-5 text-xs text-[var(--muted)]">
+            Contribution graph unavailable —{" "}
+            <a
+              href={siteConfig.socials.github}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-[var(--cyan)] hover:underline"
+            >
+              view it on GitHub
+            </a>
+            .
+          </p>
+        ) : (
+          <GlassCard className="mt-5 p-6" hover={false}>
+            <p className="label mb-5">Contribution Graph</p>
+            <div className="-mx-1 overflow-x-auto px-1">
+              <img
+                src={`https://ghchart.rshah.org/7C3AED/${siteConfig.githubUsername}`}
+                alt={`GitHub contribution graph for ${siteConfig.githubUsername}`}
+                className="w-full min-w-[560px]"
+                loading="lazy"
+                onError={() => setChartFailed(true)}
+              />
+            </div>
+          </GlassCard>
+        )}
       </div>
     </section>
   );

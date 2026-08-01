@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { Award } from "lucide-react";
+import { Award, GraduationCap, Sparkles } from "lucide-react";
 import SectionHeading from "@/components/ui/SectionHeading";
 import GlassCard from "@/components/ui/GlassCard";
 import { certifications, education } from "@/lib/data/experience";
@@ -70,35 +70,47 @@ export default function Certifications() {
         {/* Education */}
         <div id="education" className="mt-24">
           <SectionHeading eyebrow="Education" title="Where it all started" />
-          <GlassCard className="mx-auto max-w-3xl p-8">
-            <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <h3 className="font-display text-lg font-semibold">{education.degree}</h3>
-              <span className="text-xs uppercase tracking-widest text-[var(--cyan)]">
-                {education.period}
-              </span>
-            </div>
-            <p className="mt-1 text-sm text-[var(--primary-soft)]">{education.college}</p>
-            <div className="mt-6 grid gap-6 sm:grid-cols-2">
-              <div>
-                <p className="text-xs font-semibold uppercase tracking-widest text-[var(--muted)]">
-                  Relevant Coursework
-                </p>
-                <ul className="mt-3 space-y-1.5">
-                  {education.coursework.map((c) => (
-                    <li key={c} className="text-sm text-[var(--muted)]">
-                      · {c}
-                    </li>
-                  ))}
-                </ul>
+          <GlassCard className="mx-auto max-w-4xl overflow-hidden" hover={false}>
+            <div className="grid lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+              {/* Identity panel — the credential itself */}
+              <div className="relative border-b border-[var(--rule)] p-8 lg:border-b-0 lg:border-r">
+                <div className="mb-6 inline-flex rounded-xl border border-[var(--rule)] p-3 text-[var(--primary-soft)]">
+                  <GraduationCap size={22} aria-hidden />
+                </div>
+                <span className="label text-[var(--cyan)]">{education.period}</span>
+                <h3 className="display mt-2 text-xl">{education.degree}</h3>
+                <p className="mt-2 text-sm text-[var(--primary-soft)]">{education.college}</p>
               </div>
-              <div>
-                <p className="text-xs font-semibold uppercase tracking-widest text-[var(--muted)]">
-                  Highlights & Leadership
-                </p>
-                <ul className="mt-3 space-y-1.5">
+
+              {/* Detail panel — coursework as chips, then leadership */}
+              <div className="p-8">
+                <p className="label">Relevant Coursework</p>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  {education.coursework.map((c) => (
+                    <span
+                      key={c}
+                      className="rounded-full border border-[var(--rule)] px-3 py-1 text-xs text-[var(--muted)]"
+                    >
+                      {c}
+                    </span>
+                  ))}
+                </div>
+
+                <hr className="rule my-6" />
+
+                <p className="label">Highlights &amp; Leadership</p>
+                <ul className="mt-3 space-y-2.5">
                   {education.highlights.map((h) => (
-                    <li key={h} className="text-sm text-[var(--muted)]">
-                      · {h}
+                    <li
+                      key={h}
+                      className="flex items-start gap-2.5 text-sm leading-relaxed text-[var(--muted)]"
+                    >
+                      <Sparkles
+                        size={15}
+                        className="mt-0.5 shrink-0 text-[var(--cyan)]"
+                        aria-hidden
+                      />
+                      {h}
                     </li>
                   ))}
                 </ul>
