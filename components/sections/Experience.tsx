@@ -30,11 +30,11 @@ const typeIcon: Record<string, LucideIcon> = {
 
 export default function Experience() {
   return (
-    <section id="experience" className="section-pad relative">
+    <section id="experience" className="section-pad section-alt relative">
       <div className="mx-auto max-w-4xl">
         <SectionHeading
           eyebrow="Experience"
-          index="06"
+          index="04"
           title="The journey so far"
           description="From electronics fundamentals to provisioning and running infrastructure in production."
         />

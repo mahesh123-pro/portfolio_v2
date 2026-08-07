@@ -153,7 +153,7 @@ export default function Projects() {
       <div className="relative mx-auto max-w-6xl">
         <SectionHeading
           eyebrow="Featured Work"
-          index="02"
+          index="01"
           title="Infrastructure, products, and the pipelines between"
           description={`${projects.length} builds across ${byDomain.length} domains — ${liveCount} of them live right now. Click any card for the full case study.`}
         />

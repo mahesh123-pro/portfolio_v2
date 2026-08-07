@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import {
   AnimatePresence,
   motion,
@@ -106,6 +107,15 @@ export default function Navbar() {
   const [active, setActive] = useState<string>("#home");
   const [theme, setTheme] = useState<"light" | "dark">("dark");
 
+  // Every nav target is a section on the homepage. On a subpage (/side-hustles,
+  // /projects/[slug]) a bare "#about" resolves against the current document,
+  // finds nothing, and the link silently does nothing — so point those at the
+  // homepage instead. The "/"-prefixed href also falls outside LenisProvider's
+  // a[href^="#"] interceptor, which is what lets the navigation happen.
+  const pathname = usePathname();
+  const isHome = pathname === "/";
+  const resolve = (href: string) => (isHome ? href : `/${href}`);
+
   /* Theme sync */
   useEffect(() => {
     const current = (document.documentElement.dataset.theme as "light" | "dark") || "dark";
@@ -134,6 +144,13 @@ export default function Navbar() {
 
   /* Scroll spy */
   useEffect(() => {
+    // On /side-hustles the nav target is the route itself, not a visible
+    // section, so mark it active up front rather than leaving nothing lit.
+    if (pathname === "/side-hustles") {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setActive("#side-hustles");
+      return;
+    }
     const sections = navLinks
       .map((l) => document.querySelector(l.href))
       .filter((el): el is Element => Boolean(el));
@@ -149,7 +166,7 @@ export default function Navbar() {
     );
     sections.forEach((s) => observer.observe(s));
     return () => observer.disconnect();
-  }, []);
+  }, [pathname]);
 
   /* Lock body scroll while the mobile overlay is open */
   useEffect(() => {
@@ -182,7 +199,11 @@ export default function Navbar() {
           style={{ background: scrolled ? "var(--nav-bg)" : "transparent" }}
         >
           {/* Left — animated logo */}
-          <Link href="#home" className="group flex items-center gap-2" aria-label={`${siteConfig.name} — home`}>
+          <Link
+            href={isHome ? "#home" : "/"}
+            className="group flex items-center gap-2"
+            aria-label={`${siteConfig.name} — home`}
+          >
             <motion.span
               whileHover={{ rotate: 12, scale: 1.06 }}
               transition={{ type: "spring", stiffness: 300, damping: 12 }}
@@ -199,11 +220,17 @@ export default function Navbar() {
             </span>
           </Link>
 
-          {/* Center — nav links */}
-          <ul className="hidden items-center gap-0.5 lg:flex">
+          {/* Center — nav links.
+              xl, not lg: at 1024px the eight labels total 988px against 980px of
+              track and wrap to a second row. The lg–xl range gets the hamburger
+              instead. Adding a ninth link will need the same check. */}
+          <ul className="hidden items-center gap-0.5 xl:flex">
             {navLinks.map((l) => (
               <li key={l.href}>
-                <NavLink link={l} active={active === l.href} />
+                <NavLink
+                  link={{ label: l.label, href: resolve(l.href) }}
+                  active={active === l.href}
+                />
               </li>
             ))}
           </ul>
@@ -218,9 +245,13 @@ export default function Navbar() {
               <FileDown size={15} /> Resume
             </a>
 
+            {/* Labelled for where it actually goes. This button said "Resume"
+                while linking to #contact, directly beside a second control also
+                labelled "Resume" that downloaded the PDF — two identical labels,
+                two different destinations. */}
             <div className="hidden md:block">
-              <MagneticButton href="#contact" ripple className="!px-4 !py-2 !text-xs">
-                Resume <ArrowUpRight size={14} />
+              <MagneticButton href={resolve("#contact")} ripple className="!px-4 !py-2 !text-xs">
+                Hire me <ArrowUpRight size={14} />
               </MagneticButton>
             </div>
 
@@ -240,7 +271,7 @@ export default function Navbar() {
             {/* Mobile menu toggle */}
             <button
               onClick={() => setOpen((o) => !o)}
-              className={`${iconBtn} lg:hidden`}
+              className={`${iconBtn} xl:hidden`}
               aria-label={open ? "Close menu" : "Open menu"}
               aria-expanded={open}
             >
@@ -258,7 +289,7 @@ export default function Navbar() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.3 }}
-            className="fixed inset-0 z-40 lg:hidden"
+            className="fixed inset-0 z-40 xl:hidden"
           >
             <div className="absolute inset-0 bg-[var(--background)]/85 backdrop-blur-2xl" onClick={() => setOpen(false)} />
             <div className="aurora opacity-40" aria-hidden />
@@ -266,7 +297,7 @@ export default function Navbar() {
               {navLinks.map((l, i) => (
                 <motion.a
                   key={l.href}
-                  href={l.href}
+                  href={resolve(l.href)}
                   onClick={() => setOpen(false)}
                   initial={{ opacity: 0, x: -28 }}
                   animate={{ opacity: 1, x: 0 }}
@@ -287,11 +318,11 @@ export default function Navbar() {
                 className="mt-10 flex flex-col gap-6"
               >
                 <a
-                  href="#contact"
+                  href={resolve("#contact")}
                   onClick={() => setOpen(false)}
                   className="inline-flex w-max items-center gap-2 rounded-full bg-gradient-to-r from-[var(--primary)] to-[var(--electric)] px-6 py-3 text-sm font-semibold text-white glow-primary"
                 >
-                  Resume <ArrowUpRight size={16} />
+                  Hire me <ArrowUpRight size={16} />
                 </a>
                 <div className="flex items-center gap-3">
                   <a href={siteConfig.socials.github} target="_blank" rel="noopener noreferrer" aria-label="GitHub" className={iconBtn}>

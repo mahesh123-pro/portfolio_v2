@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   Command,
@@ -16,6 +17,7 @@ import {
   Award,
   Layers,
   Activity,
+  Rocket,
   Sun,
   Moon,
 } from "lucide-react";
@@ -41,6 +43,7 @@ export default function CommandPalette() {
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
+  const router = useRouter();
 
   const toggleTheme = useCallback(() => {
     const next = document.documentElement.dataset.theme === "light" ? "dark" : "light";
@@ -54,10 +57,13 @@ export default function CommandPalette() {
       { id: "skills", label: "Skills", hint: "G S", icon: <Sparkles size={16} />, run: () => scrollToId("#skills") },
       { id: "experience", label: "Experience", hint: "G E", icon: <Briefcase size={16} />, run: () => scrollToId("#experience") },
       { id: "projects", label: "Projects", hint: "G P", icon: <FolderGit2 size={16} />, run: () => scrollToId("#projects") },
+      // A real route, not a section — scrollToId can't reach it from a subpage.
+      { id: "side-hustles", label: "Side Hustles", icon: <Rocket size={16} />, run: () => router.push("/side-hustles") },
       { id: "certifications", label: "Certifications", icon: <Award size={16} />, run: () => scrollToId("#certifications") },
       { id: "services", label: "Capabilities", icon: <Layers size={16} />, run: () => scrollToId("#services") },
       { id: "githubstats", label: "GitHub Activity", icon: <Activity size={16} />, run: () => scrollToId("#github") },
-      { id: "toolbox", label: "Toolbox", icon: <Wrench size={16} />, run: () => scrollToId("#toolbox") },
+      // The toolbox is now a strip inside #skills — #toolbox no longer exists.
+      { id: "toolbox", label: "Toolbox & Tools", icon: <Wrench size={16} />, run: () => scrollToId("#skills") },
       { id: "faq", label: "FAQ", icon: <HelpCircle size={16} />, run: () => scrollToId("#faq") },
       { id: "contact", label: "Contact", hint: "G C", icon: <Mail size={16} />, run: () => scrollToId("#contact") },
       { id: "resume", label: "Download Resume", icon: <FileDown size={16} />, run: () => window.open(siteConfig.resumePath, "_blank") },
@@ -76,7 +82,7 @@ export default function CommandPalette() {
         run: toggleTheme,
       },
     ],
-    [toggleTheme]
+    [toggleTheme, router]
   );
 
   const filtered = useMemo(() => {

@@ -23,7 +23,7 @@ export default function Testimonials() {
       <div className="relative mx-auto max-w-6xl">
         <SectionHeading
           eyebrow="Testimonials"
-          index="13"
+          index="10"
           title="What clients say"
           description="The part of the work that doesn't show up in a screenshot."
         />

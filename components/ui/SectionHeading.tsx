@@ -26,13 +26,15 @@ export default function SectionHeading({
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "-80px" }}
       transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-      className={`mb-12 sm:mb-16 ${centered ? "text-center" : ""}`}
+      className={`mb-10 sm:mb-14 ${centered ? "text-center" : ""}`}
     >
+      {/* The numeral is a quiet index mark, not a headline. It used to render at
+          48–60px, competing with the section title beside it for the eye. */}
       <div
-        className={`flex items-baseline gap-4 ${centered ? "justify-center" : ""}`}
+        className={`flex items-center gap-3 ${centered ? "justify-center" : ""}`}
       >
         {index && !centered && (
-          <span className="index text-4xl sm:text-5xl" aria-hidden>
+          <span className="index text-base sm:text-lg" aria-hidden>
             {index}
           </span>
         )}
@@ -46,9 +48,9 @@ export default function SectionHeading({
           centered ? "items-center" : ""
         }`}
       >
-        <h2 className="display display-lg max-w-3xl">{title}</h2>
+        <h2 className="display display-lg measure-tight">{title}</h2>
         {description && (
-          <p className="max-w-md text-sm leading-relaxed text-[var(--muted)] sm:text-base">
+          <p className="measure text-sm leading-relaxed text-[var(--muted)] sm:text-base lg:max-w-sm">
             {description}
           </p>
         )}

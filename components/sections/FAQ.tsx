@@ -16,7 +16,7 @@ export default function FAQ() {
       <div className="mx-auto max-w-6xl">
         <SectionHeading
           eyebrow="FAQ"
-          index="14"
+          index="11"
           title="Questions, answered."
           description="What recruiters and hiring managers usually want to know before a first call."
         />

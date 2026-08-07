@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { useState } from "react";
+import { usePathname } from "next/navigation";
 import { motion, useScroll, useSpring } from "framer-motion";
 import {
   Mail,
@@ -18,6 +19,7 @@ import {
 } from "lucide-react";
 import { Github, Linkedin, Twitter, Instagram } from "@/components/ui/BrandIcons";
 import { navLinks, siteConfig } from "@/lib/config";
+import VisitingCard from "@/components/sections/VisitingCard";
 
 const quickLinks = navLinks.filter((l) => l.href !== "#home");
 
@@ -108,6 +110,12 @@ export default function Footer() {
       /* silent — socials below still work */
     }
   };
+
+  // Same reason as Navbar: these all target homepage sections, so on a subpage
+  // they have to be prefixed or they resolve against a document that has none.
+  const pathname = usePathname();
+  const resolve = (href: string) =>
+    href.startsWith("#") && pathname !== "/" ? `/${href}` : href;
 
   const contactRows = [
     { icon: MapPin, label: "Location", value: siteConfig.location },
@@ -217,7 +225,7 @@ export default function Footer() {
               {quickLinks.map((l) => (
                 <li key={l.href}>
                   <a
-                    href={l.href}
+                    href={resolve(l.href)}
                     className="group inline-flex items-center gap-1 text-sm text-[var(--muted)] transition-colors hover:text-foreground"
                   >
                     <span className="h-px w-0 bg-[var(--cyan)] transition-all duration-300 group-hover:w-3" />
@@ -235,7 +243,7 @@ export default function Footer() {
               {resources.map((r) => (
                 <li key={r.label}>
                   <a
-                    href={r.href}
+                    href={resolve(r.href)}
                     download={r.download}
                     className="group inline-flex items-center gap-1 text-sm text-[var(--muted)] transition-colors hover:text-foreground"
                   >
@@ -281,7 +289,7 @@ export default function Footer() {
                 })}
               </div>
               <a
-                href="#contact"
+                href={resolve("#contact")}
                 className="group mt-6 inline-flex items-center gap-2 text-sm font-medium text-[var(--cyan)]"
               >
                 Start a conversation
@@ -290,6 +298,8 @@ export default function Footer() {
             </div>
           </div>
         </motion.div>
+
+        <VisitingCard />
 
         {/* Bottom bar */}
         <div className="flex flex-col items-center justify-between gap-5 border-t border-[var(--glass-border)] py-7 sm:flex-row">

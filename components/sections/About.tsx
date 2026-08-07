@@ -39,11 +39,11 @@ const iconMap = {
 
 export default function About() {
   return (
-    <section id="about" className="section-pad relative">
+    <section id="about" className="section-pad section-alt relative">
       <div className="mx-auto max-w-6xl">
         <SectionHeading
           eyebrow="About Me"
-          index="01"
+          index="08"
           title="Infrastructure, not just interfaces."
           description="The story behind the code — who I am and what drives my work."
         />

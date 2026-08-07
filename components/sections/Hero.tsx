@@ -8,7 +8,9 @@ import { Mail } from "lucide-react";
 import { Github, Linkedin, Twitter, Instagram } from "@/components/ui/BrandIcons";
 import MagneticButton from "@/components/ui/MagneticButton";
 import RotatingText from "@/components/ui/RotatingText";
+import Counter from "@/components/ui/Counter";
 import { siteConfig } from "@/lib/config";
+import { achievements } from "@/lib/data/profile";
 
 const HeroScene = dynamic(() => import("@/components/three/HeroScene"), {
   ssr: false,
@@ -121,7 +123,7 @@ export default function Hero() {
             initial="hidden"
             animate="show"
             custom={6}
-            className="mt-7 max-w-xl text-base leading-relaxed text-[var(--muted)] sm:text-lg"
+            className="measure mt-7 text-base leading-relaxed text-[var(--muted)] sm:text-lg"
           >
             {siteConfig.description}
           </motion.p>
@@ -143,11 +145,11 @@ export default function Hero() {
             custom={7}
             className="mt-9 flex flex-wrap items-center gap-3"
           >
-            <MagneticButton href={siteConfig.resumePath} download ripple>
-              <FileDown size={15} /> Download Resume
-            </MagneticButton>
-            <MagneticButton href="#projects" variant="outline">
+            <MagneticButton href="#projects" ripple>
               View Projects <ArrowUpRight size={16} />
+            </MagneticButton>
+            <MagneticButton href={siteConfig.resumePath} download variant="outline">
+              <FileDown size={15} /> Download résumé
             </MagneticButton>
             <a
               href="#contact"
@@ -158,13 +160,35 @@ export default function Hero() {
             </a>
           </motion.div>
 
+          {/* Proof on the first screen. A recruiter should not have to scroll to
+              find out whether the claims above are backed by anything — these
+              are derived counts from lib/data/profile.ts, not hand-typed. */}
+          <motion.dl
+            variants={rise}
+            initial="hidden"
+            animate="show"
+            custom={8}
+            className="mt-10 grid max-w-lg grid-cols-2 gap-x-6 gap-y-5 border-t border-[var(--rule)] pt-7 sm:grid-cols-4"
+          >
+            {achievements.map((a) => (
+              <div key={a.label}>
+                <dd className="display text-2xl tabular-nums sm:text-[1.75rem]">
+                  <Counter value={a.value} suffix={a.suffix} />
+                </dd>
+                <dt className="mt-1 text-[11px] leading-tight text-[var(--muted)]">
+                  {a.label}
+                </dt>
+              </div>
+            ))}
+          </motion.dl>
+
           {/* Socials with tooltips */}
           <motion.div
             variants={rise}
             initial="hidden"
             animate="show"
-            custom={8}
-            className="mt-10 flex items-center gap-3"
+            custom={9}
+            className="mt-9 flex items-center gap-3"
           >
             {socials.map((s) => (
               <a
@@ -230,8 +254,8 @@ export default function Hero() {
 
       {/* Scroll indicator — animated mouse */}
       <motion.a
-        href="#about"
-        aria-label="Scroll to about"
+        href="#projects"
+        aria-label="Scroll to projects"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ delay: 1.4, duration: 0.6 }}

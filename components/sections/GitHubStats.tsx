@@ -9,6 +9,7 @@ import SectionHeading from "@/components/ui/SectionHeading";
 import GlassCard from "@/components/ui/GlassCard";
 import Counter from "@/components/ui/Counter";
 import { fetchGitHubStats, type GitHubStats as Stats } from "@/lib/github";
+import { achievements } from "@/lib/data/profile";
 import { siteConfig } from "@/lib/config";
 
 // GitHub's own language hues — the dot is the fastest way to tell repos apart
@@ -73,11 +74,25 @@ export default function GitHubStats() {
     <section id="github" className="section-pad relative">
       <div className="mx-auto max-w-6xl">
         <SectionHeading
-          eyebrow="GitHub"
-          index="08"
-          title="Live from my keyboard"
-          description={`What I've actually pushed lately, pulled live from github.com/${siteConfig.githubUsername}.`}
+          eyebrow="Output"
+          index="07"
+          title="The work, counted"
+          description={`Every figure is counted from the projects on this page, plus what's live on github.com/${siteConfig.githubUsername}.`}
         />
+
+        {/* Counted from the repo's own data — this row used to be a standalone
+            "Achievements" section, which separated the tallies from the live
+            activity that backs them up. See lib/data/profile.ts. */}
+        <ul className="mb-10 grid grid-cols-2 gap-x-8 gap-y-6 border-y border-[var(--rule)] py-8 sm:grid-cols-4">
+          {achievements.map((a) => (
+            <li key={a.label}>
+              <p className="display text-3xl tabular-nums sm:text-4xl">
+                <Counter value={a.value} suffix={a.suffix} />
+              </p>
+              <p className="label mt-1.5">{a.label}</p>
+            </li>
+          ))}
+        </ul>
 
         {/* Connection status — replaces a parenthetical buried in the heading */}
         <div className="mb-5 flex items-center gap-2.5">

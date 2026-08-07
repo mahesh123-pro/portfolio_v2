@@ -8,7 +8,7 @@ import { certifications, education } from "@/lib/data/experience";
 
 export default function Certifications() {
   return (
-    <section id="certifications" className="section-pad relative">
+    <section id="certifications" className="section-pad section-alt relative">
       <div className="mx-auto max-w-6xl">
         <SectionHeading
           eyebrow="Certifications"

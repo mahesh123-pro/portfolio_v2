@@ -21,7 +21,7 @@ export default function Process() {
       <div className="relative mx-auto max-w-6xl">
         <SectionHeading
           eyebrow="Practice"
-          index="11"
+          index="12"
           title="How I work"
           description="Plan it, provision it as code, automate the delivery, then watch it — the same loop on every system I build."
         />

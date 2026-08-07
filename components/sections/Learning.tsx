@@ -6,12 +6,11 @@ import { learningTopics } from "@/lib/data/profile";
 
 export default function Learning() {
   return (
-    <section id="learning" className="section-pad relative">
-      <div className="aurora" />
+    <section id="learning" className="section-pad section-alt relative">
       <div className="relative mx-auto max-w-6xl">
         <SectionHeading
           eyebrow="Always Learning"
-          index="12"
+          index="09"
           title="What I'm exploring now"
           description="A developer's edge is curiosity — here's where mine is pointed."
         />

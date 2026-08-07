@@ -116,7 +116,18 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${inter.variable} ${spaceGrotesk.variable} antialiased`}>
+    // data-theme is rendered server-side so the attribute is never missing:
+    // the inline script below only set it `if (t)`, so a first-time visitor got
+    // no attribute at all and every [data-theme] rule was inert.
+    // suppressHydrationWarning because that script legitimately rewrites this
+    // attribute before React hydrates — without it React logs a mismatch error
+    // on every load.
+    <html
+      lang="en"
+      data-theme="dark"
+      suppressHydrationWarning
+      className={`${inter.variable} ${spaceGrotesk.variable} antialiased`}
+    >
       <body>
         {/* Restore saved theme before paint to avoid a flash */}
         <script
