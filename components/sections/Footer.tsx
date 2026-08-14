@@ -38,6 +38,48 @@ const socials = [
   { icon: Twitter, href: siteConfig.socials.twitter, label: "X" },
 ];
 
+/* Column heading — a stub of the brand gradient replaces the plain label so the
+   footer's four columns read as a set rather than four stray captions. */
+function ColHeading({ children }: { children: React.ReactNode }) {
+  return (
+    <p className="label relative pl-3">
+      <span
+        aria-hidden
+        className="absolute left-0 top-1/2 h-3 w-px -translate-y-1/2 rounded-full bg-gradient-to-b from-[var(--primary-soft)] to-[var(--cyan)]"
+      />
+      {children}
+    </p>
+  );
+}
+
+/* Both link columns used to repeat the same markup. One component keeps the
+   rule-grows-then-label-shifts hover identical across them. */
+function FooterLink({
+  href,
+  download,
+  children,
+}: {
+  href: string;
+  download?: boolean;
+  children: React.ReactNode;
+}) {
+  return (
+    <a
+      href={href}
+      download={download}
+      className="group inline-flex items-center gap-1.5 text-sm text-[var(--muted)] transition-colors hover:text-foreground"
+    >
+      <span
+        aria-hidden
+        className="h-px w-0 bg-gradient-to-r from-[var(--primary-soft)] to-[var(--cyan)] transition-all duration-300 group-hover:w-3.5"
+      />
+      <span className="transition-transform duration-300 group-hover:translate-x-0.5">
+        {children}
+      </span>
+    </a>
+  );
+}
+
 /* Circular back-to-top with a scroll-progress ring */
 function BackToTopRing() {
   const { scrollYProgress } = useScroll();
@@ -140,6 +182,17 @@ export default function Footer() {
         aria-hidden
       />
 
+      {/* Outlined wordmark — the same stroked display treatment the section
+          numerals use, scaled up to anchor the page's last screen. Sized in vw
+          and deliberately clipped by the footer's overflow, so it never
+          reserves layout height of its own. */}
+      <span
+        aria-hidden
+        className="index pointer-events-none absolute -bottom-[2vw] left-0 w-full select-none text-center text-[19vw] leading-none opacity-70"
+      >
+        MAHESH
+      </span>
+
       <div className="relative z-10 mx-auto max-w-6xl px-6">
         <motion.div
           variants={reveal}
@@ -167,7 +220,7 @@ export default function Footer() {
 
             {/* Newsletter */}
             <div className="mt-7">
-              <p className="label">Newsletter</p>
+              <ColHeading>Newsletter</ColHeading>
               {subscribed ? (
                 <p className="mt-3 inline-flex items-center gap-2 text-sm text-[#34d399]">
                   <Check size={16} /> You&apos;re on the list — talk soon.
@@ -200,7 +253,7 @@ export default function Footer() {
 
             {/* Connect */}
             <div className="mt-7">
-              <p className="label">Connect</p>
+              <ColHeading>Connect</ColHeading>
               <div className="mt-3 flex flex-wrap gap-2.5">
                 {socials.map((s) => (
                   <a
@@ -209,7 +262,9 @@ export default function Footer() {
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label={s.label}
-                    className="glass grid h-10 w-10 place-items-center rounded-full text-[var(--muted)] transition-all duration-300 hover:-translate-y-1 hover:rotate-6 hover:text-[var(--cyan)] hover:shadow-[0_0_24px_-8px_var(--glow-cyan)]"
+                    // The old hover added a 6° tilt on top of the lift, which
+                    // read as a wobble across five buttons in a row.
+                    className="glass grid h-10 w-10 place-items-center rounded-full text-[var(--muted)] transition-all duration-300 hover:-translate-y-1 hover:text-[var(--cyan)] hover:shadow-[0_0_24px_-8px_var(--glow-cyan)]"
                   >
                     <s.icon size={16} />
                   </a>
@@ -220,17 +275,11 @@ export default function Footer() {
 
           {/* Section 2 — Quick Links */}
           <nav className="lg:col-span-2" aria-label="Quick links">
-            <p className="label">Quick Links</p>
+            <ColHeading>Quick Links</ColHeading>
             <ul className="mt-4 space-y-2.5">
               {quickLinks.map((l) => (
                 <li key={l.href}>
-                  <a
-                    href={resolve(l.href)}
-                    className="group inline-flex items-center gap-1 text-sm text-[var(--muted)] transition-colors hover:text-foreground"
-                  >
-                    <span className="h-px w-0 bg-[var(--cyan)] transition-all duration-300 group-hover:w-3" />
-                    {l.label}
-                  </a>
+                  <FooterLink href={resolve(l.href)}>{l.label}</FooterLink>
                 </li>
               ))}
             </ul>
@@ -238,18 +287,13 @@ export default function Footer() {
 
           {/* Section 3 — Resources */}
           <nav className="lg:col-span-2" aria-label="Resources">
-            <p className="label">Resources</p>
+            <ColHeading>Resources</ColHeading>
             <ul className="mt-4 space-y-2.5">
               {resources.map((r) => (
                 <li key={r.label}>
-                  <a
-                    href={resolve(r.href)}
-                    download={r.download}
-                    className="group inline-flex items-center gap-1 text-sm text-[var(--muted)] transition-colors hover:text-foreground"
-                  >
-                    <span className="h-px w-0 bg-[var(--cyan)] transition-all duration-300 group-hover:w-3" />
+                  <FooterLink href={resolve(r.href)} download={r.download}>
                     {r.label}
-                  </a>
+                  </FooterLink>
                 </li>
               ))}
             </ul>

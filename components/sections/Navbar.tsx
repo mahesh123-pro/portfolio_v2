@@ -8,11 +8,13 @@ import {
   AnimatePresence,
   motion,
   useMotionValue,
+  useScroll,
   useSpring,
 } from "framer-motion";
 import { ArrowUpRight, FileDown, Sun, Moon } from "lucide-react";
 import { Github, Linkedin } from "@/components/ui/BrandIcons";
 import MagneticButton from "@/components/ui/MagneticButton";
+import { useRevealed } from "@/lib/appReady";
 import { navLinks, siteConfig } from "@/lib/config";
 import { applyTheme } from "@/lib/theme";
 
@@ -43,6 +45,11 @@ function NavLink({
     my.set(0);
   };
 
+  // whitespace-nowrap below is load-bearing: the link row is tight enough that
+  // flex shrinks each anchor under its own text, and the page-wide
+  // `overflow-wrap: break-word` then splits the label mid-character. Whichever
+  // link was active rendered as "Abou / t", "Experienc / e", "Contac / t".
+  // These labels are single words — they should overflow, never break.
   return (
     <motion.a
       ref={ref}
@@ -52,7 +59,7 @@ function NavLink({
       onMouseLeave={reset}
       style={{ x, y }}
       aria-current={active ? "page" : undefined}
-      className={`group relative rounded-full px-3.5 py-1.5 text-sm transition-colors ${
+      className={`group relative whitespace-nowrap rounded-full px-3.5 py-1.5 text-sm transition-colors ${
         active ? "text-foreground" : "text-[var(--muted)] hover:text-foreground"
       }`}
     >
@@ -102,6 +109,16 @@ function Hamburger({ open }: { open: boolean }) {
 }
 
 export default function Navbar() {
+  // Read progress once here rather than per-child; the hairline under the dock
+  // is the only consumer, and it mirrors the footer's back-to-top ring so the
+  // page reports its position at both ends.
+  const { scrollYProgress } = useScroll();
+  const progress = useSpring(scrollYProgress, {
+    stiffness: 120,
+    damping: 26,
+    restDelta: 0.001,
+  });
+
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState<string>("#home");
@@ -176,14 +193,20 @@ export default function Navbar() {
     };
   }, [open]);
 
+  // The dock drops in with the hero once the preloader's curtain parts. Only
+  // the home page has a preloader, so everywhere else it drops in on mount —
+  // otherwise the nav would sit off-screen waiting for a signal that is only
+  // coming from lib/appReady.ts's failsafe timer.
+  const dockIn = useRevealed() || !isHome;
+
   const iconBtn =
-    "glass grid h-9 w-9 place-items-center rounded-full text-[var(--muted)] transition-all duration-300 hover:-translate-y-0.5 hover:text-foreground";
+    "glass grid h-9 w-9 place-items-center rounded-full text-[var(--muted)] transition-all duration-300 hover:-translate-y-0.5 hover:text-[var(--cyan)] hover:shadow-[0_0_20px_-6px_var(--glow-cyan)]";
 
   return (
     <>
       <motion.header
         initial={{ y: -90, opacity: 0 }}
-        animate={{ y: 0, opacity: 1 }}
+        animate={dockIn ? { y: 0, opacity: 1 } : { y: -90, opacity: 0 }}
         transition={{ duration: 0.7, delay: 0.5, ease: [0.22, 1, 0.36, 1] }}
         className={`fixed inset-x-0 z-50 flex justify-center px-4 transition-all duration-500 ${
           scrolled ? "top-2" : "top-4 sm:top-5"
@@ -191,13 +214,31 @@ export default function Navbar() {
       >
         <nav
           aria-label="Primary"
-          className={`flex w-full max-w-6xl items-center justify-between gap-4 rounded-2xl border transition-all duration-500 ${
+          className={`relative flex w-full max-w-6xl items-center justify-between gap-4 rounded-full border transition-all duration-500 ${
             scrolled
               ? "border-[var(--glass-border)] px-3 py-2 shadow-[0_12px_40px_-16px_rgba(0,0,0,0.7)] backdrop-blur-2xl"
               : "border-transparent px-4 py-2.5 backdrop-blur-md"
           }`}
           style={{ background: scrolled ? "var(--nav-bg)" : "transparent" }}
         >
+          {/* Top-edge specular highlight — the thing that reads as "glass" on a
+              floating dock rather than a flat translucent slab. */}
+          <span
+            aria-hidden
+            className={`pointer-events-none absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-[var(--glass-border)] to-transparent transition-opacity duration-500 ${
+              scrolled ? "opacity-100" : "opacity-0"
+            }`}
+          />
+
+          {/* Scroll progress, tracked along the dock's lower edge. Inset so it
+              stays inside the pill's corner radius instead of clipping. */}
+          <motion.span
+            aria-hidden
+            style={{ scaleX: progress }}
+            className={`pointer-events-none absolute inset-x-10 bottom-0 h-px origin-left rounded-full bg-gradient-to-r from-[var(--primary-soft)] via-[var(--electric)] to-[var(--cyan)] transition-opacity duration-500 ${
+              scrolled ? "opacity-90" : "opacity-0"
+            }`}
+          />
           {/* Left — animated logo */}
           <Link
             href={isHome ? "#home" : "/"}

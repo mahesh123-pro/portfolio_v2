@@ -75,7 +75,7 @@ export default function GitHubStats() {
       <div className="mx-auto max-w-6xl">
         <SectionHeading
           eyebrow="Output"
-          index="07"
+          index="08"
           title="The work, counted"
           description={`Every figure is counted from the projects on this page, plus what's live on github.com/${siteConfig.githubUsername}.`}
         />

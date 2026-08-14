@@ -19,7 +19,7 @@ export default function SideHustles() {
       <div className="relative mx-auto max-w-6xl">
         <SectionHeading
           eyebrow="Building Beyond My 9-5"
-          index="02"
+          index="03"
           title="The products I build on the side"
           description="Solving real problems and building multiple income streams through technology — products, client work, and tools."
         />

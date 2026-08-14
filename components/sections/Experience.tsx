@@ -34,7 +34,7 @@ export default function Experience() {
       <div className="mx-auto max-w-4xl">
         <SectionHeading
           eyebrow="Experience"
-          index="04"
+          index="05"
           title="The journey so far"
           description="From electronics fundamentals to provisioning and running infrastructure in production."
         />

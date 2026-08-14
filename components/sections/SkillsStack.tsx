@@ -72,7 +72,7 @@ export default function SkillsStack() {
       <div className="relative mx-auto max-w-6xl">
         <SectionHeading
           eyebrow="Skills & Stack"
-          index="03"
+          index="04"
           title="What I build with"
           description={`Six disciplines, ${techStack.length} technologies, and the ${toolCount} tools I open every day.`}
         />

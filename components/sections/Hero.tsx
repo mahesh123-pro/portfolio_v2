@@ -9,6 +9,7 @@ import { Github, Linkedin, Twitter, Instagram } from "@/components/ui/BrandIcons
 import MagneticButton from "@/components/ui/MagneticButton";
 import RotatingText from "@/components/ui/RotatingText";
 import Counter from "@/components/ui/Counter";
+import { useRevealed } from "@/lib/appReady";
 import { siteConfig } from "@/lib/config";
 import { achievements } from "@/lib/data/profile";
 
@@ -38,6 +39,13 @@ const rise = {
 const NAME = siteConfig.name;
 
 export default function Hero() {
+  // Held until the preloader's curtain parts. Every entrance below is timed off
+  // this rather than off mount, so the hero assembles itself in front of the
+  // visitor instead of finishing behind the overlay. See lib/appReady.ts — it
+  // flips on its own after a few seconds if the splash never reports in.
+  const revealed = useRevealed();
+  const show = revealed ? "show" : "hidden";
+
   // Portrait tilt driven by the pointer.
   const mvX = useMotionValue(0);
   const mvY = useMotionValue(0);
@@ -70,7 +78,7 @@ export default function Hero() {
           <motion.span
             variants={rise}
             initial="hidden"
-            animate="show"
+            animate={show}
             custom={0}
             className="inline-flex w-max items-center gap-2 rounded-full border border-[var(--glass-border)] bg-[var(--glass)] px-4 py-1.5 text-xs backdrop-blur-md"
           >
@@ -81,7 +89,7 @@ export default function Hero() {
           <motion.p
             variants={rise}
             initial="hidden"
-            animate="show"
+            animate={show}
             custom={1}
             className="mt-7 text-lg text-[var(--muted)] sm:text-xl"
           >
@@ -94,7 +102,7 @@ export default function Hero() {
                 key={`${ch}-${i}`}
                 aria-hidden
                 initial={{ opacity: 0, y: "0.5em" }}
-                animate={{ opacity: 1, y: 0 }}
+                animate={revealed ? { opacity: 1, y: 0 } : { opacity: 0, y: "0.5em" }}
                 transition={{
                   duration: 0.6,
                   delay: 0.25 + i * 0.035,
@@ -110,7 +118,7 @@ export default function Hero() {
           <motion.div
             variants={rise}
             initial="hidden"
-            animate="show"
+            animate={show}
             custom={5}
             className="mt-5 flex items-baseline gap-3 text-2xl font-semibold sm:text-3xl"
           >
@@ -121,7 +129,7 @@ export default function Hero() {
           <motion.p
             variants={rise}
             initial="hidden"
-            animate="show"
+            animate={show}
             custom={6}
             className="measure mt-7 text-base leading-relaxed text-[var(--muted)] sm:text-lg"
           >
@@ -131,7 +139,7 @@ export default function Hero() {
           <motion.p
             variants={rise}
             initial="hidden"
-            animate="show"
+            animate={show}
             custom={6}
             className="mt-4 text-sm text-[var(--muted)]/80"
           >
@@ -141,7 +149,7 @@ export default function Hero() {
           <motion.div
             variants={rise}
             initial="hidden"
-            animate="show"
+            animate={show}
             custom={7}
             className="mt-9 flex flex-wrap items-center gap-3"
           >
@@ -166,7 +174,7 @@ export default function Hero() {
           <motion.dl
             variants={rise}
             initial="hidden"
-            animate="show"
+            animate={show}
             custom={8}
             className="mt-10 grid max-w-lg grid-cols-2 gap-x-6 gap-y-5 border-t border-[var(--rule)] pt-7 sm:grid-cols-4"
           >
@@ -186,7 +194,7 @@ export default function Hero() {
           <motion.div
             variants={rise}
             initial="hidden"
-            animate="show"
+            animate={show}
             custom={9}
             className="mt-9 flex items-center gap-3"
           >
@@ -211,7 +219,7 @@ export default function Hero() {
         {/* Right — portrait in a rotating glow ring */}
         <motion.div
           initial={{ opacity: 0, scale: 0.92 }}
-          animate={{ opacity: 1, scale: 1 }}
+          animate={revealed ? { opacity: 1, scale: 1 } : { opacity: 0, scale: 0.92 }}
           transition={{ duration: 0.8, delay: 0.3, ease: [0.22, 1, 0.36, 1] }}
           className="hidden items-center justify-center lg:col-span-5 lg:flex"
         >
@@ -253,11 +261,13 @@ export default function Hero() {
       </div>
 
       {/* Scroll indicator — animated mouse */}
+      {/* Points at whatever is directly below, not at a fixed section — About
+          took that slot from Projects. */}
       <motion.a
-        href="#projects"
-        aria-label="Scroll to projects"
+        href="#about"
+        aria-label="Scroll to about"
         initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
+        animate={{ opacity: revealed ? 1 : 0 }}
         transition={{ delay: 1.4, duration: 0.6 }}
         className="absolute bottom-6 left-1/2 z-10 flex -translate-x-1/2 flex-col items-center gap-2 text-[var(--muted)] transition-colors hover:text-foreground"
       >

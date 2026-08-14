@@ -35,7 +35,7 @@ export default function Capabilities() {
       <div className="relative mx-auto max-w-6xl">
         <SectionHeading
           eyebrow="Capabilities"
-          index="06"
+          index="07"
           title="What I build, and how"
           description="Four layers, from the VPC underneath to the application on top — each shipped through the same loop."
         />

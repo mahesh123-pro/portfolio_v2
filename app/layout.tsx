@@ -129,10 +129,13 @@ export default function RootLayout({
       className={`${inter.variable} ${spaceGrotesk.variable} antialiased`}
     >
       <body>
-        {/* Restore saved theme before paint to avoid a flash */}
+        {/* Restore saved theme before paint to avoid a flash.
+            The second line does the same job for the preloader: the splash is
+            once per tab, and a repeat visit has to know that before it paints,
+            or the overlay flashes up and is torn straight back down. */}
         <script
           dangerouslySetInnerHTML={{
-            __html: `try{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}`,
+            __html: `try{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}try{if(sessionStorage.getItem("bm:splash"))document.documentElement.dataset.preload="done";}catch(e){}`,
           }}
         />
         <script

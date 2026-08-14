@@ -12,7 +12,7 @@ export default function Certifications() {
       <div className="mx-auto max-w-6xl">
         <SectionHeading
           eyebrow="Certifications"
-          index="05"
+          index="06"
           title="AWS certified, and verifiable"
         />
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">

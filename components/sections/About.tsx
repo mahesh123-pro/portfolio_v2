@@ -43,7 +43,7 @@ export default function About() {
       <div className="mx-auto max-w-6xl">
         <SectionHeading
           eyebrow="About Me"
-          index="08"
+          index="01"
           title="Infrastructure, not just interfaces."
           description="The story behind the code — who I am and what drives my work."
         />

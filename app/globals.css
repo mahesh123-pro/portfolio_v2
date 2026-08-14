@@ -36,6 +36,20 @@
   --status-building: #f59e0b;
   --status-live: #34d399;
   --status-scaling: #22d3ee;
+
+  /* Journey stage accents — a violet → blue → cyan walk across the seven
+     stages, so the timeline reads as one progression. Same constraint as the
+     status colours above: these tint a 10px badge, so the light theme needs its
+     own darker set (see below) rather than reusing these. All seven sit at the
+     300–400 tier, which measures 6:1 or better on the raised section — the
+     500/600 shades this started from measured 4.2–4.4:1 and failed. */
+  --journey-1: #c4b5fd;
+  --journey-2: #a78bfa;
+  --journey-3: #818cf8;
+  --journey-4: #60a5fa;
+  --journey-5: #38bdf8;
+  --journey-6: #22d3ee;
+  --journey-7: #67e8f9;
 }
 
 :root[data-theme="light"] {
@@ -69,6 +83,17 @@
   --status-building: #92400e;
   --status-live: #065f46;
   --status-scaling: #155e75;
+  /* 700–900 counterparts. The dark set measures ~1.7–2.5:1 on the cream
+     section and is unreadable; these clear 4.5:1 while keeping the same
+     violet → blue → cyan progression. Stage 7 is cyan-900 rather than the
+     cyan-700 it started as — that measured 4.48:1, just under. */
+  --journey-1: #6d28d9;
+  --journey-2: #5b21b6;
+  --journey-3: #3730a3;
+  --journey-4: #1e40af;
+  --journey-5: #075985;
+  --journey-6: #155e75;
+  --journey-7: #164e63;
 }
 
 /* Theme switch must be instant. Any element with a color/border transition
@@ -126,6 +151,21 @@ body {
 ::selection {
   background: var(--primary);
   color: #fff;
+}
+
+/* Keyboard focus. The UA default ring is a dark outline that is effectively
+   invisible against the ink page, and several controls here sit on glass where
+   it disappears entirely. `:where()` keeps specificity at 0, so any component
+   that needs its own treatment can still override without !important. */
+:where(a, button, input, textarea, select, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 3px;
+  border-radius: 4px;
+  /* Most interactive elements here carry Tailwind's `transition-colors`, which
+     includes outline-color. Without this the ring fades up from `currentcolor`
+     over 300ms — a focus indicator has to be immediate, so opt this state out
+     of transitions entirely. */
+  transition-property: none;
 }
 
 ::-webkit-scrollbar {
@@ -231,47 +271,485 @@ body {
   }
 }
 
-/* --- Preloader (CSS-only so it never traps the page behind JS) --- */
+/* --- Preloader ---------------------------------------------------------------
+   Splash → curtain → hero. Everything that moves here animates transform or
+   opacity only, so the whole sequence stays on the compositor.
 
-.preloader {
+   The overlay ships in the server HTML, which means JavaScript must never be
+   the only thing that can remove it. Two stylesheet-level guarantees cover
+   that: `pl-fill` runs the same progress curve the rAF loop would, and
+   `pl-bailout` clears the overlay outright if hydration never arrives. Both
+   step aside the moment the component sets [data-hydrated]. */
+
+.pl-root {
+  --pl-line: rgba(255, 255, 255, 0.05);
+  --pl-line-strong: rgba(255, 255, 255, 0.14);
+  --pl-inset: clamp(16px, 3.5vw, 34px);
+  --pl-track-w: min(19rem, 62vw);
+  /* Set from Preloader.tsx so the JS timings and these can't drift apart. */
+  --pl-exit: 760ms;
+  /* Slow to commit, then decisive — a shutter opening, not a panel sliding. */
+  --pl-ease: cubic-bezier(0.83, 0, 0.17, 1);
+
   position: fixed;
   inset: 0;
-  z-index: 200;
-  display: grid;
-  place-items: center;
-  background: var(--background);
-  animation: preloader-out 0.45s ease 0.55s forwards;
+  z-index: 300;
+  overflow: hidden;
+  /* No background of its own: once the halves part, the root must be see-
+     through or it would go on covering the hero it just revealed. */
+  animation: pl-bailout 0.4s ease 4.2s forwards;
 }
 
-.preloader-mark {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 1rem;
+.pl-root[data-hydrated="1"] {
+  animation: none;
 }
 
-.preloader-bar {
-  height: 2px;
-  width: 8rem;
-  border-radius: 2px;
-  transform-origin: left;
-  background: linear-gradient(90deg, var(--primary), var(--cyan));
-  animation: preloader-bar 0.55s ease-in-out forwards;
+.pl-root[data-phase="revealing"] {
+  pointer-events: none;
 }
 
-@keyframes preloader-out {
+/* Already seen this tab — hidden before first paint by the script in
+   app/layout.tsx, so a reload doesn't flash the splash. */
+html[data-preload="done"] .pl-root {
+  display: none;
+}
+
+@keyframes pl-bailout {
   to {
     opacity: 0;
     visibility: hidden;
   }
 }
 
-@keyframes preloader-bar {
+/* The splash is token-driven rather than hard-coded dark, so a visitor who has
+   chosen the light theme isn't flashed a black screen before a cream page. */
+:root[data-theme="light"] .pl-root {
+  --pl-line: rgba(20, 18, 26, 0.05);
+  --pl-line-strong: rgba(20, 18, 26, 0.16);
+}
+:root[data-theme="light"] .pl-glow {
+  /* The same tint that reads as atmosphere on the ink page reads as a stain on
+     cream — the light page has nothing to absorb it. */
+  opacity: 0.5;
+}
+
+/* Scroll is held for the ~2s the splash is up, so the reveal always lands on
+   the hero. --pl-sbw is the scrollbar width Preloader.tsx measured before
+   hiding it; padding it back means the page underneath never jumps. It is 0
+   wherever scrollbars are overlays, which is why `scrollbar-gutter` isn't used
+   here — that reserves a gutter the overlay scrollbar never occupied. */
+html.pl-lock {
+  overflow: hidden;
+  padding-right: var(--pl-sbw, 0px);
+}
+
+/* The two halves. 50.2% each: the 0.4% overlap swallows sub-pixel seams at
+   odd viewport heights, which would otherwise show as a hairline of hero. */
+.pl-curtain {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 50.2%;
+  overflow: hidden;
+  background: var(--background);
+  will-change: transform;
+  transition: transform var(--pl-exit) var(--pl-ease);
+}
+.pl-curtain--top {
+  top: 0;
+}
+.pl-curtain--bottom {
+  bottom: 0;
+}
+.pl-root[data-phase="revealing"] .pl-curtain--top {
+  transform: translate3d(0, -100%, 0);
+}
+.pl-root[data-phase="revealing"] .pl-curtain--bottom {
+  transform: translate3d(0, 100%, 0);
+}
+
+/* Each half holds a full-viewport copy of the backdrop, clipped to its own
+   band. Together they read as one continuous scene — 199.2% is the inverse of
+   the 50.2% band above, so the two copies line up exactly. */
+.pl-scene {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 199.2%;
+  overflow: hidden;
+}
+.pl-scene--top {
+  top: 0;
+}
+.pl-scene--bottom {
+  bottom: 0;
+}
+
+.pl-grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(var(--pl-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--pl-line) 1px, transparent 1px);
+  background-size: 72px 72px;
+  mask-image: radial-gradient(ellipse 78% 62% at 50% 50%, #000 12%, transparent 76%);
+  -webkit-mask-image: radial-gradient(ellipse 78% 62% at 50% 50%, #000 12%, transparent 76%);
+}
+
+/* Radial gradients rather than blur()ed circles: same softness, none of the
+   filter cost — and there are two copies of this scene on screen. */
+.pl-glow {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+}
+.pl-glow--a {
+  top: -26vmax;
+  left: -22vmax;
+  width: 72vmax;
+  height: 72vmax;
+  background: radial-gradient(circle, rgba(124, 58, 237, 0.2), transparent 60%);
+  animation: pl-glow-a 16s ease-in-out infinite alternate;
+}
+.pl-glow--b {
+  right: -20vmax;
+  bottom: -22vmax;
+  width: 62vmax;
+  height: 62vmax;
+  background: radial-gradient(circle, rgba(59, 130, 246, 0.16), transparent 60%);
+  animation: pl-glow-b 19s ease-in-out infinite alternate;
+}
+@keyframes pl-glow-a {
+  to {
+    transform: translate3d(6vw, 4vh, 0) scale(1.12);
+  }
+}
+@keyframes pl-glow-b {
+  to {
+    transform: translate3d(-5vw, -4vh, 0) scale(1.1);
+  }
+}
+
+/* Viewfinder corners — the cheapest way to say "instrument", not "spinner" */
+.pl-corner {
+  position: absolute;
+  width: clamp(18px, 3.4vw, 30px);
+  height: clamp(18px, 3.4vw, 30px);
+  border: 1px solid var(--pl-line-strong);
+  opacity: 0;
+  animation: pl-fade 0.7s ease 0.48s forwards;
+}
+.pl-corner--tl {
+  top: var(--pl-inset);
+  left: var(--pl-inset);
+  border-right: 0;
+  border-bottom: 0;
+}
+.pl-corner--tr {
+  top: var(--pl-inset);
+  right: var(--pl-inset);
+  border-left: 0;
+  border-bottom: 0;
+}
+.pl-corner--bl {
+  bottom: var(--pl-inset);
+  left: var(--pl-inset);
+  border-right: 0;
+  border-top: 0;
+}
+.pl-corner--br {
+  bottom: var(--pl-inset);
+  right: var(--pl-inset);
+  border-left: 0;
+  border-top: 0;
+}
+
+.pl-dot {
+  position: absolute;
+  width: var(--s, 2px);
+  height: var(--s, 2px);
+  border-radius: 999px;
+  background: var(--cyan);
+  opacity: 0;
+  animation: pl-drift var(--dur, 12s) linear var(--delay, 0s) infinite;
+}
+@keyframes pl-drift {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+  }
+  15% {
+    opacity: 0.5;
+  }
+  70% {
+    opacity: 0.28;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(0, -96px, 0);
+  }
+}
+
+/* The split, lit for a beat as the halves part */
+.pl-seam {
+  position: absolute;
+  inset-inline: 0;
+  top: 50%;
+  z-index: 2;
+  height: 1px;
+  opacity: 0;
+  transform: scaleX(0);
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--primary-soft) 25%,
+    var(--cyan) 50%,
+    var(--primary-soft) 75%,
+    transparent
+  );
+  box-shadow: 0 0 22px 2px var(--glow-cyan);
+}
+.pl-root[data-phase="revealing"] .pl-seam {
+  animation: pl-seam var(--pl-exit) var(--pl-ease) forwards;
+}
+@keyframes pl-seam {
+  0% {
+    opacity: 0;
+    transform: scaleX(0.1);
+  }
+  25% {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scaleX(1);
+  }
+}
+
+/* The wordmark block. On exit it scales up past the viewer as the curtain
+   opens — the camera pushes through it rather than it fading out. */
+.pl-stage {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+  transition:
+    opacity calc(var(--pl-exit) * 0.5) ease,
+    transform calc(var(--pl-exit) * 0.85) var(--pl-ease);
+}
+.pl-root[data-phase="revealing"] .pl-stage {
+  opacity: 0;
+  transform: scale(1.14);
+}
+
+.pl-halo {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: -1;
+  width: min(46rem, 92vw);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  /* `translate` keeps the centring off `transform`, which the animation owns */
+  translate: -50% -50%;
+  background: radial-gradient(circle, var(--glow-primary), transparent 58%);
+  opacity: 0;
+  pointer-events: none;
+  animation: pl-halo 1.6s ease forwards;
+}
+@keyframes pl-halo {
+  from {
+    opacity: 0;
+    transform: scale(0.82);
+  }
+  to {
+    opacity: 0.55;
+    transform: scale(1);
+  }
+}
+
+.pl-mark {
+  display: flex;
+  font-family: var(--font-space-grotesk), var(--font-inter), sans-serif;
+  font-weight: 700;
+  font-size: clamp(1.75rem, 7.4vw, 4rem);
+  line-height: 1;
+  letter-spacing: 0.14em;
+  /* Tracking adds a trailing gap after the last letter; this re-centres it. */
+  padding-left: 0.14em;
+}
+.pl-letter {
+  display: inline-block;
+  white-space: pre;
+  color: var(--foreground);
+  animation: pl-letter 0.72s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(var(--i) * 42ms + 100ms);
+}
+.pl-letter--accent {
+  background: linear-gradient(96deg, var(--primary-soft), var(--electric) 55%, var(--cyan));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+@keyframes pl-letter {
+  from {
+    opacity: 0;
+    transform: translateY(0.42em) scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.pl-caption {
+  margin-top: clamp(0.85rem, 2.2vw, 1.15rem);
+  padding-left: 0.28em;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  text-align: center;
+  color: var(--muted);
+  animation: pl-rise 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.42s both;
+}
+@keyframes pl-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.pl-track {
+  position: relative;
+  width: var(--pl-track-w);
+  height: 1px;
+  margin-top: clamp(1.6rem, 4vw, 2.25rem);
+  background: var(--pl-line-strong);
+  animation: pl-fade 0.6s ease 0.48s both;
+}
+.pl-bar {
+  position: absolute;
+  inset: 0;
+  transform-origin: left center;
+  transform: scaleX(var(--p, 0));
+  background: linear-gradient(90deg, var(--primary-soft), var(--electric) 55%, var(--cyan));
+  box-shadow: 0 0 12px -1px var(--glow-cyan);
+  /* Pre-hydration fallback: same easeOutCubic curve, same duration as MIN_MS
+     in Preloader.tsx, so the handoff to the rAF loop is invisible. */
+  animation: pl-fill 1.15s cubic-bezier(0.33, 1, 0.68, 1) both;
+}
+.pl-bar-dot {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 5px;
+  height: 5px;
+  margin-left: -2.5px;
+  border-radius: 999px;
+  background: var(--cyan);
+  box-shadow: 0 0 14px 2px var(--cyan);
+  transform: translate3d(calc(var(--p, 0) * var(--pl-track-w)), -50%, 0);
+  animation: pl-fill-dot 1.15s cubic-bezier(0.33, 1, 0.68, 1) both;
+}
+.pl-root[data-hydrated="1"] .pl-bar,
+.pl-root[data-hydrated="1"] .pl-bar-dot {
+  animation: none;
+}
+@keyframes pl-fill {
   from {
     transform: scaleX(0);
   }
   to {
     transform: scaleX(1);
+  }
+}
+@keyframes pl-fill-dot {
+  from {
+    transform: translate3d(0, -50%, 0);
+  }
+  to {
+    transform: translate3d(var(--pl-track-w), -50%, 0);
+  }
+}
+
+.pl-readout {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  width: var(--pl-track-w);
+  margin-top: 0.85rem;
+  animation: pl-fade 0.6s ease 0.56s both;
+}
+.pl-status {
+  font-size: 0.625rem;
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.pl-pct {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.3em;
+  font-family: var(--font-space-grotesk), sans-serif;
+  font-size: 0.95rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--foreground);
+}
+.pl-pct i {
+  font-size: 0.65em;
+  font-style: normal;
+  color: var(--muted);
+}
+
+/* Only the rAF loop can move these digits, so before hydration they would sit
+   at 000 next to a bar the stylesheet fallback has already filled. Hidden
+   rather than removed, so nothing reflows when they arrive. */
+.pl-root:not([data-hydrated]) .pl-pct {
+  visibility: hidden;
+}
+
+@keyframes pl-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* The other half of the reveal: the hero settles out of a slight over-scale as
+   the curtain opens, so the two movements read as one camera move. Scoped to
+   the revealing window only — a transform left on #home would make it a
+   containing block for anything fixed inside it.
+
+   Pointer-gated rather than width-gated. The over-scale makes #home a few
+   pixels wider than the viewport for the length of the animation; desktop
+   browsers just clip that against body's overflow-x, but a mobile viewport can
+   answer by rescaling itself, which reads as the page flinching. Touch devices
+   get the curtain and the hero's own entrance, which is the bulk of it. */
+@media (hover: hover) and (min-width: 768px) {
+  html[data-preload="revealing"] #home {
+    animation: pl-emerge 1.15s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+}
+@keyframes pl-emerge {
+  from {
+    transform: scale(1.035);
+  }
+  to {
+    transform: none;
   }
 }
 
@@ -684,7 +1162,6 @@ body {
   .animate-marquee,
   .text-gradient-animated,
   .pulse-dot::after,
-  .preloader-bar,
   .animate-heartbeat,
   .scroll-wheel-dot,
   .divider-flow,
@@ -695,10 +1172,56 @@ body {
     animation: none !important;
   }
 
-  /* Skip the splash entirely rather than animating it away */
-  .preloader {
+  /* The splash still runs — it is how the page hides its own load — but it
+     drops to its simplest form: a still wordmark and a completed bar, dismissed
+     with one cross-fade. No drifting field, no counting, no curtain, and no
+     counter-zoom on the hero underneath. */
+  .pl-grid,
+  .pl-glow,
+  .pl-dot,
+  .pl-halo,
+  .pl-seam,
+  .pl-bar-dot {
     display: none;
   }
+
+  .pl-corner,
+  .pl-letter,
+  .pl-caption,
+  .pl-track,
+  .pl-bar,
+  .pl-readout {
+    animation: none !important;
+    opacity: 1;
+    transform: none;
+  }
+
+  .pl-bar {
+    transform: scaleX(var(--p, 1));
+  }
+
+  .pl-curtain,
+  .pl-stage {
+    transition: none;
+  }
+
+  .pl-root {
+    transition: opacity var(--pl-exit) ease;
+  }
+  .pl-root[data-phase="revealing"] {
+    opacity: 0;
+  }
+  .pl-root[data-phase="revealing"] .pl-curtain--top,
+  .pl-root[data-phase="revealing"] .pl-curtain--bottom,
+  .pl-root[data-phase="revealing"] .pl-stage {
+    opacity: 1;
+    transform: none;
+  }
+
+  html[data-preload="revealing"] #home {
+    animation: none;
+  }
+
   html {
     scroll-behavior: auto;
   }

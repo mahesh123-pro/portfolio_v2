@@ -22,8 +22,9 @@ export default function Home() {
       <Preloader />
       <Navbar />
       <main>
-        {/* Proof first. A hiring manager reaches real work in one scroll:
-            evidence → work → how it's built → who built it → talk.
+        {/* Introduction first: who → work → how it's built → talk. About sits
+            directly under the hero so the person is established before the
+            evidence, rather than eight sections down.
             Three former sections are merged in — SkillsStack absorbs the old
             Skills/TechStack/Toolbox, Capabilities absorbs Services/Process, and
             GitHubStats absorbs Achievements — because each trio answered one
@@ -31,8 +32,11 @@ export default function Home() {
 
             NOTE: each section's "01/02/…" numeral is a hard-coded `index` prop
             inside that component, NOT derived from this order. Reordering here
-            means editing those literals too, or the numbering desyncs. */}
+            means editing those literals too, or the numbering desyncs. The same
+            goes for navLinks in lib/config.ts, which the scroll-spy walks in
+            order. */}
         <Hero />
+        <About />
         <Projects />
         <SideHustles />
         <SkillsStack />
@@ -40,7 +44,6 @@ export default function Home() {
         <Certifications />
         <Capabilities />
         <GitHubStats />
-        <About />
         <Learning />
         <Testimonials />
         <FAQ />

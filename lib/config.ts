@@ -74,6 +74,7 @@ export const siteConfig = {
 // scroll order makes the scroll-spy look like it is jumping around.
 export const navLinks = [
   { label: "Home", href: "#home" },
+  { label: "About", href: "#about" },
   { label: "Projects", href: "#projects" },
   // Short label on purpose: the desktop list is a single flex row, and
   // "Side Hustles" pushes it past the available track.
@@ -81,6 +82,5 @@ export const navLinks = [
   { label: "Skills", href: "#skills" },
   { label: "Experience", href: "#experience" },
   { label: "Certifications", href: "#certifications" },
-  { label: "About", href: "#about" },
   { label: "Contact", href: "#contact" },
 ] as const;

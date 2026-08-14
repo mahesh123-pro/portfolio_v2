@@ -347,11 +347,16 @@ export const revenueStreams: RevenueStream[] = [
  * Journey — the loop every one of the above goes through.
  * ------------------------------------------------------------------ */
 
+// `phase` groups the seven stages into the three arcs the timeline badges.
+// Unlike the entries above, these carry no `accent`: the per-stage colour is a
+// violet → blue → cyan walk defined as --journey-1..7 in globals.css, because it
+// needs a light-theme set to stay readable on a 10px badge.
 export const journeySteps = [
   {
     step: "01",
     title: "Idea",
     icon: "Lightbulb",
+    phase: "Define",
     description:
       "A problem I've actually hit, or watched someone else lose hours to. If I can't name the person it hurts, it doesn't get built.",
   },
@@ -359,6 +364,7 @@ export const journeySteps = [
     step: "02",
     title: "Research",
     icon: "Search",
+    phase: "Define",
     description:
       "What already exists, what it costs, and why people still complain about it. The gap is the brief.",
   },
@@ -366,6 +372,7 @@ export const journeySteps = [
     step: "03",
     title: "Design",
     icon: "PenTool",
+    phase: "Build",
     description:
       "Information architecture before pixels. Every screen gets a job before anything gets styled.",
   },
@@ -373,6 +380,7 @@ export const journeySteps = [
     step: "04",
     title: "Development",
     icon: "Code2",
+    phase: "Build",
     description:
       "Typed, componentised, and deployed from day one — so 'it works locally' never becomes the release note.",
   },
@@ -380,6 +388,7 @@ export const journeySteps = [
     step: "05",
     title: "Launch",
     icon: "Rocket",
+    phase: "Build",
     description:
       "Shipped behind a real domain with CI, health checks and rollback in place. A launch is a pipeline, not an event.",
   },
@@ -387,6 +396,7 @@ export const journeySteps = [
     step: "06",
     title: "Growth",
     icon: "TrendingUp",
+    phase: "Scale",
     description:
       "Watch what people actually use, cut what they don't, and let the roadmap follow the behaviour rather than the plan.",
   },
@@ -394,6 +404,7 @@ export const journeySteps = [
     step: "07",
     title: "Scale",
     icon: "Network",
+    phase: "Scale",
     description:
       "Infrastructure that grows without a rewrite — containers, IaC, and boundaries drawn before they're needed.",
   },
