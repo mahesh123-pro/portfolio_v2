@@ -17,6 +17,8 @@ import SectionHeading from "@/components/ui/SectionHeading";
 import StatusBadge from "@/components/ui/StatusBadge";
 import { featuredHustles } from "@/lib/data/hustles";
 import { getProject } from "@/lib/data/projects";
+import { EASE_REVEAL, VIEWPORT } from "@/lib/motion";
+import { cn } from "@/lib/cn";
 
 function Block({
   title,
@@ -29,10 +31,10 @@ function Block({
 }) {
   return (
     <div>
-      <h4 className="flex items-center gap-2 font-display text-sm font-semibold text-[var(--cyan)]">
-        <Icon size={15} aria-hidden /> {title}
+      <h4 className="label flex items-center gap-2">
+        <Icon size={13} aria-hidden /> {title}
       </h4>
-      <div className="mt-2 text-sm leading-relaxed text-[var(--muted)]">{children}</div>
+      <div className="mt-2.5 text-sm leading-relaxed text-[var(--muted)]">{children}</div>
     </div>
   );
 }
@@ -46,8 +48,8 @@ export default function FeaturedHustles() {
   });
 
   return (
-    <section id="featured-hustles" className="section-pad section-alt relative overflow-hidden">
-      <div className="relative mx-auto max-w-6xl">
+    <section id="featured-hustles" className="section section-alt">
+      <div className="shell">
         <SectionHeading
           eyebrow="Deep Dives"
           index="06"
@@ -55,7 +57,7 @@ export default function FeaturedHustles() {
           description="The problem, what I actually shipped, what it cost me in lessons — and a link to the full case study."
         />
 
-        <div className="flex flex-col gap-16 lg:gap-24">
+        <div className="mt-14 flex flex-col gap-20 lg:gap-28">
           {showcases.map(({ hustle, project }, i) => {
             const flipped = i % 2 === 1;
 
@@ -64,14 +66,14 @@ export default function FeaturedHustles() {
                 key={hustle.id}
                 initial={{ opacity: 0, y: 32 }}
                 whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: "-80px" }}
-                transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+                viewport={VIEWPORT}
+                transition={{ duration: 0.6, ease: EASE_REVEAL }}
                 className="grid gap-8 lg:grid-cols-12 lg:items-start lg:gap-12"
               >
                 {/* Hero image */}
-                <div className={`lg:col-span-5 ${flipped ? "lg:order-2" : ""}`}>
-                  <div className="glass gradient-border sticky top-28 overflow-hidden rounded-2xl">
-                    <div className="relative aspect-[4/3]">
+                <div className={cn("lg:col-span-5", flipped && "lg:order-2")}>
+                  <div className="surface hl-group hl-lift sticky top-28 overflow-hidden">
+                    <div className="hover-media relative aspect-[4/3]">
                       <Image
                         src={project.image}
                         alt={`${project.title} interface`}
@@ -79,7 +81,10 @@ export default function FeaturedHustles() {
                         sizes="(min-width: 1024px) 40vw, 92vw"
                         className="object-cover object-top"
                       />
-                      <div className="absolute inset-0 bg-gradient-to-t from-[var(--background)]/80 via-transparent to-transparent" />
+                      <div
+                        className="absolute inset-0 bg-gradient-to-t from-[var(--elevated)] via-transparent to-transparent"
+                        aria-hidden
+                      />
                       <div className="absolute left-4 top-4">
                         <StatusBadge status={hustle.status} />
                       </div>
@@ -87,11 +92,11 @@ export default function FeaturedHustles() {
 
                     <dl className="grid grid-cols-2 gap-4 border-t border-[var(--rule)] p-5">
                       <div>
-                        <dt className="label !text-[10px]">Revenue model</dt>
+                        <dt className="label">Revenue model</dt>
                         <dd className="mt-1 text-xs font-medium">{hustle.revenueModel}</dd>
                       </div>
                       <div>
-                        <dt className="label !text-[10px]">Launched</dt>
+                        <dt className="label">Launched</dt>
                         <dd className="mt-1 text-xs font-medium tabular-nums">
                           {hustle.launchYear}
                         </dd>
@@ -101,21 +106,18 @@ export default function FeaturedHustles() {
                 </div>
 
                 {/* Case-study breakdown */}
-                <div className={`lg:col-span-7 ${flipped ? "lg:order-1" : ""}`}>
+                <div className={cn("lg:col-span-7", flipped && "lg:order-1")}>
                   <div className="flex items-baseline gap-3">
                     <span className="index text-3xl sm:text-4xl" aria-hidden>
                       {String(i + 1).padStart(2, "0")}
                     </span>
-                    <h3 className="display text-2xl sm:text-3xl">{hustle.name}</h3>
+                    <h3 className="display-2 text-2xl sm:text-3xl">{hustle.name}</h3>
                   </div>
                   <p className="mt-2 text-sm text-[var(--muted)]">{project.tagline}</p>
 
                   <div className="mt-5 flex flex-wrap gap-1.5">
                     {project.tech.map((t) => (
-                      <span
-                        key={t}
-                        className="rounded-full border border-[var(--rule)] px-2.5 py-1 text-[11px] text-[var(--muted)]"
-                      >
+                      <span key={t} className="chip">
                         {t}
                       </span>
                     ))}
@@ -137,11 +139,7 @@ export default function FeaturedHustles() {
                       <ul className="grid gap-2 sm:grid-cols-2">
                         {project.features.slice(0, 6).map((f) => (
                           <li key={f} className="flex items-start gap-2">
-                            <CheckCircle2
-                              size={13}
-                              className="mt-1 shrink-0 text-[var(--primary-soft)]"
-                              aria-hidden
-                            />
+                            <CheckCircle2 size={13} className="mt-1 shrink-0" aria-hidden />
                             {f}
                           </li>
                         ))}
@@ -170,9 +168,9 @@ export default function FeaturedHustles() {
                   <div className="mt-8 flex flex-wrap items-center gap-4">
                     <Link
                       href={`/projects/${project.slug}`}
-                      className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[var(--primary)] to-[var(--electric)] px-5 py-2.5 text-sm font-medium text-white glow-primary transition-transform hover:-translate-y-0.5"
+                      className="btn btn-solid hl-group px-5 py-2.5"
                     >
-                      Full case study <ArrowUpRight size={15} />
+                      Full case study <ArrowUpRight size={15} className="hl-arrow-ne" aria-hidden />
                     </Link>
 
                     {project.live && (
@@ -180,9 +178,9 @@ export default function FeaturedHustles() {
                         href={project.live}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="glass inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm transition-colors hover:border-[var(--primary-soft)]"
+                        className="btn btn-outline px-5 py-2.5"
                       >
-                        <ExternalLink size={14} /> Live demo
+                        <ExternalLink size={14} aria-hidden /> Live demo
                       </a>
                     )}
 
@@ -191,13 +189,13 @@ export default function FeaturedHustles() {
                         href={project.github}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-2 text-sm text-[var(--muted)] transition-colors hover:text-foreground"
+                        className="link-underline inline-flex items-center gap-2 text-sm text-[var(--muted)] transition-colors hover:text-[var(--foreground)]"
                       >
-                        <Github size={14} /> Repository
+                        <Github size={14} aria-hidden /> Repository
                       </a>
                     ) : (
-                      <span className="inline-flex items-center gap-2 text-sm text-[var(--muted)]/70">
-                        <Github size={14} /> Private repo
+                      <span className="inline-flex items-center gap-2 text-sm text-[var(--muted)]">
+                        <Github size={14} aria-hidden /> Private repo
                       </span>
                     )}
                   </div>

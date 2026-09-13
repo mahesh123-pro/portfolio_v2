@@ -10,8 +10,8 @@ const iconMap = { GraduationCap, Handshake, Rocket, Target, Workflow } as const;
 
 export default function CurrentFocus() {
   return (
-    <section id="current-focus" className="section-pad relative overflow-hidden">
-      <div className="relative mx-auto max-w-6xl">
+    <section id="current-focus" className="section">
+      <div className="shell">
         <SectionHeading
           eyebrow="Right Now"
           index="04"
@@ -20,7 +20,7 @@ export default function CurrentFocus() {
         />
 
         {/* First two cards take the wide slots; the rest fill a 3-up row */}
-        <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-6">
+        <div className="mt-14 grid gap-5 md:grid-cols-2 lg:grid-cols-6">
           {currentFocus.map((card, i) => {
             const Icon = iconMap[card.icon as keyof typeof iconMap] ?? Target;
             const wide = i < 2;
@@ -33,7 +33,7 @@ export default function CurrentFocus() {
               >
                 <div className="flex items-start justify-between gap-3">
                   <span
-                    className="inline-flex rounded-xl border border-[var(--rule)] p-2.5"
+                    className="hl-tile inline-flex rounded-xl border border-[var(--rule)] p-2.5"
                     style={{ color: card.accent }}
                   >
                     <Icon size={19} aria-hidden />
@@ -41,17 +41,18 @@ export default function CurrentFocus() {
                   <span className="label">{card.label}</span>
                 </div>
 
-                <h3 className="display mt-5 text-lg">{card.title}</h3>
+                <h3 className="display-3 mt-5 text-lg">{card.title}</h3>
                 <p className="mt-2.5 flex-1 text-sm leading-relaxed text-[var(--muted)]">
                   {card.detail}
                 </p>
 
+                {/* Neutral fill, like every other meter on the site — the
+                    per-card accent already identifies the card in its glyph. */}
                 <ProgressBar
                   className="mt-6"
                   value={card.progress}
                   label="Progress"
                   meta={card.meta}
-                  accent={card.accent}
                 />
               </GlassCard>
             );

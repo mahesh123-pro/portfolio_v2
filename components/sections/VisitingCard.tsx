@@ -572,7 +572,7 @@ export default function VisitingCard() {
       <div className="mb-6 flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
         <div>
           <p className="label">Digital Visiting Card</p>
-          <h3 className="font-display mt-2 text-xl font-semibold">Take my details with you</h3>
+          <h3 className="display-3 mt-2 text-xl">Take my details with you</h3>
           <p className="mt-1.5 max-w-md text-sm leading-relaxed text-[var(--muted)]">
             Save the card as an image, or drop the contact straight into your phone.
           </p>
@@ -582,14 +582,14 @@ export default function VisitingCard() {
           <button
             onClick={downloadPng}
             disabled={busy}
-            className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[var(--primary)] to-[var(--electric)] px-5 py-2.5 text-sm font-semibold text-white transition-shadow hover:shadow-[0_0_28px_-4px_var(--glow-primary)] disabled:opacity-60"
+            className="btn btn-solid px-5 py-2.5 disabled:opacity-60"
           >
             {saved === "png" ? <Check size={16} /> : <Download size={16} />}
             {saved === "png" ? "Saved" : busy ? "Preparing…" : "Download Card"}
           </button>
           <button
             onClick={downloadVCard}
-            className="glass inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold transition-all hover:-translate-y-0.5 hover:text-[var(--cyan)] hover:shadow-[0_0_24px_-8px_var(--glow-cyan)]"
+            className="btn btn-outline px-5 py-2.5"
           >
             {saved === "vcf" ? <Check size={16} /> : <IdCard size={16} />}
             {saved === "vcf" ? "Contact saved" : "Save Contact"}

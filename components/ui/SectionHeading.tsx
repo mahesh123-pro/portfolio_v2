@@ -1,60 +1,78 @@
 "use client";
 
-import { motion } from "framer-motion";
+import Reveal from "@/components/animations/Reveal";
+import SplitText from "@/components/animations/SplitText";
+import { sectionIndex, type SectionId } from "@/lib/sections";
+import { cn } from "@/lib/cn";
 
 type Props = {
   eyebrow: string;
   title: string;
   description?: string;
-  /** Editorial section number, e.g. "02". Rendered oversized and outlined. */
+  /**
+   * Derives the numeral from lib/sections, so reordering the page cannot leave
+   * the numbering behind. Prefer this over passing `index` by hand.
+   */
+  section?: SectionId;
+  /** Literal numeral. Still used by /side-hustles, which has its own sequence. */
   index?: string;
   align?: "left" | "center";
+  className?: string;
 };
 
+/**
+ * The section contract. Twenty-eight call sites read from this one component,
+ * so its restraint sets the page's.
+ *
+ * A hairline marks the start, a tracked label names the section, and the
+ * statement carries the weight. The numeral used to render as an oversized
+ * outlined figure competing with the title beside it; here it is metadata,
+ * the same size as the eyebrow it sits next to.
+ */
 export default function SectionHeading({
   eyebrow,
   title,
   description,
+  section,
   index,
   align = "left",
+  className,
 }: Props) {
+  const numeral = index ?? (section ? sectionIndex(section) : undefined);
   const centered = align === "center";
 
   return (
-    <motion.header
-      initial={{ opacity: 0, y: 22 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-80px" }}
-      transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-      className={`mb-10 sm:mb-14 ${centered ? "text-center" : ""}`}
-    >
-      {/* The numeral is a quiet index mark, not a headline. It used to render at
-          48–60px, competing with the section title beside it for the eye. */}
+    <header className={cn("border-t border-[var(--rule)] pt-8", className)}>
+      <Reveal>
+        <div className={cn("flex items-center gap-3", centered && "justify-center")}>
+          {numeral && (
+            <>
+              <span className="index">{numeral}</span>
+              <span className="h-px w-6 bg-[var(--rule-strong)]" aria-hidden />
+            </>
+          )}
+          <span className="label">{eyebrow}</span>
+        </div>
+      </Reveal>
+
       <div
-        className={`flex items-center gap-3 ${centered ? "justify-center" : ""}`}
-      >
-        {index && !centered && (
-          <span className="index text-base sm:text-lg" aria-hidden>
-            {index}
-          </span>
+        className={cn(
+          "mt-10 flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between lg:gap-16",
+          centered && "items-center text-center"
         )}
-        <span className="label">{eyebrow}</span>
-      </div>
-
-      <hr className="rule my-5" />
-
-      <div
-        className={`flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between ${
-          centered ? "items-center" : ""
-        }`}
       >
-        <h2 className="display display-lg measure-tight">{title}</h2>
+        <SplitText as="h2" className="display-2 measure-tight">
+          {title}
+        </SplitText>
+
         {description && (
-          <p className="measure text-sm leading-relaxed text-[var(--muted)] sm:text-base lg:max-w-sm">
-            {description}
-          </p>
+          <Reveal delay={2}>
+            <p className={cn("measure text-[var(--muted)] lg:max-w-sm", centered && "mx-auto")}>
+              {description}
+            </p>
+          </Reveal>
         )}
       </div>
-    </motion.header>
+    </header>
   );
 }

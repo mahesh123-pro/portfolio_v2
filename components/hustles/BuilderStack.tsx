@@ -6,6 +6,8 @@ import { Layers } from "lucide-react";
 import SectionHeading from "@/components/ui/SectionHeading";
 import { techStack } from "@/lib/data/skills";
 import { extraStack, type StackItem } from "@/lib/data/hustles";
+import { EASE_REVEAL, VIEWPORT } from "@/lib/motion";
+import { cn } from "@/lib/cn";
 
 // The 15 the brief asks for, in order, then everything else. Names are matched
 // against the merged stack so this list can never invent an entry that has no
@@ -43,8 +45,8 @@ export default function BuilderStack() {
   const active = stack.find((s) => s.name === activeName) ?? stack[0];
 
   return (
-    <section id="builder-stack" className="section-pad relative overflow-hidden">
-      <div className="relative mx-auto max-w-6xl">
+    <section id="builder-stack" className="section">
+      <div className="shell">
         <SectionHeading
           eyebrow="Tech Stack"
           index="05"
@@ -52,7 +54,7 @@ export default function BuilderStack() {
           description="Hover or tab through any tool to see how long I've used it and how many builds it's in."
         />
 
-        <div className="grid gap-8 lg:grid-cols-12 lg:gap-10">
+        <div className="mt-14 grid gap-10 lg:grid-cols-12 lg:gap-14">
           {/* Tiles */}
           <div className="grid grid-cols-3 gap-2.5 sm:grid-cols-4 lg:col-span-7 lg:grid-cols-4">
             {stack.map((item, i) => {
@@ -63,21 +65,22 @@ export default function BuilderStack() {
                   type="button"
                   initial={{ opacity: 0, y: 16 }}
                   whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, margin: "-60px" }}
+                  viewport={VIEWPORT}
                   transition={{
                     duration: 0.4,
                     delay: Math.min(i * 0.03, 0.3),
-                    ease: [0.22, 1, 0.36, 1],
+                    ease: EASE_REVEAL,
                   }}
                   onMouseEnter={() => setActiveName(item.name)}
                   onFocus={() => setActiveName(item.name)}
                   onClick={() => setActiveName(item.name)}
                   aria-pressed={isActive}
-                  className={`glass rounded-xl px-3 py-4 text-center text-xs font-medium transition-all duration-300 hover:-translate-y-1 ${
+                  className={cn(
+                    "surface hl-lift rounded-xl px-3 py-4 text-center text-xs font-medium",
                     isActive
-                      ? "border-[var(--primary-soft)] text-foreground shadow-[0_0_30px_-10px_var(--glow-primary)]"
-                      : "text-[var(--muted)] hover:text-foreground"
-                  }`}
+                      ? "border-[var(--foreground)] text-[var(--foreground)]"
+                      : "text-[var(--muted)] hover:text-[var(--foreground)]"
+                  )}
                 >
                   {item.name}
                   {/* Sighted users read the panel; screen readers get it here,
@@ -92,10 +95,10 @@ export default function BuilderStack() {
           </div>
 
           {/* Detail panel — one panel instead of per-tile popovers, which would
-              be clipped by this section's overflow-hidden aurora wrapper. */}
+              need clipping and positioning logic for sixteen tiles. */}
           <div className="lg:col-span-5">
-            <div className="glass gradient-border sticky top-28 rounded-2xl p-7">
-              <span className="inline-flex rounded-xl border border-[var(--rule)] p-2.5 text-[var(--primary-soft)]">
+            <div className="surface sticky top-28 p-7">
+              <span className="inline-flex rounded-xl border border-[var(--rule)] p-2.5 text-[var(--muted)]">
                 <Layers size={19} aria-hidden />
               </span>
 
@@ -105,10 +108,10 @@ export default function BuilderStack() {
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -8 }}
-                  transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+                  transition={{ duration: 0.25, ease: EASE_REVEAL }}
                   aria-hidden
                 >
-                  <h3 className="display mt-5 text-2xl">{active.name}</h3>
+                  <h3 className="display-3 mt-5 text-2xl">{active.name}</h3>
                   <p className="mt-3 text-sm leading-relaxed text-[var(--muted)]">
                     {active.description}
                   </p>
@@ -117,14 +120,12 @@ export default function BuilderStack() {
 
                   <dl className="mt-5 grid grid-cols-2 gap-4">
                     <div>
-                      <dt className="label !text-[10px]">Experience</dt>
-                      <dd className="mt-1 font-display text-lg font-bold text-gradient">
-                        {active.years}
-                      </dd>
+                      <dt className="label">Experience</dt>
+                      <dd className="display-3 mt-1.5 text-lg">{active.years}</dd>
                     </div>
                     <div>
-                      <dt className="label !text-[10px]">Used in</dt>
-                      <dd className="mt-1 font-display text-lg font-bold tabular-nums text-gradient">
+                      <dt className="label">Used in</dt>
+                      <dd className="display-3 mt-1.5 text-lg tabular-nums">
                         {active.projects} projects
                       </dd>
                     </div>

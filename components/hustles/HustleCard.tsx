@@ -20,6 +20,8 @@ import TiltCard from "@/components/ui/TiltCard";
 import StatusBadge from "@/components/ui/StatusBadge";
 import ProgressBar from "@/components/ui/ProgressBar";
 import { hustleHref, type Hustle } from "@/lib/data/hustles";
+import { EASE_REVEAL, VIEWPORT } from "@/lib/motion";
+import { cn } from "@/lib/cn";
 
 // Data files stay JSX-free, so icon names arrive as strings and resolve here.
 const iconMap = {
@@ -35,6 +37,15 @@ const iconMap = {
   Users,
   Workflow,
 } as const;
+
+/** Writes --mx/--my so the wash and the lit border follow the pointer. */
+function track(e: React.PointerEvent<HTMLElement>) {
+  if (e.pointerType !== "mouse") return;
+  const el = e.currentTarget;
+  const rect = el.getBoundingClientRect();
+  el.style.setProperty("--mx", `${e.clientX - rect.left}px`);
+  el.style.setProperty("--my", `${e.clientY - rect.top}px`);
+}
 
 export default function HustleCard({
   hustle,
@@ -52,25 +63,28 @@ export default function HustleCard({
   return (
     <motion.article
       layout
-      initial={{ opacity: 0, y: 28 }}
+      initial={{ opacity: 0, y: 24 }}
       whileInView={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: -12 }}
-      viewport={{ once: true, margin: "-60px" }}
+      viewport={VIEWPORT}
       transition={{
         duration: 0.5,
         delay: Math.min(index * 0.07, 0.3),
-        ease: [0.22, 1, 0.36, 1],
+        ease: EASE_REVEAL,
       }}
       className="h-full"
     >
-      <TiltCard className="h-full" max={6}>
+      {/* Tilt on top of the lift: the card leans toward the pointer while the
+          lift raises it. Both are compositor transforms on separate elements,
+          so they compose instead of overwriting each other. */}
+      <TiltCard className="h-full" max={5}>
         <div
-          className="glass gradient-border group flex h-full flex-col rounded-2xl p-6 transition-shadow duration-300 hover:shadow-[0_0_50px_-12px_var(--glow-primary)]"
-          style={{ ["--glow-primary" as string]: `${hustle.accent}55` }}
+          onPointerMove={track}
+          className="surface hl-group hl-lift spotlight hl-edge flex h-full flex-col p-6"
         >
           <div className="flex items-start justify-between gap-3">
             <span
-              className="inline-flex rounded-xl border border-[var(--rule)] p-3 transition-transform duration-300 group-hover:-translate-y-0.5"
+              className="hl-tile inline-flex rounded-xl border border-[var(--rule)] p-3"
               style={{ color: hustle.accent }}
             >
               <Icon size={21} aria-hidden />
@@ -78,23 +92,21 @@ export default function HustleCard({
             <StatusBadge status={hustle.status} />
           </div>
 
-          <h3 className="display mt-5 text-lg">{hustle.name}</h3>
-          <p className="label mt-1.5 !tracking-[0.14em]">{hustle.category}</p>
+          <h3 className="display-3 mt-5 text-lg">{hustle.name}</h3>
+          <p className="label mt-1.5">{hustle.category}</p>
 
           <p
-            className={`mt-3 text-sm leading-relaxed text-[var(--muted)] ${
-              compact ? "line-clamp-3" : ""
-            }`}
+            className={cn(
+              "mt-3 text-sm leading-relaxed text-[var(--muted)]",
+              compact && "line-clamp-3"
+            )}
           >
             {hustle.description}
           </p>
 
           <div className="mt-4 flex flex-wrap gap-1.5">
             {chips.map((t) => (
-              <span
-                key={t}
-                className="rounded-full border border-[var(--rule)] px-2.5 py-1 text-[11px] text-[var(--muted)]"
-              >
+              <span key={t} className="chip">
                 {t}
               </span>
             ))}
@@ -107,37 +119,28 @@ export default function HustleCard({
 
           <dl className="mt-4 grid grid-cols-2 gap-4">
             <div>
-              <dt className="label !text-[10px]">Revenue model</dt>
-              <dd className="mt-1 text-xs font-medium text-foreground">{hustle.revenueModel}</dd>
+              <dt className="label">Revenue model</dt>
+              <dd className="mt-1 text-xs font-medium">{hustle.revenueModel}</dd>
             </div>
             <div>
-              <dt className="label !text-[10px]">Launched</dt>
-              <dd className="mt-1 text-xs font-medium tabular-nums text-foreground">
-                {hustle.launchYear}
-              </dd>
+              <dt className="label">Launched</dt>
+              <dd className="mt-1 text-xs font-medium tabular-nums">{hustle.launchYear}</dd>
             </div>
           </dl>
 
-          <ProgressBar
-            className="mt-5"
-            value={hustle.progress}
-            label="Roadmap shipped"
-            accent={hustle.accent}
-          />
+          {/* The bar is deliberately not tinted with hustle.accent. A 100%-wide
+              violet or green fill is the loudest element on an otherwise
+              monochrome card, and it encodes nothing the number beside it does
+              not already say. The accent still identifies the card, in the
+              glyph above, at 21px. */}
+          <ProgressBar className="mt-5" value={hustle.progress} label="Roadmap shipped" />
 
-          {/* --primary-soft rather than hustle.accent: the raw accents are
-              tuned for the dark page and several drop under 3:1 on the light
-              theme's near-white card. Same token Services.tsx uses for this
-              link. The accent still identifies the card via the icon and bar. */}
           <Link
             href={hustleHref(hustle)}
-            className="mt-6 inline-flex items-center gap-1.5 text-sm font-medium text-[var(--primary-soft)] transition-colors hover:text-foreground"
+            className="link-underline mt-6 inline-flex w-max items-center gap-1.5 text-sm font-medium"
           >
             View details
-            <ArrowUpRight
-              size={15}
-              className="transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
-            />
+            <ArrowUpRight size={15} className="hl-arrow-ne" aria-hidden />
           </Link>
         </div>
       </TiltCard>

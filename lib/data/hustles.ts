@@ -348,9 +348,11 @@ export const revenueStreams: RevenueStream[] = [
  * ------------------------------------------------------------------ */
 
 // `phase` groups the seven stages into the three arcs the timeline badges.
-// Unlike the entries above, these carry no `accent`: the per-stage colour is a
-// violet → blue → cyan walk defined as --journey-1..7 in globals.css, because it
-// needs a light-theme set to stay readable on a 10px badge.
+// Unlike the entries above, these carry no `accent` — and no longer need one.
+// The per-stage colour used to be a violet → blue → cyan walk (--journey-1..7);
+// once the palette went monochrome those seven became seven mixes of the same
+// accent, indistinguishable from each other on a 10px badge. Progress through
+// the seven stages is shown by the rail filling behind them instead.
 export const journeySteps = [
   {
     step: "01",

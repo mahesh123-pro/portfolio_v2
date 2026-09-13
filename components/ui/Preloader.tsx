@@ -2,7 +2,6 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { markRevealed } from "@/lib/appReady";
-import { siteConfig } from "@/lib/config";
 
 type Phase = "loading" | "revealing" | "done";
 
@@ -28,25 +27,6 @@ const EMERGE_MS = 1150;
 
 const SESSION_KEY = "bm:splash";
 
-// Fixed field so the server and client render identical markup — Math.random()
-// here would be a hydration mismatch. Positions are viewport percentages.
-const DUST = [
-  { x: 6, y: 18, s: 2, dur: 11, delay: 0 },
-  { x: 14, y: 72, s: 1.5, dur: 14, delay: 2.4 },
-  { x: 22, y: 34, s: 2.5, dur: 9, delay: 1.1 },
-  { x: 31, y: 86, s: 1.5, dur: 13, delay: 3.6 },
-  { x: 39, y: 12, s: 2, dur: 10, delay: 0.7 },
-  { x: 47, y: 63, s: 1.5, dur: 15, delay: 4.2 },
-  { x: 55, y: 26, s: 2, dur: 12, delay: 1.8 },
-  { x: 63, y: 79, s: 2.5, dur: 10, delay: 3.1 },
-  { x: 70, y: 41, s: 1.5, dur: 13, delay: 0.4 },
-  { x: 78, y: 15, s: 2, dur: 11, delay: 2.9 },
-  { x: 85, y: 68, s: 1.5, dur: 14, delay: 1.5 },
-  { x: 92, y: 30, s: 2, dur: 12, delay: 3.9 },
-  { x: 96, y: 84, s: 1.5, dur: 10, delay: 0.9 },
-  { x: 3, y: 52, s: 2, dur: 13, delay: 2.1 },
-] as const;
-
 const useIsoLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
 const easeOutCubic = (t: number) => 1 - Math.pow(1 - t, 3);
@@ -69,12 +49,8 @@ function rememberSession() {
 }
 
 type PreloaderProps = {
-  /** Wordmark initial, set apart in the accent gradient. Pass "" to drop it. */
-  initial?: string;
-  /** The rest of the wordmark. */
+  /** The wordmark. */
   name?: string;
-  /** Small-caps line under the wordmark. */
-  caption?: string;
   /**
    * Show at most once per browser session. A splash on every reload is the
    * thing that makes a site feel slow — the point is the first impression.
@@ -97,9 +73,7 @@ type PreloaderProps = {
  *    custom properties, not state, so 60fps of progress costs zero re-renders.
  */
 export default function Preloader({
-  initial = "B.",
   name = "MAHESH",
-  caption = siteConfig.role,
   oncePerSession = true,
 }: PreloaderProps) {
   const [phase, setPhase] = useState<Phase>("loading");
@@ -180,11 +154,12 @@ export default function Preloader({
     const paint = (v: number) => {
       root.style.setProperty("--p", v.toFixed(4));
       if (pctRef.current) {
-        pctRef.current.textContent = String(Math.round(v * 100)).padStart(3, "0");
+        // Two digits, so the readout walks 00 → 100 rather than 000 → 100.
+        pctRef.current.textContent = `${String(Math.round(v * 100)).padStart(2, "0")}%`;
       }
       const status = statusRef.current;
       if (status) {
-        const next = v >= 1 ? "Ready" : "Initializing";
+        const next = v >= 1 ? "Ready" : "Loading";
         if (status.textContent !== next) status.textContent = next;
       }
     };
@@ -294,59 +269,26 @@ export default function Preloader({
 
   if (phase === "done") return null;
 
-  // One full-viewport copy of the backdrop per curtain half. Each is clipped by
-  // its half, so together they read as a single continuous scene — and when the
-  // halves slide apart there is no seam to give the trick away.
-  const scene = (
-    <>
-      <span className="pl-grid" />
-      <span className="pl-glow pl-glow--a" />
-      <span className="pl-glow pl-glow--b" />
-      <span className="pl-corner pl-corner--tl" />
-      <span className="pl-corner pl-corner--tr" />
-      <span className="pl-corner pl-corner--bl" />
-      <span className="pl-corner pl-corner--br" />
-      {DUST.map((d, i) => (
-        <span
-          key={i}
-          className="pl-dot"
-          style={
-            {
-              left: `${d.x}%`,
-              top: `${d.y}%`,
-              "--s": `${d.s}px`,
-              "--dur": `${d.dur}s`,
-              "--delay": `${d.delay}s`,
-            } as React.CSSProperties
-          }
-        />
-      ))}
-    </>
-  );
-
-  const letters = `${initial}${initial && name ? " " : ""}${name}`.split("");
-  const accentUpTo = initial.length;
+  // The curtain halves carry nothing but the page's own background now. The
+  // drifting grid, two blurred glows, viewfinder corners, dust field and halo
+  // are gone: a splash that has to decorate itself to hold two seconds is a
+  // splash that is too long. What is left is a wordmark, a hairline, a number.
+  const letters = name.split("");
 
   return (
     <div ref={rootRef} className="pl-root" data-phase={phase} aria-hidden>
-      <div className="pl-curtain pl-curtain--top">
-        <div className="pl-scene pl-scene--top">{scene}</div>
-      </div>
-      <div className="pl-curtain pl-curtain--bottom">
-        <div className="pl-scene pl-scene--bottom">{scene}</div>
-      </div>
+      <div className="pl-curtain pl-curtain--top" />
+      <div className="pl-curtain pl-curtain--bottom" />
 
       {/* The split line, lit for a beat as the halves part */}
       <span className="pl-seam" />
 
       <div className="pl-stage">
-        <span className="pl-halo" />
-
         <div className="pl-mark">
           {letters.map((ch, i) => (
             <span
               key={`${ch}-${i}`}
-              className={i < accentUpTo ? "pl-letter pl-letter--accent" : "pl-letter"}
+              className="pl-letter"
               style={{ "--i": i } as React.CSSProperties}
             >
               {ch === " " ? " " : ch}
@@ -354,20 +296,16 @@ export default function Preloader({
           ))}
         </div>
 
-        <p className="pl-caption">{caption}</p>
-
         <div className="pl-track">
           <span className="pl-bar" />
-          <span className="pl-bar-dot" />
         </div>
 
         <div className="pl-readout">
           <span ref={statusRef} className="pl-status">
-            Initializing
+            Loading
           </span>
-          <span className="pl-pct">
-            <span ref={pctRef}>000</span>
-            <i>%</i>
+          <span ref={pctRef} className="pl-pct">
+            00%
           </span>
         </div>
       </div>

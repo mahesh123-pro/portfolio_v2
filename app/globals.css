@@ -1,104 +1,145 @@
 @import "tailwindcss";
 
+/* =============================================================================
+   TOKENS
+
+   Monochrome ground, one accent. The previous system carried eleven chromatic
+   tokens (violet, violet-soft, electric blue, cyan, four statuses, seven journey
+   stages) plus a gradient that recurred in nine places. Colour was doing work
+   that weight, scale and whitespace do better, and the result read as a template
+   rather than as anything specific to the person.
+
+   Light is the default. Dark is designed rather than inverted: near-black
+   (#0A0A0A) not pure black, off-white (#F5F5F5) not pure white, and a lifted
+   accent, because #2563EB on near-black measures 3.4:1 and fails.
+   ========================================================================== */
+
 :root {
-  /* Tells the browser this is a dark surface. Without it the UA keeps painting
-     light chrome on top of a dark page: a white overscroll gutter above and
-     below the content, white autofill fills on the transparent contact inputs,
-     light Firefox scrollbars, and a white canvas in the frame before CSS lands.
-     That was the "why is it white in dark mode" — the page's own background was
-     always correct; everything the browser drew around it was not. */
+  color-scheme: light;
+
+  --background: #ffffff;
+  --surface: #fafafa; /* alternating band */
+  --elevated: #ffffff; /* cards, popovers */
+  --foreground: #111111;
+  --muted: #6b6b6b;
+  --rule: #e5e5e5;
+  --rule-strong: #d4d4d4;
+  /* Boundary of an actual control (outlined button, input). WCAG 1.4.11 wants
+     3:1 against the adjacent ground, which --rule-strong misses badly — it is
+     tuned to be a quiet hairline, and a quiet hairline is the wrong thing to
+     draw a button with. 3.03:1 on white. */
+  --rule-interactive: #949494;
+  --accent: #2563eb;
+  --accent-quiet: rgba(37, 99, 235, 0.08);
+
+  /* Full-bleed inverted bands. Always the opposite of the page. */
+  --inverse-bg: #000000;
+  --inverse-fg: #ffffff;
+  --inverse-muted: #a1a1a1;
+  --inverse-rule: rgba(255, 255, 255, 0.16);
+
+  /* The single semantic colour that is not the accent. "Live in production" is
+     a state worth reading at a glance, and an ad-hoc #34d399 was already being
+     hardcoded in three components outside the token system. One token instead. */
+  --ok: #15803d;
+
+  /* Translucent chrome. Literal rgba, not a var() with an opacity modifier —
+     Tailwind cannot apply an opacity modifier to an arbitrary var() and silently
+     yields transparent. */
+  --chrome: rgba(255, 255, 255, 0.72);
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.04);
+  --shadow-md: 0 1px 2px rgb(0 0 0 / 0.04), 0 8px 24px rgb(0 0 0 / 0.06);
+  --shadow-lg: 0 2px 4px rgb(0 0 0 / 0.04), 0 16px 48px rgb(0 0 0 / 0.1);
+
+  --r-sm: 8px;
+  --r-md: 14px;
+  --r-lg: 20px;
+
+  /* Section rhythm. Generous whitespace is the single biggest lever on
+     perceived quality — this was 4.5/6/7rem and read as cramped. */
+  --pad-y: 7rem;
+  --pad-x: 1.5rem;
+  --shell: 90rem;
+
+  /* Motion vocabulary. One set of durations and one curve, so nothing on the
+     page moves at a speed nothing else moves at. --ease-out is easeOutQuint —
+     the same curve lib/motion.ts hands Framer, so a CSS hover and a JS reveal
+     on the same card decelerate identically. */
+  --t-fast: 140ms;
+  --t-mid: 320ms;
+  --t-slow: 620ms;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Section rhythm opens up with the viewport. These live here, beside the token
+   they override, and not down in the layout rules: a :root declaration inside
+   @layer components loses to this unlayered block, so from there they would
+   never have applied. */
+@media (min-width: 640px) {
+  :root {
+    --pad-y: 9rem;
+  }
+}
+@media (min-width: 1024px) {
+  :root {
+    --pad-y: 11rem;
+  }
+}
+
+:root[data-theme="dark"] {
   color-scheme: dark;
 
-  /* Futuristic dark system: deep navy-black base, cool white text,
-     blue → purple → cyan accents. */
-  --background: #050816;
-  --background-soft: #0b1222;
-  --card: #0f172a;
-  --paper: #f5f1ea;
-  --foreground: #f2f5f9;
-  --muted: #94a3b8;
-  --primary: #7c3aed;
-  --primary-soft: #a78bfa;
-  --electric: #3b82f6;
-  --cyan: #22d3ee;
-  --rule: rgba(255, 255, 255, 0.12);
-  /* Opaque-enough header fill. Must be a literal rgba: Tailwind cannot apply an
-     opacity modifier to an arbitrary var(), which silently yields transparent. */
-  --nav-bg: rgba(5, 8, 22, 0.72);
-  --glass: rgba(255, 255, 255, 0.055);
-  --glass-border: rgba(255, 255, 255, 0.11);
-  --glow-primary: rgba(124, 58, 237, 0.4);
-  --glow-cyan: rgba(34, 211, 238, 0.3);
+  --background: #0a0a0a;
+  --surface: #141414;
+  --elevated: #1c1c1c;
+  --foreground: #f5f5f5;
+  --muted: #8a8a8a;
+  --rule: #262626;
+  --rule-strong: #383838;
+  /* 3.83:1 on #0A0A0A. #383838 measures 1.5:1 and read as a floating label
+     rather than a button. */
+  --rule-interactive: #6b6b6b;
+  --accent: #60a5fa;
+  --accent-quiet: rgba(96, 165, 250, 0.12);
 
-  /* Side-hustle status colours. Badge text is 11px, so these must clear 4.5:1
-     against the card behind them — see the light-theme overrides below. */
-  --status-idea: #94a3b8;
-  --status-building: #f59e0b;
-  --status-live: #34d399;
-  --status-scaling: #22d3ee;
+  --inverse-bg: #ffffff;
+  --inverse-fg: #0a0a0a;
+  --inverse-muted: #5c5c5c;
+  --inverse-rule: rgba(0, 0, 0, 0.14);
 
-  /* Journey stage accents — a violet → blue → cyan walk across the seven
-     stages, so the timeline reads as one progression. Same constraint as the
-     status colours above: these tint a 10px badge, so the light theme needs its
-     own darker set (see below) rather than reusing these. All seven sit at the
-     300–400 tier, which measures 6:1 or better on the raised section — the
-     500/600 shades this started from measured 4.2–4.4:1 and failed. */
-  --journey-1: #c4b5fd;
-  --journey-2: #a78bfa;
-  --journey-3: #818cf8;
-  --journey-4: #60a5fa;
-  --journey-5: #38bdf8;
-  --journey-6: #22d3ee;
-  --journey-7: #67e8f9;
+  --ok: #4ade80;
+
+  --chrome: rgba(10, 10, 10, 0.72);
+  /* Shadows barely read on a dark ground — elevation there is carried by
+     --elevated and --rule instead. Kept non-zero only for floating chrome. */
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.4);
+  --shadow-md: 0 8px 24px rgb(0 0 0 / 0.45);
+  --shadow-lg: 0 16px 48px rgb(0 0 0 / 0.55);
 }
 
-:root[data-theme="light"] {
-  color-scheme: light;
-  --background: #f5f1ea;
-  --background-soft: #ffffff;
-  --card: #ffffff;
-  --paper: #14121a;
-  --foreground: #14121a;
-  --muted: #57525f;
-  --rule: rgba(20, 18, 26, 0.14);
-  --nav-bg: rgba(245, 241, 234, 0.92);
-  /* Darker accents — the dark-theme values fail contrast on a light background */
-  --primary: #6d28d9;
-  --primary-soft: #7c3aed;
-  --electric: #2563eb;
-  --cyan: #0e7490;
-  /* Frosted white cards read far better on light than a dark tint. Slightly
-     more opaque + a firmer hairline than before, so cards keep their edges on
-     the cream page instead of washing out. */
-  --glass: rgba(255, 255, 255, 0.82);
-  --glass-border: rgba(20, 20, 40, 0.13);
-  --glow-primary: rgba(124, 58, 237, 0.18);
-  --glow-cyan: rgba(14, 116, 144, 0.14);
-  /* The dark values are 1.8–2.6:1 on the near-white glass card and are
-     effectively unreadable. Measured against the actual flattened badge fill
-     (10% tint over the card over the page), these land at 5.9–6.5:1. Note the
-     badge fill is what matters, not plain white — the 700-level shades looked
-     sufficient on paper but measured 3.9–4.3:1. */
-  --status-idea: #475569;
-  --status-building: #92400e;
-  --status-live: #065f46;
-  --status-scaling: #155e75;
-  /* 700–900 counterparts. The dark set measures ~1.7–2.5:1 on the cream
-     section and is unreadable; these clear 4.5:1 while keeping the same
-     violet → blue → cyan progression. Stage 7 is cyan-900 rather than the
-     cyan-700 it started as — that measured 4.48:1, just under. */
-  --journey-1: #6d28d9;
-  --journey-2: #5b21b6;
-  --journey-3: #3730a3;
-  --journey-4: #1e40af;
-  --journey-5: #075985;
-  --journey-6: #155e75;
-  --journey-7: #164e63;
+/* ---------------------------------------------------------------------------
+   HUSTLE STATUS
+   The four stages a side project can be in. Derived from the tokens above
+   rather than given hues of their own, and always rendered next to the word
+   they encode — see components/ui/StatusBadge.tsx, and WCAG 1.4.1.
+
+   This is what remains of a block of twenty-four legacy aliases (--primary,
+   --primary-soft, --electric, --cyan, --card, --glass, --glow-*, --journey-1..7
+   and the rest) that existed to keep un-migrated sections rendering during the
+   redesign. Every component is migrated, so the other twenty are gone, along
+   with the ~110 lines of shim classes that went with them.
+   ------------------------------------------------------------------------ */
+:root,
+:root[data-theme="dark"] {
+  --status-idea: var(--muted);
+  --status-building: var(--foreground);
+  --status-live: var(--ok);
+  --status-scaling: var(--accent);
 }
 
-/* Theme switch must be instant. Any element with a color/border transition
-   otherwise freezes its colour on toggle (a transitioned property fed by an
-   inherited var() doesn't re-run when the var changes), leaving stale, often
+/* Theme switch must be instant. Any element with a colour/border transition
+   otherwise freezes its colour on toggle — a transitioned property fed by an
+   inherited var() does not re-run when the var changes, leaving stale, often
    invisible text. lib/theme.ts adds this class for the single switch frame. */
 :root.theme-switching,
 :root.theme-switching *,
@@ -108,26 +149,40 @@
 }
 
 @theme inline {
-  --color-paper: var(--paper);
-  --color-rule: var(--rule);
   --color-background: var(--background);
-  --color-background-soft: var(--background-soft);
+  --color-surface: var(--surface);
+  --color-elevated: var(--elevated);
   --color-foreground: var(--foreground);
   --color-muted: var(--muted);
-  --color-primary: var(--primary);
-  --color-primary-soft: var(--primary-soft);
-  --color-electric: var(--electric);
-  --color-cyan-glow: var(--cyan);
+  --color-rule: var(--rule);
+  --color-accent: var(--accent);
+  --color-ok: var(--ok);
+  --color-inverse-bg: var(--inverse-bg);
+  --color-inverse-fg: var(--inverse-fg);
+  /* One family. Display and body differ by size, weight, tracking and leading,
+     not by typeface — which is how a system font stack builds hierarchy. */
   --font-sans: var(--font-inter);
-  --font-display: var(--font-space-grotesk);
+  --font-display: var(--font-inter);
 }
 
+/* =============================================================================
+   BASE
+   ========================================================================== */
+
 html {
-  scroll-behavior: smooth;
-  /* Painted on the root as well as the body. Body-background propagation to the
-     canvas is easy to lose (Lenis sets height:auto on both elements), and when
-     it goes the overscroll area flashes white on a dark page. */
+  /* Painted on the root as well as body: background propagation to the canvas
+     is easy to lose (Lenis sets height:auto on both), and when it goes the
+     overscroll area flashes the wrong colour. */
   background: var(--background);
+  -webkit-text-size-adjust: 100%;
+}
+
+/* Native anchor jumps must clear the floating navbar. The Lenis path applies
+   its own NAV_OFFSET (lib/scroll.ts); this covers the reduced-motion path and
+   direct /#hash loads, where Lenis is absent. */
+:where(section, [id]):target,
+section[id] {
+  scroll-margin-top: 6.5rem;
 }
 
 html.lenis,
@@ -142,148 +197,722 @@ html.lenis body {
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: var(--font-inter), system-ui, sans-serif;
+  font-family: var(--font-inter), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  font-size: 1rem;
+  line-height: 1.7;
   overflow-x: hidden;
-  /* Keeps long tech names and URLs from forcing horizontal scroll on phones */
+  /* Keeps long tech names and URLs from forcing horizontal scroll on phones.
+     NOTE: this splits single words when a flex row squeezes them, so anything
+     in a squeezable row needs `whitespace-nowrap`. */
   overflow-wrap: break-word;
+  text-rendering: optimizeLegibility;
 }
 
 ::selection {
-  background: var(--primary);
-  color: #fff;
+  background: var(--foreground);
+  color: var(--background);
 }
 
-/* Keyboard focus. The UA default ring is a dark outline that is effectively
-   invisible against the ink page, and several controls here sit on glass where
-   it disappears entirely. `:where()` keeps specificity at 0, so any component
-   that needs its own treatment can still override without !important. */
+/* Keyboard focus. `:where()` keeps specificity at 0 so components can override
+   without !important. The ring must be immediate — most interactive elements
+   carry `transition-colors`, which includes outline-color, and without this the
+   ring fades up over 300ms. */
 :where(a, button, input, textarea, select, summary, [tabindex]):focus-visible {
-  outline: 2px solid var(--cyan);
+  outline: 2px solid var(--accent);
   outline-offset: 3px;
-  border-radius: 4px;
-  /* Most interactive elements here carry Tailwind's `transition-colors`, which
-     includes outline-color. Without this the ring fades up from `currentcolor`
-     over 300ms — a focus indicator has to be immediate, so opt this state out
-     of transitions entirely. */
+  border-radius: 3px;
   transition-property: none;
 }
 
 ::-webkit-scrollbar {
   width: 10px;
+  height: 10px;
 }
 ::-webkit-scrollbar-track {
   background: var(--background);
 }
 ::-webkit-scrollbar-thumb {
-  background: linear-gradient(180deg, var(--primary), var(--electric));
-  border-radius: 8px;
+  background: var(--rule-strong);
+  border: 3px solid var(--background);
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--muted);
 }
 
-/* --- Reusable utility classes --- */
+/* =============================================================================
+   COMPONENT LAYER
 
-.glass {
-  background: var(--glass);
-  border: 1px solid var(--glass-border);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-}
+   Everything from here to the preloader is wrapped in @layer components on
+   purpose. Unlayered CSS beats *every* Tailwind utility no matter the source
+   order, because `@import "tailwindcss"` puts utilities inside a cascade
+   layer and unlayered rules always win against layered ones. So while these
+   classes sat outside a layer, `class="btn px-5"` silently rendered at the
+   .btn padding, `class="display-3 text-lg"` silently rendered at the
+   .display-3 size, and the only way a call site could win an argument with
+   the design system was !important — which is exactly what four of them were
+   already doing.
 
-/* Light theme needs a real shadow — glow alone doesn't separate cards from a light page */
-:root[data-theme="light"] .glass {
-  box-shadow: 0 1px 3px rgba(20, 20, 40, 0.06), 0 8px 24px -12px rgba(20, 20, 40, 0.12);
-}
+   Inside the components layer, a utility on the element wins. The base rules
+   above stay unlayered: they are element selectors, which utilities outrank
+   anyway.
+   ========================================================================== */
+@layer components {
 
-:root[data-theme="light"] .aurora::before,
-:root[data-theme="light"] .aurora::after {
-  opacity: 0.09;
-}
+  /* =============================================================================
+     LAYOUT
+     ========================================================================== */
 
-:root[data-theme="light"] .spotlight::after {
-  background: radial-gradient(
-    380px circle at var(--mx, 50%) var(--my, 50%),
-    rgba(124, 58, 237, 0.09),
-    transparent 65%
-  );
-}
+  .shell {
+    width: 100%;
+    max-width: var(--shell);
+    margin-inline: auto;
+    padding-inline: var(--pad-x);
+  }
 
-.text-gradient {
-  background: linear-gradient(
-    92deg,
-    var(--primary-soft) 0%,
-    var(--electric) 50%,
-    var(--cyan) 100%
-  );
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
+  @media (min-width: 640px) {
+    .shell {
+      padding-inline: 2.5rem;
+    }
+  }
+  @media (min-width: 1280px) {
+    .shell {
+      padding-inline: 4rem;
+    }
+  }
 
-.glow-primary {
-  box-shadow: 0 0 40px -8px var(--glow-primary);
-}
+  .section {
+    padding-block: var(--pad-y);
+  }
 
-.section-pad {
-  padding: 4.5rem 1.25rem;
-}
+  /* NOTE: the responsive --pad-y steps are NOT here. A :root declaration inside
+     @layer components loses to the unlayered one in TOKENS, so this block would
+     have pinned every breakpoint at 7rem. They live with the tokens instead. */
 
-@media (min-width: 640px) {
-  .section-pad {
-    padding: 6rem 1.5rem;
+  /* A strip rather than a full stop. */
+  .section-tight {
+    padding-block: calc(var(--pad-y) * 0.55);
+  }
+
+  /* Alternating tone. Colour never changes — only the ground lifts, and a single
+     hairline marks the edge. Consecutive bands share one rule instead of meeting
+     on a doubled 2px line. */
+  .section-alt {
+    background: var(--surface);
+    border-block: 1px solid var(--rule);
+  }
+  .section-alt + .section-alt {
+    border-top: 0;
+  }
+
+  /* Full-bleed inverted band. Scopes its own tokens so everything inside —
+     labels, rules, muted text — flips with it rather than needing overrides. */
+  .band-invert {
+    background: var(--inverse-bg);
+    color: var(--inverse-fg);
+    --foreground: var(--inverse-fg);
+    --muted: var(--inverse-muted);
+    --rule: var(--inverse-rule);
+    --background: var(--inverse-bg);
+  }
+
+  .rule {
+    border: 0;
+    border-top: 1px solid var(--rule);
+  }
+
+  /* =============================================================================
+     TYPOGRAPHY
+
+     Tracking is size-specific and negative as text grows: letters read too far
+     apart at display sizes and need help at small ones. A single fixed
+     letter-spacing is wrong somewhere on the page. Leading moves inversely to
+     size — tight on display, open on body.
+     ========================================================================== */
+
+  .display-1,
+  .display-2,
+  .display-3 {
+    font-weight: 600;
+    text-wrap: balance;
+    font-optical-sizing: auto;
+  }
+
+  /* Ceiling is 5.5rem, not the 7.5 this started at. At 7.5rem a three-word line
+     overflowed a 7-column text well and re-wrapped to five lines, which pushed
+     the hero's buttons below the fold — the largest possible type defeating the
+     thing the viewport is for. */
+  .display-1 {
+    font-size: clamp(2.5rem, 6.4vw, 5.5rem);
+    line-height: 0.95;
+    letter-spacing: -0.04em;
+  }
+
+  .display-2 {
+    font-size: clamp(2rem, 5vw, 4rem);
+    line-height: 1;
+    letter-spacing: -0.03em;
+  }
+
+  .display-3 {
+    font-size: clamp(1.5rem, 2.8vw, 2.5rem);
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+  }
+
+  .lead {
+    font-size: clamp(1.0625rem, 1.4vw, 1.3125rem);
+    line-height: 1.55;
+    letter-spacing: -0.01em;
+    color: var(--muted);
+  }
+
+  /* Metadata. 0.14em, not the 0.22em this started at — very wide tracking on a
+     small uppercase label is an agency tell, and it hurts legibility. */
+  .label {
+    font-size: 0.6875rem;
+    font-weight: 500;
+    line-height: 1.4;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  /* Editorial index mark. A quiet numeral, tabular so 01 and 11 align. */
+  .index {
+    font-size: 0.6875rem;
+    font-weight: 500;
+    line-height: 1.4;
+    letter-spacing: 0.14em;
+    font-variant-numeric: tabular-nums;
+    color: var(--muted);
+  }
+
+  .measure {
+    max-width: 62ch;
+  }
+  .measure-tight {
+    max-width: 46ch;
+  }
+
+  /* =============================================================================
+     SURFACES & MICRO-INTERACTIONS
+
+     The interaction layer. Every hover on the site is composed from the classes
+     below rather than written inline, for three reasons: one timing vocabulary
+     (--t-fast / --t-mid / --t-slow, --ease-out) so nothing on the page moves at a
+     speed nothing else moves at; one place to honour prefers-reduced-motion; and
+     one place to keep the effects off touch, where :hover sticks after a tap and
+     leaves a card lit until the next tap somewhere else.
+
+     Everything animates transform, opacity or a colour — never width, height, top
+     or a box-shadow spread on a large surface — so a card lighting up costs a
+     compositor pass and not a layout.
+     ========================================================================== */
+
+  .surface {
+    background: var(--elevated);
+    border: 1px solid var(--rule);
+    border-radius: var(--r-md);
+  }
+
+  /* Translucent chrome. Content scrolls underneath rather than being pushed by an
+     opaque strip. Bigger surfaces read as thicker, so nav uses a heavier blur
+     than a chip would. */
+  .material {
+    background: var(--chrome);
+    backdrop-filter: blur(20px) saturate(180%);
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+  }
+
+  /* Press feedback fires on pointer-down, not on release. Waiting for the click
+     to acknowledge an interaction is the single thing that most makes an
+     interface feel dead. */
+  .press {
+    transition: transform 100ms ease-out;
+  }
+  .press:active {
+    transform: scale(0.97);
+  }
+
+  /* -----------------------------------------------------------------------------
+     BUTTONS
+
+     Two of them. A solid one for the single most important action on a screen,
+     and an outlined one for its alternative.
+
+     Both hover by filling rather than by tinting: the outlined button's ground
+     sweeps up from its bottom edge and the label inverts, and the solid one lifts
+     and catches a sheen. A monochrome system has no second colour to hover into,
+     so the movement has to carry the feedback.
+     -------------------------------------------------------------------------- */
+
+  .btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.625rem;
+    isolation: isolate;
+    overflow: hidden;
+    border-radius: 999px;
+    padding: 0.875rem 1.75rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    white-space: nowrap;
+    transition:
+      transform var(--t-fast) ease-out,
+      box-shadow var(--t-mid) var(--ease-out),
+      background-color var(--t-mid) ease,
+      border-color var(--t-mid) ease,
+      color var(--t-mid) ease;
+  }
+  .btn:active {
+    transform: scale(0.97);
+  }
+
+  .btn-solid {
+    background: var(--foreground);
+    color: var(--background);
+  }
+
+  /* The sheen. A narrow diagonal band that crosses the face once per hover — long
+     travel, no repeat, so it reads as light moving over a surface rather than as
+     a looping decoration. Animating `left` would relayout; this translates. */
+  .btn-solid::before {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 0;
+    z-index: -1;
+    width: 45%;
+    transform: translateX(-160%) skewX(-18deg);
+    background: linear-gradient(
+      90deg,
+      transparent,
+      color-mix(in srgb, var(--background) 26%, transparent),
+      transparent
+    );
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .btn-solid:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+    }
+    .btn-solid:hover::before {
+      transform: translateX(340%) skewX(-18deg);
+      transition: transform var(--t-slow) var(--ease-out);
+    }
+    .btn-solid:active {
+      transform: scale(0.97);
+    }
+  }
+
+  .btn-outline {
+    border: 1px solid var(--rule-interactive);
+    color: var(--foreground);
+  }
+
+  /* The fill. Scales from the bottom edge, so the button reads as being topped up
+     rather than as a background cross-fading in. */
+  .btn-outline::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--foreground);
+    transform: scaleY(0);
+    transform-origin: bottom center;
+    transition: transform var(--t-mid) var(--ease-out);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .btn-outline:hover {
+      border-color: var(--foreground);
+      color: var(--background);
+    }
+    .btn-outline:hover::before {
+      transform: scaleY(1);
+    }
+  }
+  /* Keyboard users get the same state — a focus ring tells you where you are, not
+     what will happen. */
+  .btn-outline:focus-visible {
+    border-color: var(--foreground);
+    color: var(--background);
+  }
+  .btn-outline:focus-visible::before {
+    transform: scaleY(1);
+  }
+
+  /* -----------------------------------------------------------------------------
+     LINKS
+     -------------------------------------------------------------------------- */
+
+  /* Underline that draws from the leading edge, and retracts to the trailing one
+     on the way out — a rule that unwound backwards to where it started would deny
+     that the pointer had ever been there. */
+  .link-underline {
+    position: relative;
+  }
+  .link-underline::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: -2px;
+    width: 100%;
+    height: 1px;
+    background: currentColor;
+    transform: scaleX(0);
+    transform-origin: right center;
+    transition: transform var(--t-mid) var(--ease-out);
+  }
+  .link-underline:hover::after,
+  .link-underline:focus-visible::after {
+    transform: scaleX(1);
+    transform-origin: left center;
+  }
+
+  /* Label that rolls. The visible copy leaves upward while an identical copy
+     arrives from below, both in one move, so the word is never absent. Needs
+     data-label to carry the same string as the text node:
+
+       <span class="hl-roll" data-label="Contact"><span>Contact</span></span>
+
+     The clone is generated content, so assistive tech reads the real text node
+     only and never hears the word twice. */
+  .hl-roll {
+    position: relative;
+    display: inline-block;
+    overflow: hidden;
+    vertical-align: bottom;
+  }
+  .hl-roll > span,
+  .hl-roll::after {
+    display: block;
+    transition: transform var(--t-mid) var(--ease-out);
+  }
+  .hl-roll::after {
+    content: attr(data-label);
+    position: absolute;
+    inset: 0;
+    transform: translateY(100%);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .hl-roll:hover > span,
+    .hl-group:hover .hl-roll > span,
+    a:hover > .hl-roll > span,
+    button:hover > .hl-roll > span {
+      transform: translateY(-100%);
+    }
+    .hl-roll:hover::after,
+    .hl-group:hover .hl-roll::after,
+    a:hover > .hl-roll::after,
+    button:hover > .hl-roll::after {
+      transform: translateY(0);
+    }
+  }
+
+  /* Arrow that leaves with the pointer. The class goes on the glyph; the hover
+     lives on an ancestor marked .hl-group, so the target is the whole row and not
+     a 14px icon. */
+  .hl-group .hl-arrow,
+  .hl-group .hl-arrow-ne,
+  .hl-group .hl-arrow-down,
+  .hl-group .hl-arrow-up,
+  .hl-group .hl-arrow-back {
+    transition: transform var(--t-mid) var(--ease-out);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .hl-group:hover .hl-arrow {
+      transform: translateX(3px);
+    }
+    /* Diagonal, for the arrows that point out of the page. */
+    .hl-group:hover .hl-arrow-ne {
+      transform: translate(3px, -3px);
+    }
+    .hl-group:hover .hl-arrow-down {
+      transform: translateY(3px);
+    }
+    .hl-group:hover .hl-arrow-up {
+      transform: translateY(-3px);
+    }
+    /* Every arrow moves the way it points — a back-arrow that drifted right
+       would contradict itself. */
+    .hl-group:hover .hl-arrow-back {
+      transform: translateX(-3px);
+    }
+  }
+
+  /* -----------------------------------------------------------------------------
+     CARDS
+
+     Three effects that compose. .hl-lift moves the card, .spotlight washes its
+     ground under the cursor, and .hl-edge lights the single pixel of its border
+     nearest the cursor. A card usually wears all three; each is separable because
+     a few surfaces — a form, a stat row — should hold still.
+
+     .spotlight and .hl-edge both read --mx/--my, set in px by the pointer handler
+     in components/ui/GlassCard.tsx.
+     -------------------------------------------------------------------------- */
+
+  .hl-lift {
+    transition:
+      transform var(--t-mid) var(--ease-out),
+      border-color var(--t-mid) ease,
+      box-shadow var(--t-mid) var(--ease-out);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .hl-lift:hover {
+      transform: translateY(-4px);
+      border-color: var(--rule-strong);
+      box-shadow: var(--shadow-lg);
+    }
+  }
+
+  /* Pointer-tracked wash across the card's ground.
+
+     `isolation: isolate` plus z-index:-1 is deliberate, not a mistake: within a
+     stacking context, negative-z descendants paint above the context element's
+     own background and below its content. So the wash lies on the card's ground
+     and under its text, and the isolate keeps it from escaping behind whatever
+     the card happens to be sitting on.
+
+     A neutral tint of --foreground rather than the accent. Accent-tinted, every
+     card on the page turned faintly blue under the pointer, which is a lot of
+     colour to spend on "you are hovering here" in a system that spends almost
+     none anywhere else. */
+  .spotlight {
+    position: relative;
+    isolation: isolate;
+  }
+  .spotlight::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity var(--t-mid) ease;
+    background: radial-gradient(
+      340px circle at var(--mx, 50%) var(--my, 50%),
+      color-mix(in srgb, var(--foreground) 7%, transparent),
+      transparent 72%
+    );
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .spotlight:hover::before {
+      opacity: 1;
+    }
+  }
+
+  /* The border, lit where the cursor is.
+
+     A 1px ring painted by masking a radial gradient down to the card's edge: two
+     full-size masks composited so only the padding-box perimeter survives. This
+     is the one place the accent is allowed on a hover — it is a hairline, it
+     tracks the pointer, and it is gone the moment the pointer leaves. */
+  .hl-edge {
+    position: relative;
+  }
+  .hl-edge::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    border-radius: inherit;
+    padding: 1px;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity var(--t-mid) ease;
+    background: radial-gradient(
+      220px circle at var(--mx, 50%) var(--my, 50%),
+      var(--accent),
+      transparent 68%
+    );
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    mask-composite: exclude;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .hl-edge:hover::after {
+      opacity: 1;
+    }
+  }
+
+  /* Icon tile — the small bordered square an icon sits in, on capability cards
+     and process steps. Rises and firms up its edge with the card around it. */
+  .hl-tile {
+    transition:
+      transform var(--t-mid) var(--ease-out),
+      border-color var(--t-mid) ease,
+      background-color var(--t-mid) ease,
+      color var(--t-mid) ease;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .hl-group:hover .hl-tile {
+      transform: translateY(-3px);
+      border-color: var(--rule-strong);
+      color: var(--foreground);
+    }
+  }
+
+  /* -----------------------------------------------------------------------------
+     CHIPS, ROWS & MEDIA
+     -------------------------------------------------------------------------- */
+
+  /* The one chip. Tech tags, filters, credential pills — all of them. */
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    border: 1px solid var(--rule);
+    border-radius: 999px;
+    padding: 0.25rem 0.625rem;
+    font-size: 0.6875rem;
+    line-height: 1.5;
+    color: var(--muted);
+    white-space: nowrap;
+    transition:
+      transform var(--t-fast) var(--ease-out),
+      border-color var(--t-mid) ease,
+      color var(--t-mid) ease;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .chip:hover,
+    .hl-group:hover .chip {
+      border-color: var(--rule-strong);
+      color: var(--foreground);
+    }
+    a.chip:hover,
+    button.chip:hover {
+      transform: translateY(-1px);
+      border-color: var(--foreground);
+    }
+  }
+
+  /* A row in a list — a repo, a credential, a tool. The ground sweeps in from
+     the leading edge and the content steps aside to meet it, which is legible
+     at a glance in a dense stack where a colour change alone is not.
+
+     Two constraints the geometry has to respect. The wash bleeds sideways only:
+     `inset: 0` on an absolutely positioned child is the *padding* box, so a
+     vertical overshoot would paint over the divider rule underneath the row.
+     And because the row translates, the divider must live on a wrapper and not
+     on the row itself, or every line in the list jogs 4px right as the pointer
+     passes down it. */
+  .hl-row {
+    position: relative;
+    isolation: isolate;
+    transition:
+      transform var(--t-mid) var(--ease-out),
+      color var(--t-mid) ease;
+  }
+  .hl-row::before {
+    content: "";
+    position: absolute;
+    inset: 0 -0.75rem;
+    z-index: -1;
+    border-radius: var(--r-sm);
+    background: var(--surface);
+    opacity: 0;
+    transform: scaleX(0.94);
+    transform-origin: left center;
+    transition:
+      opacity var(--t-mid) ease,
+      transform var(--t-mid) var(--ease-out);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .hl-row:hover {
+      transform: translateX(4px);
+      color: var(--foreground);
+    }
+    .hl-row:hover::before {
+      opacity: 1;
+      transform: scaleX(1);
+    }
+  }
+
+  /* Media that lifts slightly under the pointer. Scale only — no shadow bloom, no
+     glow. The overflow clip lives on the parent. */
+  .hover-media img {
+    transition: transform var(--t-slow) var(--ease-out);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .hl-group:hover .hover-media img,
+    .hover-media:hover img {
+      transform: scale(1.045);
+    }
+  }
+
+  /* Continuous horizontal scroll for the testimonial rail. The track holds two
+     copies of the list, so -50% lands exactly on the seam and the loop is
+     invisible. It pauses under the pointer — a quote you have stopped to read
+     should not slide out from under you. */
+  .marquee {
+    animation: marquee 52s linear infinite;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .marquee-hold:hover .marquee {
+      animation-play-state: paused;
+    }
+  }
+  @keyframes marquee {
+    from {
+      transform: translate3d(0, 0, 0);
+    }
+    to {
+      transform: translate3d(-50%, 0, 0);
+    }
+  }
+
+  /* Live-status dot. The only pulsing element left on the site. */
+  .dot-live {
+    position: relative;
+    width: 6px;
+    height: 6px;
+    border-radius: 999px;
+    background: var(--ok);
+    flex: none;
+  }
+  .dot-live::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: inherit;
+    animation: pulse-soft 2.4s cubic-bezier(0, 0, 0.2, 1) infinite;
+  }
+  @keyframes pulse-soft {
+    0% {
+      transform: scale(1);
+      opacity: 0.6;
+    }
+    70%,
+    100% {
+      transform: scale(2.6);
+      opacity: 0;
+    }
   }
 }
 
-@media (min-width: 1024px) {
-  .section-pad {
-    padding: 7rem 1.5rem;
-  }
-}
+/* =============================================================================
+   PRELOADER
 
-/* --- Section rhythm ---
-   Every section used to be an identical stack: same padding, same transparent
-   background, same heading, same card grid. Uniformity at that scale reads as
-   templated. `.section-alt` lifts alternating sections onto a slightly raised
-   plane with hairline edges, so the page has a measurable beat instead of one
-   continuous scroll. It changes tone only — no new colours. */
-.section-alt {
-  background: var(--background-soft);
-  border-top: 1px solid var(--rule);
-  border-bottom: 1px solid var(--rule);
-}
+   Splash → curtain → hero. Everything animates transform or opacity only.
 
-:root[data-theme="light"] .section-alt {
-  background: color-mix(in srgb, var(--paper) 3%, var(--background));
-}
-
-/* Consecutive raised sections read as one band, not a stack of stripes —
-   without this they meet on a doubled 2px hairline. */
-.section-alt + .section-alt {
-  border-top: 0;
-}
-
-/* Compact variant for sections that are a strip rather than a full stop. */
-.section-pad-sm {
-  padding: 3rem 1.25rem;
-}
-
-@media (min-width: 640px) {
-  .section-pad-sm {
-    padding: 4rem 1.5rem;
-  }
-}
-
-/* --- Preloader ---------------------------------------------------------------
-   Splash → curtain → hero. Everything that moves here animates transform or
-   opacity only, so the whole sequence stays on the compositor.
-
-   The overlay ships in the server HTML, which means JavaScript must never be
-   the only thing that can remove it. Two stylesheet-level guarantees cover
-   that: `pl-fill` runs the same progress curve the rAF loop would, and
-   `pl-bailout` clears the overlay outright if hydration never arrives. Both
-   step aside the moment the component sets [data-hydrated]. */
+   The overlay ships in the server HTML, so JavaScript must never be the only
+   thing that can remove it. Two stylesheet-level guarantees cover that:
+   `pl-fill` runs the same progress curve the rAF loop would, and `pl-bailout`
+   clears the overlay outright if hydration never arrives. Both step aside the
+   moment the component sets [data-hydrated].
+   ========================================================================== */
 
 .pl-root {
-  --pl-line: rgba(255, 255, 255, 0.05);
-  --pl-line-strong: rgba(255, 255, 255, 0.14);
   --pl-inset: clamp(16px, 3.5vw, 34px);
   --pl-track-w: min(19rem, 62vw);
   /* Set from Preloader.tsx so the JS timings and these can't drift apart. */
@@ -321,30 +950,18 @@ html[data-preload="done"] .pl-root {
   }
 }
 
-/* The splash is token-driven rather than hard-coded dark, so a visitor who has
-   chosen the light theme isn't flashed a black screen before a cream page. */
-:root[data-theme="light"] .pl-root {
-  --pl-line: rgba(20, 18, 26, 0.05);
-  --pl-line-strong: rgba(20, 18, 26, 0.16);
-}
-:root[data-theme="light"] .pl-glow {
-  /* The same tint that reads as atmosphere on the ink page reads as a stain on
-     cream — the light page has nothing to absorb it. */
-  opacity: 0.5;
-}
-
 /* Scroll is held for the ~2s the splash is up, so the reveal always lands on
    the hero. --pl-sbw is the scrollbar width Preloader.tsx measured before
    hiding it; padding it back means the page underneath never jumps. It is 0
-   wherever scrollbars are overlays, which is why `scrollbar-gutter` isn't used
+   wherever scrollbars are overlays, which is why `scrollbar-gutter` is not used
    here — that reserves a gutter the overlay scrollbar never occupied. */
 html.pl-lock {
   overflow: hidden;
   padding-right: var(--pl-sbw, 0px);
 }
 
-/* The two halves. 50.2% each: the 0.4% overlap swallows sub-pixel seams at
-   odd viewport heights, which would otherwise show as a hairline of hero. */
+/* The two halves. 50.2% each: the 0.4% overlap swallows sub-pixel seams at odd
+   viewport heights, which would otherwise show as a hairline of hero. */
 .pl-curtain {
   position: absolute;
   left: 0;
@@ -368,129 +985,8 @@ html.pl-lock {
   transform: translate3d(0, 100%, 0);
 }
 
-/* Each half holds a full-viewport copy of the backdrop, clipped to its own
-   band. Together they read as one continuous scene — 199.2% is the inverse of
-   the 50.2% band above, so the two copies line up exactly. */
-.pl-scene {
-  position: absolute;
-  left: 0;
-  width: 100%;
-  height: 199.2%;
-  overflow: hidden;
-}
-.pl-scene--top {
-  top: 0;
-}
-.pl-scene--bottom {
-  bottom: 0;
-}
-
-.pl-grid {
-  position: absolute;
-  inset: 0;
-  background-image:
-    linear-gradient(var(--pl-line) 1px, transparent 1px),
-    linear-gradient(90deg, var(--pl-line) 1px, transparent 1px);
-  background-size: 72px 72px;
-  mask-image: radial-gradient(ellipse 78% 62% at 50% 50%, #000 12%, transparent 76%);
-  -webkit-mask-image: radial-gradient(ellipse 78% 62% at 50% 50%, #000 12%, transparent 76%);
-}
-
-/* Radial gradients rather than blur()ed circles: same softness, none of the
-   filter cost — and there are two copies of this scene on screen. */
-.pl-glow {
-  position: absolute;
-  border-radius: 50%;
-  pointer-events: none;
-}
-.pl-glow--a {
-  top: -26vmax;
-  left: -22vmax;
-  width: 72vmax;
-  height: 72vmax;
-  background: radial-gradient(circle, rgba(124, 58, 237, 0.2), transparent 60%);
-  animation: pl-glow-a 16s ease-in-out infinite alternate;
-}
-.pl-glow--b {
-  right: -20vmax;
-  bottom: -22vmax;
-  width: 62vmax;
-  height: 62vmax;
-  background: radial-gradient(circle, rgba(59, 130, 246, 0.16), transparent 60%);
-  animation: pl-glow-b 19s ease-in-out infinite alternate;
-}
-@keyframes pl-glow-a {
-  to {
-    transform: translate3d(6vw, 4vh, 0) scale(1.12);
-  }
-}
-@keyframes pl-glow-b {
-  to {
-    transform: translate3d(-5vw, -4vh, 0) scale(1.1);
-  }
-}
-
-/* Viewfinder corners — the cheapest way to say "instrument", not "spinner" */
-.pl-corner {
-  position: absolute;
-  width: clamp(18px, 3.4vw, 30px);
-  height: clamp(18px, 3.4vw, 30px);
-  border: 1px solid var(--pl-line-strong);
-  opacity: 0;
-  animation: pl-fade 0.7s ease 0.48s forwards;
-}
-.pl-corner--tl {
-  top: var(--pl-inset);
-  left: var(--pl-inset);
-  border-right: 0;
-  border-bottom: 0;
-}
-.pl-corner--tr {
-  top: var(--pl-inset);
-  right: var(--pl-inset);
-  border-left: 0;
-  border-bottom: 0;
-}
-.pl-corner--bl {
-  bottom: var(--pl-inset);
-  left: var(--pl-inset);
-  border-right: 0;
-  border-top: 0;
-}
-.pl-corner--br {
-  bottom: var(--pl-inset);
-  right: var(--pl-inset);
-  border-left: 0;
-  border-top: 0;
-}
-
-.pl-dot {
-  position: absolute;
-  width: var(--s, 2px);
-  height: var(--s, 2px);
-  border-radius: 999px;
-  background: var(--cyan);
-  opacity: 0;
-  animation: pl-drift var(--dur, 12s) linear var(--delay, 0s) infinite;
-}
-@keyframes pl-drift {
-  0% {
-    opacity: 0;
-    transform: translate3d(0, 14px, 0);
-  }
-  15% {
-    opacity: 0.5;
-  }
-  70% {
-    opacity: 0.28;
-  }
-  100% {
-    opacity: 0;
-    transform: translate3d(0, -96px, 0);
-  }
-}
-
-/* The split, lit for a beat as the halves part */
+/* The split, lit for a beat as the halves part. The one place the accent is
+   allowed to glow — it marks the transition, then it is gone. */
 .pl-seam {
   position: absolute;
   inset-inline: 0;
@@ -499,15 +995,7 @@ html.pl-lock {
   height: 1px;
   opacity: 0;
   transform: scaleX(0);
-  background: linear-gradient(
-    90deg,
-    transparent,
-    var(--primary-soft) 25%,
-    var(--cyan) 50%,
-    var(--primary-soft) 75%,
-    transparent
-  );
-  box-shadow: 0 0 22px 2px var(--glow-cyan);
+  background: linear-gradient(90deg, transparent, var(--accent) 50%, transparent);
 }
 .pl-root[data-phase="revealing"] .pl-seam {
   animation: pl-seam var(--pl-exit) var(--pl-ease) forwards;
@@ -547,81 +1035,26 @@ html.pl-lock {
   transform: scale(1.14);
 }
 
-.pl-halo {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  z-index: -1;
-  width: min(46rem, 92vw);
-  aspect-ratio: 1;
-  border-radius: 50%;
-  /* `translate` keeps the centring off `transform`, which the animation owns */
-  translate: -50% -50%;
-  background: radial-gradient(circle, var(--glow-primary), transparent 58%);
-  opacity: 0;
-  pointer-events: none;
-  animation: pl-halo 1.6s ease forwards;
-}
-@keyframes pl-halo {
-  from {
-    opacity: 0;
-    transform: scale(0.82);
-  }
-  to {
-    opacity: 0.55;
-    transform: scale(1);
-  }
-}
-
 .pl-mark {
   display: flex;
-  font-family: var(--font-space-grotesk), var(--font-inter), sans-serif;
-  font-weight: 700;
+  font-weight: 600;
   font-size: clamp(1.75rem, 7.4vw, 4rem);
   line-height: 1;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.16em;
   /* Tracking adds a trailing gap after the last letter; this re-centres it. */
-  padding-left: 0.14em;
+  padding-left: 0.16em;
+  color: var(--foreground);
 }
 .pl-letter {
   display: inline-block;
   white-space: pre;
-  color: var(--foreground);
   animation: pl-letter 0.72s cubic-bezier(0.22, 1, 0.36, 1) both;
   animation-delay: calc(var(--i) * 42ms + 100ms);
-}
-.pl-letter--accent {
-  background: linear-gradient(96deg, var(--primary-soft), var(--electric) 55%, var(--cyan));
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
 }
 @keyframes pl-letter {
   from {
     opacity: 0;
-    transform: translateY(0.42em) scale(0.92);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
-
-.pl-caption {
-  margin-top: clamp(0.85rem, 2.2vw, 1.15rem);
-  padding-left: 0.28em;
-  font-size: 0.6875rem;
-  font-weight: 600;
-  letter-spacing: 0.28em;
-  text-transform: uppercase;
-  text-align: center;
-  color: var(--muted);
-  animation: pl-rise 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.42s both;
-}
-@keyframes pl-rise {
-  from {
-    opacity: 0;
-    transform: translateY(10px);
+    transform: translateY(0.42em);
   }
   to {
     opacity: 1;
@@ -634,7 +1067,7 @@ html.pl-lock {
   width: var(--pl-track-w);
   height: 1px;
   margin-top: clamp(1.6rem, 4vw, 2.25rem);
-  background: var(--pl-line-strong);
+  background: var(--rule-strong);
   animation: pl-fade 0.6s ease 0.48s both;
 }
 .pl-bar {
@@ -642,27 +1075,12 @@ html.pl-lock {
   inset: 0;
   transform-origin: left center;
   transform: scaleX(var(--p, 0));
-  background: linear-gradient(90deg, var(--primary-soft), var(--electric) 55%, var(--cyan));
-  box-shadow: 0 0 12px -1px var(--glow-cyan);
-  /* Pre-hydration fallback: same easeOutCubic curve, same duration as MIN_MS
-     in Preloader.tsx, so the handoff to the rAF loop is invisible. */
+  background: var(--foreground);
+  /* Pre-hydration fallback: same easeOutCubic curve, same duration as MIN_MS in
+     Preloader.tsx, so the handoff to the rAF loop is invisible. */
   animation: pl-fill 1.15s cubic-bezier(0.33, 1, 0.68, 1) both;
 }
-.pl-bar-dot {
-  position: absolute;
-  top: 50%;
-  left: 0;
-  width: 5px;
-  height: 5px;
-  margin-left: -2.5px;
-  border-radius: 999px;
-  background: var(--cyan);
-  box-shadow: 0 0 14px 2px var(--cyan);
-  transform: translate3d(calc(var(--p, 0) * var(--pl-track-w)), -50%, 0);
-  animation: pl-fill-dot 1.15s cubic-bezier(0.33, 1, 0.68, 1) both;
-}
-.pl-root[data-hydrated="1"] .pl-bar,
-.pl-root[data-hydrated="1"] .pl-bar-dot {
+.pl-root[data-hydrated="1"] .pl-bar {
   animation: none;
 }
 @keyframes pl-fill {
@@ -671,14 +1089,6 @@ html.pl-lock {
   }
   to {
     transform: scaleX(1);
-  }
-}
-@keyframes pl-fill-dot {
-  from {
-    transform: translate3d(0, -50%, 0);
-  }
-  to {
-    transform: translate3d(var(--pl-track-w), -50%, 0);
   }
 }
 
@@ -692,30 +1102,22 @@ html.pl-lock {
 }
 .pl-status {
   font-size: 0.625rem;
-  font-weight: 600;
-  letter-spacing: 0.24em;
+  font-weight: 500;
+  letter-spacing: 0.18em;
   text-transform: uppercase;
   color: var(--muted);
 }
 .pl-pct {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 0.3em;
-  font-family: var(--font-space-grotesk), sans-serif;
-  font-size: 0.95rem;
-  font-weight: 700;
+  font-size: 0.75rem;
+  font-weight: 500;
   font-variant-numeric: tabular-nums;
+  letter-spacing: 0.05em;
   color: var(--foreground);
-}
-.pl-pct i {
-  font-size: 0.65em;
-  font-style: normal;
-  color: var(--muted);
 }
 
 /* Only the rAF loop can move these digits, so before hydration they would sit
-   at 000 next to a bar the stylesheet fallback has already filled. Hidden
-   rather than removed, so nothing reflows when they arrive. */
+   at 00 next to a bar the stylesheet fallback has already filled. Hidden rather
+   than removed, so nothing reflows when they arrive. */
 .pl-root:not([data-hydrated]) .pl-pct {
   visibility: hidden;
 }
@@ -736,9 +1138,8 @@ html.pl-lock {
 
    Pointer-gated rather than width-gated. The over-scale makes #home a few
    pixels wider than the viewport for the length of the animation; desktop
-   browsers just clip that against body's overflow-x, but a mobile viewport can
-   answer by rescaling itself, which reads as the page flinching. Touch devices
-   get the curtain and the hero's own entrance, which is the bulk of it. */
+   browsers clip that against body's overflow-x, but a mobile viewport can
+   answer by rescaling itself, which reads as the page flinching. */
 @media (hover: hover) and (min-width: 768px) {
   html[data-preload="revealing"] #home {
     animation: pl-emerge 1.15s cubic-bezier(0.16, 1, 0.3, 1) both;
@@ -746,448 +1147,103 @@ html.pl-lock {
 }
 @keyframes pl-emerge {
   from {
-    transform: scale(1.035);
+    transform: scale(1.025);
   }
   to {
     transform: none;
   }
 }
 
-/* --- Editorial system --- */
+/* =============================================================================
+   ACCESSIBILITY PREFERENCES
 
-/* Oversized display type: tight tracking, tight leading, optical balance */
-.display {
-  font-family: var(--font-space-grotesk), var(--font-inter), sans-serif;
-  font-weight: 700;
-  line-height: 0.94;
-  letter-spacing: -0.035em;
-  text-wrap: balance;
-}
-
-.display-xl {
-  font-size: clamp(2.75rem, 8.5vw, 6rem);
-}
-
-/* Section titles. Previously topped out at 4.25rem — at that size a title
-   filled most of a laptop viewport on its own, and repeated down the page it
-   read as shouting rather than structure. The hero keeps display-xl; section
-   headings step down so there is an actual hierarchy between them. */
-.display-lg {
-  font-size: clamp(2rem, 4vw, 3.125rem);
-}
-
-.display-md {
-  font-size: clamp(1.5rem, 2.6vw, 2rem);
-}
-
-/* Readable line length. Prose that runs the full width of a 6xl container is
-   ~120 characters per line; comfortable reading is 60–75. */
-.measure {
-  max-width: 68ch;
-}
-.measure-tight {
-  max-width: 54ch;
-}
-
-/* Small caps label used above every section and in metadata rows */
-.label {
-  font-size: 0.6875rem;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.22em;
-  color: var(--muted);
-}
-
-/* Hairline rule that carries the editorial grid */
-.rule {
-  border: 0;
-  border-top: 1px solid var(--rule);
-}
-
-/* Section index number, e.g. "03" */
-.index {
-  font-family: var(--font-space-grotesk), sans-serif;
-  font-variant-numeric: tabular-nums;
-  font-weight: 700;
-  color: transparent;
-  -webkit-text-stroke: 1px var(--rule);
-}
-
-/* Accent word inside a headline — the one place color appears in body type */
-.accent {
-  color: var(--primary-soft);
-}
-
-/* Inverted contrast band. It must always be the OPPOSITE of the surrounding
-   page: a cream block on the ink page in dark mode, an ink block on the cream
-   page in light mode. Driven by band-scoped vars so the inner content (buttons,
-   links, muted text) inverts with it instead of vanishing cream-on-cream. */
-.band-paper {
-  --band-bg: #f5f1ea;
-  --band-fg: #14121a;
-  --band-muted: #57525f;
-  --band-rule: rgba(20, 18, 26, 0.16);
-  background: var(--band-bg);
-  color: var(--band-fg);
-}
-:root[data-theme="light"] .band-paper {
-  --band-bg: #14121a;
-  --band-fg: #f5f1ea;
-  --band-muted: #a8a2b0;
-  --band-rule: rgba(245, 241, 234, 0.18);
-}
-.band-paper .label,
-.band-paper .text-muted-ink {
-  color: var(--band-muted);
-}
-.band-paper .rule {
-  border-color: var(--band-rule);
-}
-
-/* Gradient hairline border — used on premium cards and CTA panels */
-.gradient-border {
-  position: relative;
-}
-.gradient-border::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  padding: 1px;
-  background: linear-gradient(
-    135deg,
-    var(--primary-soft),
-    transparent 40%,
-    transparent 60%,
-    var(--cyan)
-  );
-  -webkit-mask:
-    linear-gradient(#000 0 0) content-box,
-    linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask-composite: exclude;
-  opacity: 0.5;
-  pointer-events: none;
-  transition: opacity 0.35s ease;
-}
-.gradient-border:hover::before {
-  opacity: 1;
-}
-
-/* Cursor-following spotlight. Requires --mx/--my set on the element. */
-.spotlight {
-  position: relative;
-}
-.spotlight::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  background: radial-gradient(
-    380px circle at var(--mx, 50%) var(--my, 50%),
-    rgba(124, 58, 237, 0.16),
-    transparent 65%
-  );
-  opacity: 0;
-  transition: opacity 0.35s ease;
-  pointer-events: none;
-}
-.spotlight:hover::after {
-  opacity: 1;
-}
-
-/* Faint technical grid — adds depth behind sections */
-.grid-texture {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background-image:
-    linear-gradient(var(--glass-border) 1px, transparent 1px),
-    linear-gradient(90deg, var(--glass-border) 1px, transparent 1px);
-  background-size: 64px 64px;
-  mask-image: radial-gradient(ellipse at 50% 0%, #000 0%, transparent 72%);
-  -webkit-mask-image: radial-gradient(ellipse at 50% 0%, #000 0%, transparent 72%);
-  opacity: 0.5;
-}
-
-/* Live availability dot */
-.pulse-dot {
-  position: relative;
-  display: inline-block;
-  height: 0.5rem;
-  width: 0.5rem;
-  border-radius: 9999px;
-  background: #34d399;
-}
-.pulse-dot::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  background: inherit;
-  animation: ping-soft 1.8s cubic-bezier(0, 0, 0.2, 1) infinite;
-}
-
-@keyframes ping-soft {
-  0% {
-    transform: scale(1);
-    opacity: 0.7;
-  }
-  80%,
-  100% {
-    transform: scale(2.6);
-    opacity: 0;
-  }
-}
-
-/* Slow sheen that travels across gradient headlines */
-.text-gradient-animated {
-  background: linear-gradient(
-    92deg,
-    var(--primary-soft) 0%,
-    var(--electric) 30%,
-    var(--cyan) 50%,
-    var(--electric) 70%,
-    var(--primary-soft) 100%
-  );
-  background-size: 200% auto;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  animation: sheen 8s linear infinite;
-}
-
-@keyframes sheen {
-  to {
-    background-position: 200% center;
-  }
-}
-
-/* Animated aurora background used behind sections */
-.aurora {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  pointer-events: none;
-}
-.aurora::before,
-.aurora::after {
-  content: "";
-  position: absolute;
-  width: 55vw;
-  height: 55vw;
-  border-radius: 50%;
-  filter: blur(120px);
-  /* Dialled back from 0.22. The aurora now appears on a handful of sections
-     rather than most of them, so each instance carries more weight — and at the
-     old opacity the purple wash was tinting body copy grey-violet. */
-  opacity: 0.15;
-  animation: aurora-drift 22s ease-in-out infinite alternate;
-}
-.aurora::before {
-  background: var(--primary);
-  top: -20%;
-  left: -10%;
-}
-.aurora::after {
-  background: var(--electric);
-  bottom: -25%;
-  right: -10%;
-  animation-delay: -11s;
-}
-
-@keyframes aurora-drift {
-  0% {
-    transform: translate3d(0, 0, 0) scale(1);
-  }
-  50% {
-    transform: translate3d(8vw, 6vh, 0) scale(1.15);
-  }
-  100% {
-    transform: translate3d(-6vw, -4vh, 0) scale(0.95);
-  }
-}
-
-/* Slow spin for orbiting skill rings */
-@keyframes orbit-spin {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-@keyframes float-soft {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-12px);
-  }
-}
-
-.animate-float-soft {
-  animation: float-soft 6s ease-in-out infinite;
-}
-
-/* Marquee for tech stack strip */
-@keyframes marquee {
-  from {
-    transform: translateX(0);
-  }
-  to {
-    transform: translateX(-50%);
-  }
-}
-.animate-marquee {
-  animation: marquee 40s linear infinite;
-}
-.animate-marquee:hover {
-  animation-play-state: paused;
-}
-
-/* Hide native cursor when custom cursor is active (desktop only) */
-@media (pointer: fine) {
-  body.custom-cursor-active,
-  body.custom-cursor-active a,
-  body.custom-cursor-active button {
-    cursor: none;
-  }
-}
-
-/* Heartbeat for the footer "Made with ♥" line */
-@keyframes heartbeat {
-  0%, 100% { transform: scale(1); }
-  15% { transform: scale(1.28); }
-  30% { transform: scale(1); }
-  45% { transform: scale(1.18); }
-}
-.animate-heartbeat {
-  display: inline-block;
-  animation: heartbeat 1.6s ease-in-out infinite;
-}
-
-/* Animated mouse scroll indicator — the dot drifts down the wheel */
-@keyframes scroll-wheel {
-  0% { transform: translateY(0); opacity: 0; }
-  25% { opacity: 1; }
-  60% { transform: translateY(9px); opacity: 1; }
-  100% { transform: translateY(13px); opacity: 0; }
-}
-.scroll-wheel-dot {
-  animation: scroll-wheel 1.9s cubic-bezier(0.4, 0, 0.2, 1) infinite;
-}
-
-/* Flowing, glowing gradient divider — the footer's animated top border */
-.divider-flow {
-  height: 1px;
-  width: 100%;
-  border: 0;
-  background: linear-gradient(
-    90deg,
-    transparent,
-    var(--primary-soft),
-    var(--cyan),
-    var(--electric),
-    transparent
-  );
-  background-size: 200% 100%;
-  animation: divider-shift 6s linear infinite;
-}
-@keyframes divider-shift {
-  to { background-position: 200% 0; }
-}
-
-/* Rotating conic glow ring (used behind the hero portrait) */
-.glow-ring {
-  background: conic-gradient(
-    from 0deg,
-    var(--primary),
-    var(--electric),
-    var(--cyan),
-    var(--primary-soft),
-    var(--primary)
-  );
-}
-.animate-ring {
-  animation: orbit-spin 9s linear infinite;
-}
-
-/* Ripple that pops from a button on click */
-@keyframes ripple-pop {
-  from { transform: scale(0); opacity: 0.45; }
-  to { transform: scale(2.8); opacity: 0; }
-}
-
-/* --- Skill orbital systems (Skills section) --- */
-@keyframes core-pulse {
-  0%, 100% { transform: scale(0.85); opacity: 0.5; }
-  50% { transform: scale(1.55); opacity: 0; }
-}
-.orbit-rotate {
-  animation: orbit-spin var(--orbit-dur, 28s) linear infinite;
-}
-.orbit-counter {
-  animation: orbit-spin var(--orbit-dur, 28s) linear infinite reverse;
-}
-.orbit-core-glow {
-  animation: core-pulse 3.6s ease-in-out infinite;
-}
-/* Pause the whole system while its card is hovered, so labels are readable */
-.orbit-stage:hover .orbit-rotate,
-.orbit-stage:hover .orbit-counter {
-  animation-play-state: paused;
-}
-/* Skill nodes light up in their category colour */
-.orbit-node {
-  transition: border-color 0.25s ease, box-shadow 0.25s ease, color 0.2s ease, transform 0.2s ease;
-}
-.orbit-stage:hover .orbit-node {
-  border-color: var(--cat);
-  box-shadow: 0 0 16px -5px var(--cat);
-  color: var(--foreground);
-}
-.orbit-node:hover {
-  transform: scale(1.14);
-  color: var(--cat);
-  border-color: var(--cat);
-}
+   Three independent signals, each handled on its own terms. Reduced motion does
+   not mean no feedback — it means a non-vestibular equivalent.
+   ========================================================================== */
 
 @media (prefers-reduced-motion: reduce) {
-  .aurora::before,
-  .aurora::after,
-  .animate-float-soft,
-  .animate-marquee,
-  .text-gradient-animated,
-  .pulse-dot::after,
-  .animate-heartbeat,
-  .scroll-wheel-dot,
-  .divider-flow,
-  .animate-ring,
-  .orbit-rotate,
-  .orbit-counter,
-  .orbit-core-glow {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .dot-live::after,
+  .marquee {
     animation: none !important;
   }
 
-  /* The splash still runs — it is how the page hides its own load — but it
-     drops to its simplest form: a still wordmark and a completed bar, dismissed
-     with one cross-fade. No drifting field, no counting, no curtain, and no
-     counter-zoom on the hero underneath. */
-  .pl-grid,
-  .pl-glow,
-  .pl-dot,
-  .pl-halo,
-  .pl-seam,
-  .pl-bar-dot {
+  /* The interaction layer, reduced.
+
+     Reduced motion is a request to stop *moving* things, not a request to stop
+     answering the pointer — a hover with no feedback at all is worse for
+     everyone, and vestibular triggers come from translation and scale, not from
+     a border changing colour. So every transform here is dropped to none while
+     the colour, border and opacity changes are kept and merely shortened. */
+  .hl-lift,
+  .hl-row,
+  .hl-tile,
+  .chip,
+  .hl-group .hl-arrow,
+  .hl-group .hl-arrow-ne,
+  .hl-group .hl-arrow-down,
+  .hl-group .hl-arrow-up,
+  .hl-group .hl-arrow-back,
+  .hover-media img,
+  .hl-roll > span,
+  .hl-roll::after,
+  .link-underline::after,
+  .btn,
+  .btn-solid::before,
+  .btn-outline::before {
+    transition-duration: 1ms !important;
+  }
+
+  .hl-lift:hover,
+  .hl-row:hover,
+  .press:active,
+  .btn:active,
+  .btn-solid:hover {
+    transform: none !important;
+  }
+
+  .hl-group:hover .hl-tile,
+  .hl-group:hover .hl-arrow,
+  .hl-group:hover .hl-arrow-ne,
+  .hl-group:hover .hl-arrow-down,
+  .hl-group:hover .hl-arrow-up,
+  .hl-group:hover .hl-arrow-back,
+  .hl-group:hover .hover-media img,
+  .hover-media:hover img,
+  a.chip:hover,
+  button.chip:hover {
+    transform: none !important;
+  }
+
+  /* The sheen is pure decoration and has no non-moving equivalent. */
+  .btn-solid::before {
     display: none;
   }
 
-  .pl-corner,
+  /* The roll drops to nothing at all: hide the clone, and — just as important —
+     stop the real label being translated out of the overflow-hidden box. Doing
+     only the first would make the word vanish on hover. */
+  .hl-roll::after {
+    display: none;
+  }
+  .hl-roll:hover > span,
+  .hl-group:hover .hl-roll > span,
+  a:hover > .hl-roll > span,
+  button:hover > .hl-roll > span {
+    transform: none !important;
+  }
+
+  /* The splash still runs — it is how the page hides its own load — but drops
+     to its simplest form: a still wordmark and a completed bar, dismissed with
+     one cross-fade. No counting, no curtain, no counter-zoom on the hero. */
+  .pl-seam {
+    display: none;
+  }
+
   .pl-letter,
-  .pl-caption,
   .pl-track,
   .pl-bar,
   .pl-readout {
@@ -1221,8 +1277,32 @@ html.pl-lock {
   html[data-preload="revealing"] #home {
     animation: none;
   }
+}
 
-  html {
-    scroll-behavior: auto;
+/* Frostier, not blurrier: raise the opacity and drop the filter entirely. */
+@media (prefers-reduced-transparency: reduce) {
+  .material {
+    background: var(--background);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}
+
+@media (prefers-contrast: more) {
+  :root {
+    --muted: #4a4a4a;
+    --rule: #9a9a9a;
+    --rule-strong: #6b6b6b;
+  }
+  :root[data-theme="dark"] {
+    --muted: #c4c4c4;
+    --rule: #6b6b6b;
+    --rule-strong: #9a9a9a;
+  }
+  .material {
+    background: var(--background);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    border: 1px solid var(--rule-strong);
   }
 }

@@ -8,6 +8,7 @@ type Props = {
   label?: string;
   /** Right-hand caption; falls back to the percentage. */
   meta?: string;
+  /** Fill colour. Defaults to the page's foreground rather than a hue. */
   accent?: string;
   className?: string;
 };
@@ -20,7 +21,7 @@ export default function ProgressBar({
   value,
   label,
   meta,
-  accent = "var(--primary)",
+  accent = "var(--foreground)",
   className = "",
 }: Props) {
   const clamped = Math.max(0, Math.min(100, value));
@@ -40,7 +41,7 @@ export default function ProgressBar({
         aria-valuemin={0}
         aria-valuemax={100}
         aria-label={label ?? "Progress"}
-        className="h-1.5 w-full overflow-hidden rounded-full bg-[var(--rule)]"
+        className="h-1 w-full overflow-hidden rounded-full bg-[var(--rule)]"
       >
         <motion.span
           aria-hidden
@@ -50,7 +51,7 @@ export default function ProgressBar({
           transition={{ duration: 1.1, ease: [0.22, 1, 0.36, 1] }}
           style={{
             transformOrigin: "left",
-            background: `linear-gradient(90deg, ${accent}, var(--cyan))`,
+            background: accent,
           }}
           className="block h-full w-full rounded-full"
         />

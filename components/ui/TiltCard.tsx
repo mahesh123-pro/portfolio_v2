@@ -9,6 +9,8 @@ import {
   useSpring,
   useTransform,
 } from "framer-motion";
+import { useIsDesktop } from "@/lib/hooks";
+import { cn } from "@/lib/cn";
 
 type Props = {
   children: React.ReactNode;
@@ -28,6 +30,9 @@ type Props = {
 export default function TiltCard({ children, className = "", max = 8, glare = false }: Props) {
   const ref = useRef<HTMLDivElement>(null);
   const reduced = useReducedMotion();
+  const isDesktop = useIsDesktop();
+  // Tilt needs a hover position to follow, so it is desktop-and-motion only.
+  const active = isDesktop && !reduced;
 
   // -0.5 … 0.5 relative to the card's centre
   const px = useMotionValue(0);
@@ -58,19 +63,27 @@ export default function TiltCard({ children, className = "", max = 8, glare = fa
     py.set(0);
   };
 
-  // Reduced motion gets the layout with none of the movement.
-  if (reduced) return <div className={className}>{children}</div>;
-
+  // One tree, always. This used to early-return a plain <div> when reduced
+  // motion was on, which hydration-mismatched every card that used it: the hook
+  // resolves false during SSR and true on a client asking for reduced motion,
+  // so the server sent the tilt wrapper and the client rendered the plain one.
+  // React reported "some attributes of the server rendered HTML didn't match…
+  // This won't be patched up" — meaning the stale classes stayed on the page.
+  // Motion is switched off by withholding the style, not by changing the tree.
   return (
     <motion.div
       ref={ref}
-      onMouseMove={onMove}
-      onMouseLeave={reset}
-      style={{ rotateX, rotateY, transformPerspective: 900, transformStyle: "preserve-3d" }}
-      className={`relative ${className}`}
+      onMouseMove={active ? onMove : undefined}
+      onMouseLeave={active ? reset : undefined}
+      style={
+        active
+          ? { rotateX, rotateY, transformPerspective: 900, transformStyle: "preserve-3d" }
+          : undefined
+      }
+      className={cn("relative", className)}
     >
       {children}
-      {glare && (
+      {glare && active && (
         <motion.span
           aria-hidden
           style={{ background: glareBg }}

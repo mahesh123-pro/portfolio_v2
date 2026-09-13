@@ -25,15 +25,16 @@ import { Github } from "@/components/ui/BrandIcons";
 import SectionHeading from "@/components/ui/SectionHeading";
 import { skillCategories, techStack } from "@/lib/data/skills";
 import { toolGroups } from "@/lib/data/toolbox";
+import { EASE_REVEAL, SPRING, VIEWPORT } from "@/lib/motion";
+import { cn } from "@/lib/cn";
 
 // Replaces three separate sections — Skills (orbit rings), Tech Stack (marquee)
 // and Toolbox (a card per tool) — which all answered the same question: what
 // does he actually know, and how well?
 //
 // One section, two tiers: proficiency by category, then the daily toolbox as a
-// dense strip. The orbit rings and the marquee were the site's most decorative
-// moments but carried the least information per pixel; the hero's 3D scene is
-// now the one signature flourish and everything here stays disciplined.
+// dense strip. Hovering a category switches the panel beside it, so the whole
+// list is browsable without a single click.
 
 const toolIcons: Record<string, React.ComponentType<{ size?: number }>> = {
   aws: Cloud,
@@ -68,17 +69,17 @@ export default function SkillsStack() {
   const toolCount = toolGroups.reduce((n, g) => n + g.tools.length, 0);
 
   return (
-    <section id="skills" className="section-pad section-alt relative overflow-hidden">
-      <div className="relative mx-auto max-w-6xl">
+    <section id="skills" className="section section-alt">
+      <div className="shell">
         <SectionHeading
+          section="skills"
           eyebrow="Skills & Stack"
-          index="04"
           title="What I build with"
           description={`Six disciplines, ${techStack.length} technologies, and the ${toolCount} tools I open every day.`}
         />
 
         {/* Tier 1 — proficiency by category */}
-        <div className="grid gap-8 lg:grid-cols-12 lg:gap-10">
+        <div className="mt-14 grid gap-10 lg:grid-cols-12 lg:gap-14">
           <div className="lg:col-span-4">
             <ul className="flex flex-wrap gap-2 lg:flex-col lg:gap-1">
               {skillCategories.map((c) => {
@@ -89,29 +90,34 @@ export default function SkillsStack() {
                       type="button"
                       onClick={() => setActive(c.name)}
                       onMouseEnter={() => setActive(c.name)}
+                      onFocus={() => setActive(c.name)}
                       aria-pressed={isActive}
-                      className={`group relative flex w-full items-center justify-between gap-3 rounded-xl px-4 py-3 text-left text-sm transition-colors ${
-                        isActive
-                          ? "text-foreground"
-                          : "text-[var(--muted)] hover:text-foreground"
-                      }`}
+                      className={cn(
+                        "hl-group relative flex w-full items-center justify-between gap-3 rounded-[var(--r-sm)] px-4 py-3 text-left text-sm transition-colors",
+                        isActive ? "text-[var(--foreground)]" : "text-[var(--muted)]"
+                      )}
                     >
                       {isActive && (
                         <motion.span
                           layoutId="skill-category-pill"
-                          transition={{ type: "spring", stiffness: 380, damping: 32 }}
-                          className="absolute inset-0 -z-10 rounded-xl border border-[var(--glass-border)] bg-[var(--glass)]"
+                          transition={SPRING}
+                          className="absolute inset-0 -z-10 rounded-[var(--r-sm)] border border-[var(--rule)] bg-[var(--elevated)]"
                         />
                       )}
                       <span className="flex items-center gap-2.5 font-medium">
+                        {/* A rule that grows into the label rather than a
+                            coloured bullet — the category hues were six more
+                            colours than the page spends anywhere else. */}
                         <span
-                          className="h-1.5 w-1.5 shrink-0 rounded-full transition-transform duration-300 group-hover:scale-150"
-                          style={{ background: c.color }}
+                          className={cn(
+                            "h-px shrink-0 bg-current transition-all duration-[var(--t-mid)] ease-[var(--ease-out)]",
+                            isActive ? "w-5" : "w-2.5 opacity-50"
+                          )}
                           aria-hidden
                         />
                         {c.name}
                       </span>
-                      <span className="label !text-[10px] tabular-nums">
+                      <span className="index tabular-nums">
                         {String(c.skills.length).padStart(2, "0")}
                       </span>
                     </button>
@@ -126,26 +132,18 @@ export default function SkillsStack() {
             <AnimatePresence mode="wait">
               <motion.div
                 key={category.name}
-                initial={{ opacity: 0, y: 12 }}
+                initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -8 }}
-                transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+                exit={{ opacity: 0, y: -6 }}
+                transition={{ duration: 0.25, ease: EASE_REVEAL }}
               >
-                <div className="flex flex-wrap gap-2.5">
+                <div className="flex flex-wrap gap-2">
                   {category.skills.map((skill) => {
                     const d = depth.get(skill);
                     return (
-                      <span
-                        key={skill}
-                        className="glass inline-flex items-baseline gap-2 rounded-xl px-3.5 py-2.5 text-sm transition-colors duration-300 hover:border-[var(--primary-soft)]/50"
-                        style={{ borderLeftColor: category.color, borderLeftWidth: 2 }}
-                      >
-                        <span className="font-medium">{skill}</span>
-                        {d && (
-                          <span className="text-[11px] tabular-nums text-[var(--muted)]">
-                            {d.years}
-                          </span>
-                        )}
+                      <span key={skill} className="chip px-3.5 py-2 text-sm">
+                        <span className="font-medium text-[var(--foreground)]">{skill}</span>
+                        {d && <span className="tabular-nums">{d.years}</span>}
                       </span>
                     );
                   })}
@@ -160,32 +158,36 @@ export default function SkillsStack() {
             </AnimatePresence>
 
             {/* Depth table — the years/projects that used to live in the marquee */}
-            <div className="mt-10">
-              <div className="mb-4 flex items-center gap-4">
+            <div className="mt-12">
+              <div className="mb-5 flex items-center gap-4">
                 <span className="label shrink-0">Depth</span>
                 <hr className="rule w-full" />
               </div>
 
-              <ul className="grid gap-x-8 gap-y-0 sm:grid-cols-2">
+              <ul className="grid gap-x-10 sm:grid-cols-2">
                 {techStack.slice(0, 10).map((t, i) => (
                   <motion.li
                     key={t.name}
                     initial={{ opacity: 0, y: 10 }}
                     whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true, margin: "-40px" }}
+                    viewport={VIEWPORT}
                     transition={{
                       duration: 0.4,
                       delay: Math.min(i * 0.03, 0.24),
-                      ease: [0.22, 1, 0.36, 1],
+                      ease: EASE_REVEAL,
                     }}
-                    className="flex items-baseline justify-between gap-4 border-b border-[var(--rule)] py-2.5 text-sm"
+                    className="border-b border-[var(--rule)]"
                   >
-                    <span className="font-medium">{t.name}</span>
-                    <span className="flex shrink-0 items-baseline gap-3 text-[11px] tabular-nums text-[var(--muted)]">
-                      <span>{t.years}</span>
-                      <span aria-hidden>·</span>
-                      <span>{t.projects} projects</span>
-                    </span>
+                    {/* Divider on the <li>, row inside it — the row translates
+                        on hover and would otherwise take the rule with it. */}
+                    <div className="hl-row flex items-baseline justify-between gap-4 py-3 text-sm text-[var(--muted)]">
+                      <span className="font-medium text-[var(--foreground)]">{t.name}</span>
+                      <span className="flex shrink-0 items-baseline gap-3 text-[11px] tabular-nums">
+                        <span>{t.years}</span>
+                        <span aria-hidden>·</span>
+                        <span>{t.projects} projects</span>
+                      </span>
+                    </div>
                   </motion.li>
                 ))}
               </ul>
@@ -194,34 +196,37 @@ export default function SkillsStack() {
         </div>
 
         {/* Tier 2 — the daily toolbox, as a dense strip rather than 18 cards */}
-        <div className="mt-16">
-          <div className="mb-6 flex items-center gap-4">
+        <div className="mt-20">
+          <div className="mb-8 flex items-center gap-4">
             <span className="label shrink-0">Daily toolbox</span>
             <hr className="rule w-full" />
-            <span className="label shrink-0 tabular-nums">{toolCount}</span>
+            <span className="index shrink-0 tabular-nums">{toolCount}</span>
           </div>
 
-          <div className="grid gap-x-8 gap-y-7 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-x-10 gap-y-9 sm:grid-cols-2 lg:grid-cols-3">
             {toolGroups.map((group, gi) => (
               <motion.div
                 key={group.category}
                 initial={{ opacity: 0, y: 14 }}
                 whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: "-50px" }}
+                viewport={VIEWPORT}
                 transition={{
                   duration: 0.45,
                   delay: Math.min(gi * 0.05, 0.25),
-                  ease: [0.22, 1, 0.36, 1],
+                  ease: EASE_REVEAL,
                 }}
               >
-                <p className="label mb-3">{group.category}</p>
-                <ul className="flex flex-col gap-2.5">
+                <p className="label mb-4">{group.category}</p>
+                <ul className="flex flex-col gap-1">
                   {group.tools.map((tool) => {
                     const Icon = toolIcons[tool.icon] ?? Code2;
                     return (
-                      <li key={tool.name} className="group flex items-center gap-3">
+                      <li key={tool.name} className="hl-group hl-row flex items-center gap-3 py-1.5">
+                        {/* The tool's brand colour survives here and nowhere
+                            else in the section: eighteen logos are genuinely
+                            easier to find by hue, and the swatch is 8px. */}
                         <span
-                          className="grid h-8 w-8 shrink-0 place-items-center rounded-lg border transition-transform duration-300 group-hover:-translate-y-0.5"
+                          className="hl-tile grid h-8 w-8 shrink-0 place-items-center rounded-[var(--r-sm)] border"
                           style={{
                             borderColor: `${tool.color}38`,
                             background: `${tool.color}12`,
@@ -232,7 +237,7 @@ export default function SkillsStack() {
                           <Icon size={15} />
                         </span>
                         <span className="min-w-0">
-                          <span className="block text-sm font-medium leading-tight">
+                          <span className="block text-sm leading-tight font-medium text-[var(--foreground)]">
                             {tool.name}
                           </span>
                           <span className="block truncate text-[11px] text-[var(--muted)]">

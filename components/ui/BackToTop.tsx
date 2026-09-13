@@ -22,9 +22,9 @@ export default function BackToTop() {
           exit={{ opacity: 0, scale: 0.6 }}
           onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
           aria-label="Back to top"
-          className="glass fixed bottom-6 right-6 z-50 rounded-full p-3 text-[var(--cyan)] hover:shadow-[0_0_24px_-4px_var(--glow-cyan)]"
+          className="surface press hl-group material fixed bottom-6 right-6 z-50 rounded-full p-3 text-[var(--muted)] shadow-[var(--shadow-md)] transition-colors hover:text-[var(--foreground)]"
         >
-          <ArrowUp size={18} />
+          <ArrowUp size={18} className="hl-arrow-up" aria-hidden />
         </motion.button>
       )}
     </AnimatePresence>

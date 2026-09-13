@@ -37,7 +37,11 @@ export default function StatusBadge({
       }}
     >
       {status === "Live" ? (
-        <span className="pulse-dot !h-1.5 !w-1.5" style={{ background: color }} aria-hidden />
+        // .dot-live, not the legacy .pulse-dot: same 6px dot, but it actually
+        // pulses. The !h-1.5 !w-1.5 that used to be here were fighting a
+        // specificity war the design system no longer starts — component
+        // classes live in @layer components, so a utility wins on its own.
+        <span className="dot-live" style={{ background: color }} aria-hidden />
       ) : (
         <Icon size={11} aria-hidden />
       )}

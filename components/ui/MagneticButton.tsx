@@ -1,9 +1,7 @@
 "use client";
 
-import { useRef, useState } from "react";
-import { motion, useMotionValue, useSpring } from "framer-motion";
-
-type Ripple = { id: number; x: number; y: number };
+import Magnetic from "@/components/animations/Magnetic";
+import { cn } from "@/lib/cn";
 
 type Props = {
   children: React.ReactNode;
@@ -12,96 +10,63 @@ type Props = {
   onClick?: () => void;
   download?: boolean;
   target?: string;
-  variant?: "primary" | "ghost" | "outline";
+  variant?: "primary" | "outline";
   type?: "button" | "submit";
-  ripple?: boolean;
   ariaLabel?: string;
 };
 
-// Button that magnetically leans toward the cursor, with an optional click ripple.
+/**
+ * A `.btn` that leans toward the cursor.
+ *
+ * This used to own its own spring, its own gradient backgrounds, and a click
+ * ripple. All three are gone: the spring is `Magnetic`, which every other
+ * magnetic thing on the site already shares and which handles the touch and
+ * reduced-motion bailouts in one place; the gradients were the last two uses of
+ * --primary/--electric on the page; and the ripple animated `ripple-pop`, a
+ * keyframe that has never existed in globals.css — so what actually rendered
+ * was a flat white disc that sat on the button for 650ms and vanished.
+ *
+ * What replaces it is the `.btn` hover: the outlined variant fills from its
+ * bottom edge and inverts, the solid one lifts and takes a single pass of
+ * sheen. Same two variants, same call sites.
+ */
 export default function MagneticButton({
   children,
-  className = "",
+  className,
   href,
   onClick,
   download,
   target,
   variant = "primary",
   type = "button",
-  ripple = false,
   ariaLabel,
 }: Props) {
-  const ref = useRef<HTMLDivElement>(null);
-  const x = useMotionValue(0);
-  const y = useMotionValue(0);
-  const sx = useSpring(x, { stiffness: 200, damping: 18 });
-  const sy = useSpring(y, { stiffness: 200, damping: 18 });
-  const [ripples, setRipples] = useState<Ripple[]>([]);
-
-  const onMouseMove = (e: React.MouseEvent) => {
-    const rect = ref.current?.getBoundingClientRect();
-    if (!rect) return;
-    x.set((e.clientX - rect.left - rect.width / 2) * 0.3);
-    y.set((e.clientY - rect.top - rect.height / 2) * 0.3);
-  };
-
-  const reset = () => {
-    x.set(0);
-    y.set(0);
-  };
-
-  const addRipple = (e: React.MouseEvent) => {
-    if (!ripple) return;
-    const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();
-    const id = Date.now() + Math.random();
-    setRipples((r) => [...r, { id, x: e.clientX - rect.left, y: e.clientY - rect.top }]);
-    setTimeout(() => setRipples((r) => r.filter((p) => p.id !== id)), 650);
-  };
-
-  const base =
-    variant === "primary"
-      ? "bg-gradient-to-r from-[var(--primary)] to-[var(--electric)] text-white glow-primary"
-      : variant === "outline"
-        ? "gradient-border glass text-foreground hover:shadow-[0_0_40px_-12px_var(--glow-primary)]"
-        : "glass text-foreground hover:border-[var(--primary-soft)]";
-
-  const inner = (
-    <span
-      onMouseDown={addRipple}
-      className={`relative inline-flex items-center gap-2 overflow-hidden rounded-full px-6 py-3 text-sm font-medium transition-shadow ${base} ${className}`}
-    >
-      {children}
-      {ripples.map((r) => (
-        <span
-          key={r.id}
-          aria-hidden
-          className="pointer-events-none absolute h-24 w-24 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white/30"
-          style={{ left: r.x, top: r.y, animation: "ripple-pop 0.6s ease-out forwards" }}
-        />
-      ))}
-    </span>
+  const classes = cn(
+    "btn",
+    variant === "primary" ? "btn-solid" : "btn-outline",
+    "hl-group",
+    className
   );
 
   return (
-    <div ref={ref} onMouseMove={onMouseMove} onMouseLeave={reset} className="inline-block">
-      <motion.div style={{ x: sx, y: sy }}>
-        {href ? (
-          <a
-            href={href}
-            onClick={onClick}
-            download={download}
-            target={target}
-            rel={target === "_blank" ? "noopener noreferrer" : undefined}
-            aria-label={ariaLabel}
-          >
-            {inner}
-          </a>
-        ) : (
-          <button onClick={onClick} type={type} aria-label={ariaLabel}>
-            {inner}
-          </button>
-        )}
-      </motion.div>
-    </div>
+    <Magnetic>
+      {href ? (
+        <a
+          href={href}
+          onClick={onClick}
+          download={download}
+          target={target}
+          rel={target === "_blank" ? "noopener noreferrer" : undefined}
+          aria-label={ariaLabel}
+          className={classes}
+        >
+          {children}
+        </a>
+      ) : (
+        <button onClick={onClick} type={type} aria-label={ariaLabel} className={classes}>
+          {children}
+        </button>
+      )}
+    </Magnetic>
   );
 }

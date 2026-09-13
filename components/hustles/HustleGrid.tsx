@@ -5,6 +5,8 @@ import { AnimatePresence, motion } from "framer-motion";
 import SectionHeading from "@/components/ui/SectionHeading";
 import HustleCard from "@/components/hustles/HustleCard";
 import { hustles, type HustleStatus } from "@/lib/data/hustles";
+import { SPRING } from "@/lib/motion";
+import { cn } from "@/lib/cn";
 
 const ORDER: HustleStatus[] = ["Scaling", "Live", "Building", "Idea"];
 
@@ -32,9 +34,8 @@ export default function HustleGrid() {
   const visible = active === "all" ? sorted : sorted.filter((h) => h.status === active);
 
   return (
-    <section id="hustle-grid" className="section-pad relative overflow-hidden">
-      <div className="grid-texture" />
-      <div className="relative mx-auto max-w-6xl">
+    <section id="hustle-grid" className="section">
+      <div className="shell">
         <SectionHeading
           eyebrow="The Portfolio of Bets"
           index="01"
@@ -43,29 +44,31 @@ export default function HustleGrid() {
         />
 
         {/* Status filters — same layoutId pill pattern as the Projects section */}
-        <div className="mb-12 flex flex-wrap justify-center gap-2">
+        <div className="mt-14 mb-14 flex flex-wrap gap-2">
           {chips.map((chip) => {
             const isActive = active === chip.id;
             return (
               <button
                 key={chip.id}
+                type="button"
                 onClick={() => setActive(chip.id)}
                 aria-pressed={isActive}
-                className={`relative rounded-full border border-[var(--rule)] px-4 py-2 text-sm transition-colors ${
-                  isActive ? "text-white" : "text-[var(--muted)] hover:text-foreground"
-                }`}
+                className={cn(
+                  "chip relative px-4 py-2 text-sm",
+                  isActive
+                    ? "border-transparent text-[var(--background)]"
+                    : "hover:border-[var(--foreground)] hover:text-[var(--foreground)]"
+                )}
               >
                 {isActive && (
                   <motion.span
                     layoutId="hustle-status-pill"
-                    transition={{ type: "spring", stiffness: 380, damping: 32 }}
-                    className="absolute inset-0 -z-10 rounded-full bg-[var(--primary)]"
+                    transition={SPRING}
+                    className="absolute inset-0 -z-10 rounded-full bg-[var(--foreground)]"
                   />
                 )}
                 {chip.label}
-                <span
-                  className={`ml-1.5 text-[11px] ${isActive ? "text-white/70" : "text-[var(--muted)]"}`}
-                >
+                <span className={cn("text-[11px] tabular-nums", isActive ? "opacity-60" : "opacity-70")}>
                   {chip.count}
                 </span>
               </button>

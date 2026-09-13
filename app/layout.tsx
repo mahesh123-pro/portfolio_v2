@@ -1,22 +1,20 @@
 import type { Metadata } from "next";
-import { Inter, Space_Grotesk } from "next/font/google";
+import { Inter } from "next/font/google";
 import "./globals.css";
 import LenisProvider from "@/components/providers/LenisProvider";
-import CustomCursor from "@/components/ui/CustomCursor";
+import InlineScript from "@/components/providers/InlineScript";
 import CommandPalette from "@/components/ui/CommandPalette";
 import BackToTop from "@/components/ui/BackToTop";
 import ScrollProgress from "@/components/ui/ScrollProgress";
 import { siteConfig } from "@/lib/config";
 import { certifications } from "@/lib/data/experience";
 
+// One typeface for the whole site. Hierarchy comes from weight, size, tracking
+// and leading — not from a second display face. Space Grotesk used to carry the
+// headings; its geometric quirk fought the restraint everything else aims for,
+// and dropping it removes a font download.
 const inter = Inter({
   variable: "--font-inter",
-  subsets: ["latin"],
-  display: "swap",
-});
-
-const spaceGrotesk = Space_Grotesk({
-  variable: "--font-space-grotesk",
   subsets: ["latin"],
   display: "swap",
 });
@@ -116,28 +114,30 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    // data-theme is rendered server-side so the attribute is never missing:
-    // the inline script below only set it `if (t)`, so a first-time visitor got
-    // no attribute at all and every [data-theme] rule was inert.
-    // suppressHydrationWarning because that script legitimately rewrites this
-    // attribute before React hydrates — without it React logs a mismatch error
-    // on every load.
+    // data-theme is rendered server-side so the attribute is never missing: a
+    // first-time visitor would otherwise get no attribute at all and every
+    // [data-theme] rule would be inert. Light is the default ground.
+    // suppressHydrationWarning because the script below legitimately rewrites
+    // this attribute before React hydrates — without it React logs a mismatch
+    // error on every load.
     <html
       lang="en"
-      data-theme="dark"
+      data-theme="light"
       suppressHydrationWarning
-      className={`${inter.variable} ${spaceGrotesk.variable} antialiased`}
+      className={`${inter.variable} antialiased`}
     >
-      <body>
-        {/* Restore saved theme before paint to avoid a flash.
-            The second line does the same job for the preloader: the splash is
-            once per tab, and a repeat visit has to know that before it paints,
-            or the overlay flashes up and is torn straight back down. */}
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `try{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}try{if(sessionStorage.getItem("bm:splash"))document.documentElement.dataset.preload="done";}catch(e){}`,
-          }}
+      {/* In <head> so it runs before any body content is parsed — the theme is
+          settled before the browser has anything to paint with the wrong one.
+          Precedence: explicit choice, then the OS, then light. The second
+          statement does the same job for the preloader — the splash is once per
+          tab, and a repeat visit has to know that before it paints, or the
+          overlay flashes up and is torn straight back down. */}
+      <head>
+        <InlineScript
+          html={`try{var t=localStorage.getItem("theme");if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.theme=t;}catch(e){}try{if(sessionStorage.getItem("bm:splash"))document.documentElement.dataset.preload="done";}catch(e){}`}
         />
+      </head>
+      <body>
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }}
@@ -145,7 +145,6 @@ export default function RootLayout({
         <LenisProvider>
           <ScrollProgress />
           {children}
-          <CustomCursor />
           <CommandPalette />
           <BackToTop />
         </LenisProvider>

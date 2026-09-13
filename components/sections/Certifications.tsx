@@ -6,21 +6,29 @@ import SectionHeading from "@/components/ui/SectionHeading";
 import GlassCard from "@/components/ui/GlassCard";
 import { certifications, education } from "@/lib/data/experience";
 
+/**
+ * NOTE: nothing renders this. app/page.tsx dropped it when the credential
+ * strip moved into Experience.tsx, and no other route imports it. It is kept
+ * on the current design system so it is not a landmine if it is ever brought
+ * back — but the Education block below is the only content on the site that
+ * exists nowhere else, so deleting the file would take the coursework and the
+ * leadership highlights with it.
+ */
 export default function Certifications() {
   return (
-    <section id="certifications" className="section-pad section-alt relative">
-      <div className="mx-auto max-w-6xl">
+    <section id="certifications" className="section section-alt">
+      <div className="shell">
         <SectionHeading
           eyebrow="Certifications"
           index="06"
           title="AWS certified, and verifiable"
         />
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {certifications.map((cert, i) => (
             <GlassCard key={cert.title} delay={i * 0.06} className="overflow-hidden">
               {cert.image ? (
                 // 16:9 matches the badge artwork, so nothing gets cropped away.
-                <div className="relative aspect-[16/9] w-full">
+                <div className="hover-media relative aspect-[16/9] w-full">
                   <Image
                     src={cert.image}
                     alt={`${cert.title} — ${cert.issuer}`}
@@ -41,11 +49,9 @@ export default function Certifications() {
               )}
               <div className="p-5">
                 <div className="flex items-start justify-between gap-2">
-                  <h3 className="font-display text-sm font-semibold">{cert.title}</h3>
+                  <h3 className="text-sm font-semibold">{cert.title}</h3>
                   {cert.status === "in-progress" && (
-                    <span className="shrink-0 rounded-full border border-[var(--rule)] px-2 py-0.5 text-[10px] uppercase tracking-wider text-[var(--muted)]">
-                      In progress
-                    </span>
+                    <span className="chip shrink-0">In progress</span>
                   )}
                 </div>
                 <p className="mt-1 text-xs text-[var(--muted)]">
@@ -57,7 +63,7 @@ export default function Certifications() {
                     href={cert.verifyUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="mt-2.5 inline-flex items-center gap-1 text-xs font-medium text-[var(--cyan)] transition-colors hover:text-[var(--foreground)]"
+                    className="link-underline mt-2.5 inline-flex items-center gap-1 text-xs font-medium"
                   >
                     Verify credential →
                   </a>
@@ -70,16 +76,16 @@ export default function Certifications() {
         {/* Education */}
         <div id="education" className="mt-24">
           <SectionHeading eyebrow="Education" title="Where it all started" />
-          <GlassCard className="mx-auto max-w-4xl overflow-hidden" hover={false}>
+          <GlassCard className="mx-auto mt-14 max-w-4xl overflow-hidden" hover={false}>
             <div className="grid lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
               {/* Identity panel — the credential itself */}
               <div className="relative border-b border-[var(--rule)] p-8 lg:border-b-0 lg:border-r">
-                <div className="mb-6 inline-flex rounded-xl border border-[var(--rule)] p-3 text-[var(--primary-soft)]">
+                <div className="mb-6 inline-flex rounded-xl border border-[var(--rule)] p-3 text-[var(--muted)]">
                   <GraduationCap size={22} aria-hidden />
                 </div>
-                <span className="label text-[var(--cyan)]">{education.period}</span>
-                <h3 className="display mt-2 text-xl">{education.degree}</h3>
-                <p className="mt-2 text-sm text-[var(--primary-soft)]">{education.college}</p>
+                <span className="index">{education.period}</span>
+                <h3 className="display-3 mt-2 text-xl">{education.degree}</h3>
+                <p className="mt-2 text-sm font-medium">{education.college}</p>
               </div>
 
               {/* Detail panel — coursework as chips, then leadership */}
@@ -87,10 +93,7 @@ export default function Certifications() {
                 <p className="label">Relevant Coursework</p>
                 <div className="mt-3 flex flex-wrap gap-2">
                   {education.coursework.map((c) => (
-                    <span
-                      key={c}
-                      className="rounded-full border border-[var(--rule)] px-3 py-1 text-xs text-[var(--muted)]"
-                    >
+                    <span key={c} className="chip px-3 py-1 text-xs">
                       {c}
                     </span>
                   ))}
@@ -105,11 +108,7 @@ export default function Certifications() {
                       key={h}
                       className="flex items-start gap-2.5 text-sm leading-relaxed text-[var(--muted)]"
                     >
-                      <Sparkles
-                        size={15}
-                        className="mt-0.5 shrink-0 text-[var(--cyan)]"
-                        aria-hidden
-                      />
+                      <Sparkles size={15} className="mt-1 shrink-0" aria-hidden />
                       {h}
                     </li>
                   ))}

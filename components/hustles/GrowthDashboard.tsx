@@ -129,8 +129,8 @@ export default function GrowthDashboard() {
   const pts = toPoints(featured.series, W, H, 8);
 
   return (
-    <section id="growth" className="section-pad relative overflow-hidden">
-      <div className="relative mx-auto max-w-6xl">
+    <section id="growth" className="section">
+      <div className="shell">
         <SectionHeading
           eyebrow="By The Numbers"
           index="08"
@@ -139,15 +139,15 @@ export default function GrowthDashboard() {
         />
 
         {/* Featured area chart */}
-        <GlassCard className="p-6 sm:p-8" hover={false}>
+        <GlassCard className="mt-14 p-6 sm:p-8" hover={false}>
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
               <span className="label">{featured.caption}</span>
-              <p className="mt-2 font-display text-4xl font-bold text-gradient sm:text-5xl">
+              <p className="display-2 mt-3 text-4xl tabular-nums sm:text-5xl">
                 <Counter value={featured.value} />
               </p>
             </div>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#34d399]/30 bg-[#34d399]/10 px-3 py-1.5 text-xs font-medium text-[#34d399]">
+            <span className="chip px-3 py-1.5 text-xs">
               <TrendingUp size={13} aria-hidden />
               {dashboardYears[0]} → {dashboardYears[dashboardYears.length - 1]}
             </span>
@@ -161,14 +161,13 @@ export default function GrowthDashboard() {
             aria-label={`${featured.label}: cumulative builds shipped per year`}
           >
             <defs>
+              {/* One colour, fading out downward. The stroke used to be a
+                  three-stop violet→blue→cyan ramp along the x-axis, which read
+                  as though the hue encoded something — it encoded nothing but
+                  horizontal position. */}
               <linearGradient id="hero-fill" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="var(--primary)" stopOpacity="0.35" />
-                <stop offset="100%" stopColor="var(--primary)" stopOpacity="0" />
-              </linearGradient>
-              <linearGradient id="hero-stroke" x1="0" y1="0" x2="1" y2="0">
-                <stop offset="0%" stopColor="var(--primary-soft)" />
-                <stop offset="50%" stopColor="var(--electric)" />
-                <stop offset="100%" stopColor="var(--cyan)" />
+                <stop offset="0%" stopColor="var(--accent)" stopOpacity="0.22" />
+                <stop offset="100%" stopColor="var(--accent)" stopOpacity="0" />
               </linearGradient>
             </defs>
 
@@ -197,7 +196,7 @@ export default function GrowthDashboard() {
             <motion.path
               d={toLine(pts)}
               fill="none"
-              stroke="url(#hero-stroke)"
+              stroke="var(--accent)"
               strokeWidth={2.5}
               strokeLinecap="round"
               strokeLinejoin="round"
@@ -214,7 +213,7 @@ export default function GrowthDashboard() {
                 cy={y}
                 r={4}
                 fill="var(--background)"
-                stroke="var(--cyan)"
+                stroke="var(--accent)"
                 strokeWidth={2}
                 vectorEffect="non-scaling-stroke"
                 initial={{ scale: 0 }}
@@ -242,7 +241,7 @@ export default function GrowthDashboard() {
               <GlassCard key={metric.label} delay={Math.min(i * 0.06, 0.3)} className="p-6">
                 <div className="flex items-start justify-between gap-3">
                   <span
-                    className="inline-flex rounded-xl border border-[var(--rule)] p-2.5"
+                    className="hl-tile inline-flex rounded-xl border border-[var(--rule)] p-2.5"
                     style={{ color: metric.accent }}
                   >
                     <Icon size={18} aria-hidden />
@@ -250,10 +249,10 @@ export default function GrowthDashboard() {
                   <span className="label">{metric.label}</span>
                 </div>
 
-                {/* Theme-aware gradient rather than metric.accent, which the
-                    light theme's near-white card washes out. The sparkline
-                    below still carries the accent. */}
-                <p className="mt-5 font-display text-3xl font-bold text-gradient">
+                {/* Plain foreground rather than metric.accent, which the light
+                    theme's near-white card washes out. The sparkline below
+                    still carries the accent. */}
+                <p className="display-2 mt-5 text-3xl tabular-nums">
                   <Counter value={metric.value} suffix={metric.suffix} />
                 </p>
 
@@ -269,7 +268,7 @@ export default function GrowthDashboard() {
           })}
         </div>
 
-        <p className="mt-8 text-center text-xs leading-relaxed text-[var(--muted)]/70">
+        <p className="measure mt-10 text-xs leading-relaxed text-[var(--muted)]">
           Counted from the projects listed on this site — nothing is rounded up. Where a figure
           can&apos;t be counted, it is marked self-reported rather than dressed up as data.
         </p>

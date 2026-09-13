@@ -59,7 +59,9 @@ export default function CommandPalette() {
       { id: "projects", label: "Projects", hint: "G P", icon: <FolderGit2 size={16} />, run: () => scrollToId("#projects") },
       // A real route, not a section — scrollToId can't reach it from a subpage.
       { id: "side-hustles", label: "Side Hustles", icon: <Rocket size={16} />, run: () => router.push("/side-hustles") },
-      { id: "certifications", label: "Certifications", icon: <Award size={16} />, run: () => scrollToId("#certifications") },
+      // Certifications is a strip inside #experience now — #certifications has no
+      // element on the page, so this action used to do nothing at all.
+      { id: "certifications", label: "Certifications", icon: <Award size={16} />, run: () => scrollToId("#experience") },
       { id: "services", label: "Capabilities", icon: <Layers size={16} />, run: () => scrollToId("#services") },
       { id: "githubstats", label: "GitHub Activity", icon: <Activity size={16} />, run: () => scrollToId("#github") },
       // The toolbox is now a strip inside #skills — #toolbox no longer exists.
@@ -172,11 +174,11 @@ export default function CommandPalette() {
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.96, y: -12 }}
             transition={{ duration: 0.18 }}
-            className="glass w-[92vw] max-w-lg overflow-hidden rounded-2xl shadow-2xl"
+            className="surface w-[92vw] max-w-lg overflow-hidden shadow-[var(--shadow-lg)]"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center gap-3 border-b border-[var(--glass-border)] px-4 py-3">
-              <Command size={16} className="text-[var(--cyan)]" />
+            <div className="flex items-center gap-3 border-b border-[var(--rule)] px-4 py-3">
+              <Command size={16} className="text-[var(--muted)]" aria-hidden />
               <input
                 ref={inputRef}
                 value={query}
@@ -197,9 +199,7 @@ export default function CommandPalette() {
                 placeholder="Type a command or search…"
                 className="w-full bg-transparent text-sm outline-none placeholder:text-[var(--muted)]"
               />
-              <kbd className="rounded border border-[var(--glass-border)] px-1.5 py-0.5 text-[10px] text-[var(--muted)]">
-                ESC
-              </kbd>
+              <kbd className="chip px-1.5 py-0.5 text-[10px]">ESC</kbd>
             </div>
             <ul className="max-h-72 overflow-y-auto p-2">
               {filtered.length === 0 && (
@@ -212,19 +212,15 @@ export default function CommandPalette() {
                   <button
                     onClick={() => runAction(a)}
                     onMouseEnter={() => setActive(i)}
-                    className={`flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm transition-colors ${
+                    className={`flex w-full items-center gap-3 rounded-[var(--r-sm)] px-3 py-2.5 text-left text-sm transition-colors ${
                       i === active
-                        ? "bg-[var(--primary)]/20 text-foreground"
+                        ? "bg-[var(--surface)] text-[var(--foreground)]"
                         : "text-[var(--muted)]"
                     }`}
                   >
-                    <span className="text-[var(--cyan)]">{a.icon}</span>
+                    <span className="text-[var(--muted)]">{a.icon}</span>
                     <span className="flex-1">{a.label}</span>
-                    {a.hint && (
-                      <kbd className="rounded border border-[var(--glass-border)] px-1.5 py-0.5 text-[10px] text-[var(--muted)]">
-                        {a.hint}
-                      </kbd>
-                    )}
+                    {a.hint && <kbd className="chip px-1.5 py-0.5 text-[10px]">{a.hint}</kbd>}
                   </button>
                 </li>
               ))}

@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
@@ -9,68 +9,95 @@ import { Github } from "@/components/ui/BrandIcons";
 import SectionHeading from "@/components/ui/SectionHeading";
 import { DOMAINS, projects, type DomainId, type Project } from "@/lib/data/projects";
 import { siteConfig } from "@/lib/config";
+import { EASE_REVEAL, SPRING, VIEWPORT } from "@/lib/motion";
+import { cn } from "@/lib/cn";
 
-function LiveBadge({ live }: { live?: string }) {
-  if (!live) return null;
+/**
+ * The work, grouped by the kind of build.
+ *
+ * The card is where the site's hover vocabulary is fully assembled: the panel
+ * lifts, its ground takes a wash under the cursor, its border lights at the
+ * nearest pixel, the still lifts inside its frame, the title picks up an
+ * underline, and the ↗ leaves toward the corner — six movements, all fired by
+ * one `.hl-group` on the panel, so the entire card is the target rather than
+ * the six things inside it.
+ */
+
+function LiveBadge() {
   return (
-    <span className="inline-flex items-center gap-1.5 rounded-full border border-[#34d399]/30 bg-[#34d399]/10 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#34d399]">
-      <span className="h-1.5 w-1.5 rounded-full bg-[#34d399]" aria-hidden />
+    <span className="chip material border-[color-mix(in_srgb,var(--ok)_35%,transparent)] text-[var(--ok)]">
+      <span className="dot-live" aria-hidden />
       Live
     </span>
   );
 }
 
 function ProjectCard({ project, index }: { project: Project; index: number }) {
+  const ref = useRef<HTMLAnchorElement>(null);
+  const frame = useRef(0);
+
+  // Written straight to the node, coalesced to one write per frame — see the
+  // note in components/ui/GlassCard.tsx.
+  const onPointerMove = (e: React.PointerEvent) => {
+    if (e.pointerType !== "mouse") return;
+    const { clientX, clientY } = e;
+    if (frame.current) return;
+    frame.current = requestAnimationFrame(() => {
+      frame.current = 0;
+      const el = ref.current;
+      if (!el) return;
+      const rect = el.getBoundingClientRect();
+      el.style.setProperty("--mx", `${clientX - rect.left}px`);
+      el.style.setProperty("--my", `${clientY - rect.top}px`);
+    });
+  };
+
   return (
     <motion.article
       layout
-      initial={{ opacity: 0, y: 30 }}
+      initial={{ opacity: 0, y: 26 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: -12 }}
-      transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1], delay: Math.min(index * 0.05, 0.3) }}
-      className="group flex flex-col"
+      transition={{ duration: 0.5, ease: EASE_REVEAL, delay: Math.min(index * 0.05, 0.3) }}
+      className="flex flex-col"
     >
       <Link
+        ref={ref}
         href={`/projects/${project.slug}`}
-        className="flex flex-1 flex-col overflow-hidden rounded-2xl border border-[var(--rule)] bg-[var(--glass)] transition-colors duration-300 hover:border-[var(--primary-soft)]/45"
+        onPointerMove={onPointerMove}
+        className="surface hl-group hl-lift spotlight hl-edge flex flex-1 flex-col overflow-hidden"
       >
-        <div className="relative h-48 overflow-hidden sm:h-52">
+        <div className="hover-media relative aspect-[16/10] overflow-hidden border-b border-[var(--rule)]">
           <Image
             src={project.image}
             alt={`${project.title} preview`}
             fill
-            sizes="(min-width: 1024px) 31vw, (min-width: 640px) 45vw, 92vw"
-            className="object-cover object-top transition-transform duration-500 group-hover:scale-105"
+            sizes="(min-width: 1280px) 26vw, (min-width: 640px) 45vw, 92vw"
+            className="object-cover object-top"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-[var(--background)] via-transparent to-transparent" />
           <div className="absolute left-4 top-4 flex flex-wrap items-center gap-2">
-            <span className="rounded-full border border-white/15 bg-[#0b0a0d]/70 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#f5f1ea] backdrop-blur-sm">
-              Case Study
-            </span>
-            <LiveBadge live={project.live} />
+            <span className="chip material">Case study</span>
+            {project.live && <LiveBadge />}
           </div>
         </div>
 
-        <div className="flex flex-1 flex-col p-5 sm:p-6">
-          <div className="flex items-start justify-between gap-3">
-            <div>
-              <h3 className="display text-lg transition-colors group-hover:text-[var(--primary-soft)]">
-                {project.title}
-              </h3>
-              <p className="mt-1.5 text-sm text-[var(--muted)]">{project.tagline}</p>
-            </div>
+        <div className="flex flex-1 flex-col p-6">
+          <div className="flex items-start justify-between gap-4">
+            <h3 className="display-3 text-lg">
+              <span className="link-underline">{project.title}</span>
+            </h3>
             <ArrowUpRight
-              className="mt-1 shrink-0 text-[var(--muted)] transition-all group-hover:-translate-y-1 group-hover:translate-x-1 group-hover:text-[var(--primary-soft)]"
-              size={20}
+              className="hl-arrow-ne mt-1 shrink-0 text-[var(--muted)]"
+              size={18}
+              aria-hidden
             />
           </div>
 
-          <div className="mt-4 flex flex-wrap gap-2">
+          <p className="mt-2 text-sm leading-relaxed text-[var(--muted)]">{project.tagline}</p>
+
+          <div className="mt-5 flex flex-wrap gap-1.5">
             {project.tech.slice(0, 4).map((t) => (
-              <span
-                key={t}
-                className="rounded-full border border-[var(--rule)] px-2.5 py-1 text-[11px] text-[var(--muted)]"
-              >
+              <span key={t} className="chip">
                 {t}
               </span>
             ))}
@@ -79,15 +106,15 @@ function ProjectCard({ project, index }: { project: Project; index: number }) {
       </Link>
 
       {(project.live || project.github) && (
-        <div className="mt-3 flex flex-wrap items-center gap-4 px-1">
+        <div className="mt-3 flex flex-wrap items-center gap-5 px-1">
           {project.live && (
             <a
               href={project.live}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--primary-soft)] transition-opacity hover:opacity-80"
+              className="hl-group link-underline inline-flex items-center gap-1.5 text-xs font-medium text-[var(--foreground)]"
             >
-              <ExternalLink size={13} /> Visit live site
+              <ExternalLink size={13} aria-hidden /> Visit live site
             </a>
           )}
           {project.github ? (
@@ -95,14 +122,14 @@ function ProjectCard({ project, index }: { project: Project; index: number }) {
               href={project.github}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 text-xs text-[var(--muted)] transition-colors hover:text-foreground"
+              className="hl-group link-underline inline-flex items-center gap-1.5 text-xs text-[var(--muted)] transition-colors hover:text-[var(--foreground)]"
             >
-              <Github size={13} /> Source
+              <Github size={13} aria-hidden /> Source
             </a>
           ) : (
             project.repoStatus === "private" && (
-              <span className="inline-flex items-center gap-1.5 text-xs text-[var(--muted)]/70">
-                <Github size={13} /> Private repo
+              <span className="inline-flex items-center gap-1.5 text-xs text-[var(--muted)]">
+                <Github size={13} aria-hidden /> Private repo
               </span>
             )
           )}
@@ -112,22 +139,30 @@ function ProjectCard({ project, index }: { project: Project; index: number }) {
   );
 }
 
-function DomainHeader({ label, description, count }: { label: string; description: string; count: number }) {
+function DomainHeader({
+  label,
+  description,
+  count,
+}: {
+  label: string;
+  description: string;
+  count: number;
+}) {
   return (
     <motion.div
-      initial={{ opacity: 0, y: 20 }}
+      initial={{ opacity: 0, y: 16 }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-60px" }}
-      transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-      className="mb-7 flex flex-col gap-2 border-l border-[var(--rule)] pl-5"
+      viewport={VIEWPORT}
+      transition={{ duration: 0.5, ease: EASE_REVEAL }}
+      className="mb-8 flex flex-col gap-2 border-l border-[var(--rule)] pl-5"
     >
       <div className="flex flex-wrap items-baseline gap-3">
-        <h3 className="display text-xl sm:text-2xl">{label}</h3>
-        <span className="label">
-          {count} {count === 1 ? "project" : "projects"}
+        <h3 className="display-3 text-xl sm:text-2xl">{label}</h3>
+        <span className="index tabular-nums">
+          {String(count).padStart(2, "0")} {count === 1 ? "project" : "projects"}
         </span>
       </div>
-      <p className="max-w-2xl text-sm text-[var(--muted)]">{description}</p>
+      <p className="measure text-sm text-[var(--muted)]">{description}</p>
     </motion.div>
   );
 }
@@ -147,49 +182,62 @@ export default function Projects() {
   const groups = active === "all" ? byDomain : byDomain.filter((d) => d.id === active);
   const liveCount = projects.filter((p) => p.live).length;
 
+  const filters = [
+    { id: "all" as const, label: "All work", count: projects.length },
+    ...byDomain.map((d) => ({ id: d.id, label: d.label, count: d.items.length })),
+  ];
+
   return (
-    <section id="projects" className="section-pad relative overflow-hidden">
-      <div className="aurora" />
-      <div className="relative mx-auto max-w-6xl">
+    <section id="projects" className="section">
+      <div className="shell">
         <SectionHeading
+          section="projects"
           eyebrow="Featured Work"
-          index="02"
           title="Infrastructure, products, and the pipelines between"
-          description={`${projects.length} builds across ${byDomain.length} domains — ${liveCount} of them live right now. Click any card for the full case study.`}
+          description={`${projects.length} builds across ${byDomain.length} domains — ${liveCount} of them live right now. Open any card for the full case study.`}
         />
 
-        {/* Domain filters */}
-        <div className="mb-14 flex flex-wrap justify-center gap-2">
-          {[{ id: "all" as const, label: "All Work", count: projects.length }, ...byDomain.map((d) => ({ id: d.id, label: d.label, count: d.items.length }))].map(
-            (chip) => {
-              const isActive = active === chip.id;
-              return (
-                <button
-                  key={chip.id}
-                  onClick={() => setActive(chip.id)}
-                  aria-pressed={isActive}
-                  className={`relative rounded-full border border-[var(--rule)] px-4 py-2 text-sm transition-colors ${
-                    isActive ? "text-white" : "text-[var(--muted)] hover:text-foreground"
-                  }`}
-                >
-                  {isActive && (
-                    <motion.span
-                      layoutId="project-domain-pill"
-                      transition={{ type: "spring", stiffness: 380, damping: 32 }}
-                      className="absolute inset-0 -z-10 rounded-full bg-[var(--primary)]"
-                    />
+        {/* Domain filters. The selected pill is one shared layout element that
+            slides between chips rather than a background fading in and out at
+            two places at once. */}
+        <div className="mt-14 mb-14 flex flex-wrap gap-2">
+          {filters.map((chip) => {
+            const isActive = active === chip.id;
+            return (
+              <button
+                key={chip.id}
+                type="button"
+                onClick={() => setActive(chip.id)}
+                aria-pressed={isActive}
+                className={cn(
+                  "chip relative px-4 py-2 text-sm",
+                  isActive
+                    ? "border-transparent text-[var(--background)]"
+                    : "hover:border-[var(--foreground)] hover:text-[var(--foreground)]"
+                )}
+              >
+                {isActive && (
+                  <motion.span
+                    layoutId="project-domain-pill"
+                    transition={SPRING}
+                    className="absolute inset-0 -z-10 rounded-full bg-[var(--foreground)]"
+                  />
+                )}
+                {chip.label}
+                <span
+                  className={cn(
+                    "text-[11px] tabular-nums",
+                    isActive ? "opacity-60" : "opacity-70"
                   )}
-                  {chip.label}
-                  <span className={`ml-1.5 text-[11px] ${isActive ? "text-white/70" : "text-[var(--muted)]"}`}>
-                    {chip.count}
-                  </span>
-                </button>
-              );
-            }
-          )}
+                >
+                  {chip.count}
+                </span>
+              </button>
+            );
+          })}
         </div>
 
-        <div className="flex flex-col gap-16">
+        <div className="flex flex-col gap-20">
           <AnimatePresence mode="popLayout">
             {groups.map((group) => (
               <motion.div
@@ -205,7 +253,7 @@ export default function Projects() {
                   description={group.description}
                   count={group.items.length}
                 />
-                <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
                   {group.items.map((project, i) => (
                     <ProjectCard key={project.slug} project={project} index={i} />
                   ))}
@@ -215,13 +263,13 @@ export default function Projects() {
           </AnimatePresence>
         </div>
 
-        <p className="mt-16 text-center text-sm text-[var(--muted)]">
+        <p className="mt-20 border-t border-[var(--rule)] pt-8 text-sm text-[var(--muted)]">
           More experiments and source code on{" "}
           <a
             href={siteConfig.socials.github}
             target="_blank"
             rel="noopener noreferrer"
-            className="text-[var(--primary-soft)] underline-offset-4 hover:underline"
+            className="link-underline font-medium text-[var(--foreground)]"
           >
             GitHub
           </a>

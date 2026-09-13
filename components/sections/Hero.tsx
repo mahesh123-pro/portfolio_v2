@@ -1,280 +1,199 @@
 "use client";
 
-import dynamic from "next/dynamic";
 import Image from "next/image";
-import { motion, useMotionValue, useSpring } from "framer-motion";
-import { ArrowUpRight, FileDown, CalendarClock } from "lucide-react";
-import { Mail } from "lucide-react";
-import { Github, Linkedin, Twitter, Instagram } from "@/components/ui/BrandIcons";
-import MagneticButton from "@/components/ui/MagneticButton";
-import RotatingText from "@/components/ui/RotatingText";
-import Counter from "@/components/ui/Counter";
+import { motion, useScroll, useTransform, useReducedMotion } from "framer-motion";
+import { useRef } from "react";
+import { ArrowDown, ArrowRight } from "lucide-react";
+import SplitText from "@/components/animations/SplitText";
+import Magnetic from "@/components/animations/Magnetic";
 import { useRevealed } from "@/lib/appReady";
+import { useIsDesktop } from "@/lib/hooks";
+import { EASE_REVEAL } from "@/lib/motion";
 import { siteConfig } from "@/lib/config";
-import { achievements } from "@/lib/data/profile";
 
-const HeroScene = dynamic(() => import("@/components/three/HeroScene"), {
-  ssr: false,
-  loading: () => null,
-});
+/**
+ * The first viewport has to answer three questions — who, what, why care — and
+ * nothing else.
+ *
+ * What it used to carry, all at once: a status pill, "Hello, I'm", the name
+ * split into per-character spans, a rotating job title, a description, a second
+ * description, three CTAs, a four-stat rail, five social icons, a portrait
+ * inside a rotating conic glow ring, an aurora layer, a grid texture, a WebGL
+ * particle field, and an animated mouse cue. Fourteen competing elements, so
+ * none of them led.
+ *
+ * Now: one statement, one supporting line, two actions, one portrait. The
+ * headline is the person's own sentence from lib/data/profile.ts rather than a
+ * generic builder line — it says something only this engineer would say.
+ */
 
-const socials = [
-  { icon: Github, href: siteConfig.socials.github, label: "GitHub", external: true },
-  { icon: Linkedin, href: siteConfig.socials.linkedin, label: "LinkedIn", external: true },
-  { icon: Mail, href: siteConfig.socials.email, label: "Email", external: false },
-  { icon: Instagram, href: siteConfig.socials.instagram, label: "Instagram", external: true },
-  { icon: Twitter, href: siteConfig.socials.twitter, label: "X", external: true },
-];
-
-// One shared, quick staggered entrance.
-const rise = {
-  hidden: { opacity: 0, y: 20 },
-  show: (i: number) => ({
-    opacity: 1,
-    y: 0,
-    transition: { duration: 0.6, delay: 0.08 * i, ease: [0.22, 1, 0.36, 1] as const },
-  }),
-};
-
-const NAME = siteConfig.name;
+// Lifted from professionalSummary[0] — "...turning 'it works on my machine'
+// into infrastructure that scales, recovers, and deploys itself." The full
+// sentence is seven words, which at display scale is five lines and a headline
+// nobody finishes; the phrase that carries it is three. The complete claim is
+// still made directly underneath, in siteConfig.description.
+//
+// Line breaks are set by hand: a display-scale headline needs them designed,
+// not left to the wrapping algorithm.
+const STATEMENT = ["Infrastructure", "that deploys", "itself."];
 
 export default function Hero() {
-  // Held until the preloader's curtain parts. Every entrance below is timed off
-  // this rather than off mount, so the hero assembles itself in front of the
-  // visitor instead of finishing behind the overlay. See lib/appReady.ts — it
-  // flips on its own after a few seconds if the splash never reports in.
+  const ref = useRef<HTMLElement>(null);
+  const reduced = useReducedMotion();
+  const isDesktop = useIsDesktop();
+
+  // Held until the preloader's curtain parts, so the hero assembles itself in
+  // front of the visitor instead of finishing behind the overlay. Flips on its
+  // own after a few seconds if the splash never reports in.
   const revealed = useRevealed();
-  const show = revealed ? "show" : "hidden";
 
-  // Portrait tilt driven by the pointer.
-  const mvX = useMotionValue(0);
-  const mvY = useMotionValue(0);
-  const rotateX = useSpring(mvX, { stiffness: 150, damping: 15 });
-  const rotateY = useSpring(mvY, { stiffness: 150, damping: 15 });
+  // The portrait drifts slower than the text and settles out of a slight
+  // over-scale — the whole depth budget, now that WebGL is gone.
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
+  const imageY = useTransform(scrollYProgress, [0, 1], [0, 90]);
+  const imageScale = useTransform(scrollYProgress, [0, 1], [1, 1.08]);
+  const textY = useTransform(scrollYProgress, [0, 1], [0, -40]);
+  const textOpacity = useTransform(scrollYProgress, [0, 0.7], [1, 0]);
+  const parallax = isDesktop && !reduced;
 
-  const onTilt = (e: React.MouseEvent) => {
-    const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
-    const px = (e.clientX - r.left) / r.width - 0.5;
-    const py = (e.clientY - r.top) / r.height - 0.5;
-    mvY.set(px * 14);
-    mvX.set(-py * 14);
-  };
-  const resetTilt = () => {
-    mvX.set(0);
-    mvY.set(0);
-  };
+  const fade = (delay: number) => ({
+    initial: { opacity: 0, y: 14 },
+    animate: revealed ? { opacity: 1, y: 0 } : { opacity: 0, y: 14 },
+    transition: { duration: 0.7, delay, ease: EASE_REVEAL },
+  });
 
   return (
-    <section id="home" className="relative flex min-h-svh flex-col overflow-hidden">
-      <div className="aurora" aria-hidden />
-      <div className="grid-texture" aria-hidden />
-      <div className="absolute inset-0" aria-hidden>
-        <HeroScene />
-      </div>
-
-      <div className="relative z-10 mx-auto grid w-full max-w-[92rem] flex-1 grid-cols-1 items-center gap-12 px-6 pt-28 pb-24 lg:grid-cols-12 lg:gap-8 lg:pt-24">
-        {/* Left — the introduction */}
-        <div className="flex flex-col lg:col-span-7">
-          <motion.span
-            variants={rise}
-            initial="hidden"
-            animate={show}
-            custom={0}
-            className="inline-flex w-max items-center gap-2 rounded-full border border-[var(--glass-border)] bg-[var(--glass)] px-4 py-1.5 text-xs backdrop-blur-md"
+    <section
+      id="home"
+      ref={ref}
+      className="relative flex min-h-svh items-center overflow-hidden pt-28 pb-20 lg:pt-32"
+    >
+      <div className="shell w-full">
+        <div className="grid grid-cols-1 items-center gap-14 lg:grid-cols-12 lg:gap-10">
+          {/* ---- Statement ---- */}
+          <motion.div
+            style={parallax ? { y: textY, opacity: textOpacity } : undefined}
+            className="lg:col-span-7 xl:col-span-7"
           >
-            <span className="pulse-dot" aria-hidden />
-            <span className="text-[var(--muted)]">{siteConfig.seekingStatus}</span>
-          </motion.span>
+            {/* The full status string is 52 characters and wraps to two lines on
+                a phone, leaving the dot floating against the middle of a
+                paragraph. The short form exists for exactly this. */}
+            <motion.div {...fade(0.05)} className="flex items-center gap-3">
+              <span className="dot-live" aria-hidden />
+              <span className="label sm:hidden">{siteConfig.seekingShort}</span>
+              <span className="label hidden sm:inline">{siteConfig.seekingStatus}</span>
+            </motion.div>
 
-          <motion.p
-            variants={rise}
-            initial="hidden"
-            animate={show}
-            custom={1}
-            className="mt-7 text-lg text-[var(--muted)] sm:text-xl"
-          >
-            Hello, I&apos;m
-          </motion.p>
-
-          <h1 className="display display-xl mt-1" aria-label={NAME}>
-            {NAME.split("").map((ch, i) => (
+            {/* The name is a small tracked label above the claim, the way a
+                product name sits above what the product does. It stays an
+                addressable part of the h1 for screen readers and for search. */}
+            <h1 className="mt-10">
               <motion.span
-                key={`${ch}-${i}`}
-                aria-hidden
-                initial={{ opacity: 0, y: "0.5em" }}
-                animate={revealed ? { opacity: 1, y: 0 } : { opacity: 0, y: "0.5em" }}
-                transition={{
-                  duration: 0.6,
-                  delay: 0.25 + i * 0.035,
-                  ease: [0.22, 1, 0.36, 1],
-                }}
-                className="inline-block"
+                {...fade(0.15)}
+                className="label mb-6 block text-[0.75rem] tracking-[0.24em] text-foreground"
               >
-                {ch === " " ? " " : ch}
+                {siteConfig.name}
               </motion.span>
-            ))}
-          </h1>
 
-          <motion.div
-            variants={rise}
-            initial="hidden"
-            animate={show}
-            custom={5}
-            className="mt-5 flex items-baseline gap-3 text-2xl font-semibold sm:text-3xl"
-          >
-            <span className="text-[var(--muted)]">I&apos;m a</span>
-            <RotatingText words={[...siteConfig.roles]} className="text-gradient-animated font-display" />
-          </motion.div>
+              <span className="display-1 block">
+                {STATEMENT.map((line, i) => (
+                  <SplitText
+                    key={line}
+                    immediate
+                    play={revealed}
+                    delay={0.3 + i * 0.12}
+                    className="block"
+                  >
+                    {line}
+                  </SplitText>
+                ))}
+              </span>
+            </h1>
 
-          <motion.p
-            variants={rise}
-            initial="hidden"
-            animate={show}
-            custom={6}
-            className="measure mt-7 text-base leading-relaxed text-[var(--muted)] sm:text-lg"
-          >
-            {siteConfig.description}
-          </motion.p>
+            <motion.p {...fade(0.75)} className="lead measure mt-9">
+              {siteConfig.description}
+            </motion.p>
 
-          <motion.p
-            variants={rise}
-            initial="hidden"
-            animate={show}
-            custom={6}
-            className="mt-4 text-sm text-[var(--muted)]/80"
-          >
-            {siteConfig.roleLong}
-          </motion.p>
-
-          <motion.div
-            variants={rise}
-            initial="hidden"
-            animate={show}
-            custom={7}
-            className="mt-9 flex flex-wrap items-center gap-3"
-          >
-            <MagneticButton href="#projects" ripple>
-              View Projects <ArrowUpRight size={16} />
-            </MagneticButton>
-            <MagneticButton href={siteConfig.resumePath} download variant="outline">
-              <FileDown size={15} /> Download résumé
-            </MagneticButton>
-            <a
-              href="#contact"
-              className="group inline-flex items-center gap-2 px-3 py-3 text-sm text-[var(--muted)] transition-colors hover:text-foreground"
-            >
-              <CalendarClock size={15} /> Get in touch
-              <span className="transition-transform duration-300 group-hover:translate-x-1">→</span>
-            </a>
-          </motion.div>
-
-          {/* Proof on the first screen. A recruiter should not have to scroll to
-              find out whether the claims above are backed by anything — these
-              are derived counts from lib/data/profile.ts, not hand-typed. */}
-          <motion.dl
-            variants={rise}
-            initial="hidden"
-            animate={show}
-            custom={8}
-            className="mt-10 grid max-w-lg grid-cols-2 gap-x-6 gap-y-5 border-t border-[var(--rule)] pt-7 sm:grid-cols-4"
-          >
-            {achievements.map((a) => (
-              <div key={a.label}>
-                <dd className="display text-2xl tabular-nums sm:text-[1.75rem]">
-                  <Counter value={a.value} suffix={a.suffix} />
-                </dd>
-                <dt className="mt-1 text-[11px] leading-tight text-[var(--muted)]">
-                  {a.label}
-                </dt>
-              </div>
-            ))}
-          </motion.dl>
-
-          {/* Socials with tooltips */}
-          <motion.div
-            variants={rise}
-            initial="hidden"
-            animate={show}
-            custom={9}
-            className="mt-9 flex items-center gap-3"
-          >
-            {socials.map((s) => (
-              <a
-                key={s.label}
-                href={s.href}
-                target={s.external ? "_blank" : undefined}
-                rel={s.external ? "noopener noreferrer" : undefined}
-                aria-label={s.label}
-                className="group relative grid h-10 w-10 place-items-center rounded-full border border-[var(--glass-border)] bg-[var(--glass)] text-[var(--muted)] backdrop-blur-md transition-all duration-300 hover:-translate-y-1 hover:rotate-6 hover:text-[var(--cyan)] hover:shadow-[0_0_26px_-6px_var(--glow-cyan)]"
-              >
-                <s.icon size={17} />
-                <span className="pointer-events-none absolute -top-9 left-1/2 -translate-x-1/2 scale-90 rounded-md border border-[var(--glass-border)] bg-[var(--card)] px-2 py-1 text-[10px] font-medium text-foreground opacity-0 shadow-lg transition-all duration-200 group-hover:-translate-y-0.5 group-hover:scale-100 group-hover:opacity-100">
-                  {s.label}
-                </span>
-              </a>
-            ))}
-          </motion.div>
-        </div>
-
-        {/* Right — portrait in a rotating glow ring */}
-        <motion.div
-          initial={{ opacity: 0, scale: 0.92 }}
-          animate={revealed ? { opacity: 1, scale: 1 } : { opacity: 0, scale: 0.92 }}
-          transition={{ duration: 0.8, delay: 0.3, ease: [0.22, 1, 0.36, 1] }}
-          className="hidden items-center justify-center lg:col-span-5 lg:flex"
-        >
-          <div className="animate-float-soft">
+            {/* Full-width and stacked on a phone: side by side they sized to
+                their labels, so the pair read as ragged rather than as a
+                choice between two equals. */}
             <motion.div
-              onMouseMove={onTilt}
-              onMouseLeave={resetTilt}
-              style={{ rotateX, rotateY, transformPerspective: 900 }}
-              className="relative aspect-square w-[min(30rem,32vw)]"
+              {...fade(0.85)}
+              className="mt-11 flex flex-col items-stretch gap-3 sm:flex-row sm:items-center"
             >
-              {/* soft rotating halo */}
-              <div className="glow-ring animate-ring absolute -inset-6 rounded-full opacity-40 blur-2xl" aria-hidden />
-              {/* rotating gradient ring */}
-              <div className="glow-ring animate-ring absolute inset-0 rounded-full" aria-hidden />
-              {/* photo */}
-              <div className="glass absolute inset-[5px] overflow-hidden rounded-full">
+              <Magnetic className="w-full sm:w-auto">
+                <a
+                  href="#projects"
+                  className="btn btn-solid hl-group w-full justify-center sm:w-auto"
+                >
+                  Explore My Work
+                  <ArrowRight size={15} className="hl-arrow" aria-hidden />
+                </a>
+              </Magnetic>
+
+              <Magnetic className="w-full sm:w-auto">
+                <a href="#contact" className="btn btn-outline w-full justify-center sm:w-auto">
+                  Let&apos;s Connect
+                </a>
+              </Magnetic>
+            </motion.div>
+          </motion.div>
+
+          {/* ---- Portrait ----
+              A tall editorial frame rather than a circle in a glowing ring. It
+              is the only image in the first viewport, so it carries the whole
+              impression: rectangular, generously cropped, no border, no halo. */}
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={revealed ? { opacity: 1 } : { opacity: 0 }}
+            transition={{ duration: 1, delay: 0.35, ease: EASE_REVEAL }}
+            className="lg:col-span-5 xl:col-span-4 xl:col-start-9"
+          >
+            {/* Left-aligned and capped below lg. Centred, it sat under
+                left-aligned text at tablet width and the composition split in
+                two; capped, it stops being the largest thing on the page. */}
+            <div className="hover-media relative aspect-[4/5] w-full max-w-[20rem] overflow-hidden rounded-[var(--r-lg)] bg-[var(--surface)] sm:max-w-[22rem] lg:max-w-none">
+              <motion.div
+                style={parallax ? { y: imageY, scale: imageScale } : undefined}
+                className="absolute inset-0"
+              >
                 <Image
                   src="/images/about-portrait.png"
-                  alt={siteConfig.name}
+                  alt={`${siteConfig.name}, ${siteConfig.role}`}
                   fill
                   priority
-                  sizes="(min-width: 1024px) 30rem, 0px"
-                  className="object-cover"
+                  sizes="(min-width: 1280px) 24rem, (min-width: 1024px) 40vw, (max-width: 640px) 100vw, 26rem"
+                  className="object-cover object-top"
                 />
-                {/* light reflection */}
-                <div
-                  className="pointer-events-none absolute inset-0 bg-[radial-gradient(120%_80%_at_30%_8%,rgba(255,255,255,0.3),transparent_46%)]"
-                  aria-hidden
-                />
-              </div>
-              {/* floating status chip */}
-              <div className="glass absolute -bottom-2 left-1/2 flex w-max -translate-x-1/2 items-center gap-2 rounded-full px-4 py-2 text-xs backdrop-blur-md">
-                <span className="pulse-dot" aria-hidden />
-                <span>{siteConfig.seekingShort}</span>
-              </div>
-            </motion.div>
-          </div>
-        </motion.div>
+              </motion.div>
+            </div>
+
+            {/* Metadata under the image, set like a caption. */}
+            <div className="mt-5 flex max-w-[20rem] items-baseline justify-between gap-4 border-t border-[var(--rule)] pt-4 sm:max-w-[22rem] lg:max-w-none">
+              <span className="label">{siteConfig.currentRoleLabel}</span>
+              <span className="label whitespace-nowrap">{siteConfig.locality}</span>
+            </div>
+          </motion.div>
+        </div>
       </div>
 
-      {/* Scroll indicator — animated mouse */}
-      {/* Points at whatever is directly below, not at a fixed section — About
-          took that slot from Projects. */}
+      {/* Scroll cue. A single arrow that breathes, not a mouse illustration. */}
       <motion.a
         href="#about"
         aria-label="Scroll to about"
         initial={{ opacity: 0 }}
         animate={{ opacity: revealed ? 1 : 0 }}
-        transition={{ delay: 1.4, duration: 0.6 }}
-        className="absolute bottom-6 left-1/2 z-10 flex -translate-x-1/2 flex-col items-center gap-2 text-[var(--muted)] transition-colors hover:text-foreground"
+        transition={{ delay: 1.5, duration: 0.6 }}
+        className="hl-group absolute bottom-8 left-1/2 hidden -translate-x-1/2 items-center gap-2 text-[var(--muted)] transition-colors hover:text-[var(--foreground)] lg:flex"
       >
-        <span className="label text-[10px]">Scroll</span>
-        <span className="flex h-9 w-[22px] justify-center rounded-full border border-[var(--rule)] pt-2">
-          <span className="scroll-wheel-dot h-1.5 w-1.5 rounded-full bg-[var(--cyan)]" />
-        </span>
+        <span className="label">Scroll</span>
+        <motion.span
+          animate={reduced ? undefined : { y: [0, 4, 0] }}
+          transition={{ duration: 2.2, repeat: Infinity, ease: "easeInOut" }}
+          className="inline-flex"
+        >
+          <ArrowDown size={14} className="hl-arrow-down" aria-hidden />
+        </motion.span>
       </motion.a>
     </section>
   );

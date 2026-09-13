@@ -38,6 +38,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
+/**
+ * One block of the case study. A hairline and a tracked label rather than a
+ * bordered card with a cyan heading — a page made entirely of cards has no
+ * hierarchy, because everything on it is equally emphasised.
+ */
 function Block({
   title,
   children,
@@ -48,12 +53,12 @@ function Block({
   icon?: React.ComponentType<{ size?: number; className?: string }>;
 }) {
   return (
-    <div className="glass rounded-2xl p-7">
-      <h2 className="flex items-center gap-2 font-display text-lg font-semibold text-[var(--cyan)]">
-        {Icon && <Icon size={18} />} {title}
+    <section className="border-t border-[var(--rule)] pt-6">
+      <h2 className="label flex items-center gap-2">
+        {Icon && <Icon size={13} aria-hidden />} {title}
       </h2>
-      <div className="mt-3 text-sm leading-relaxed text-[var(--muted)]">{children}</div>
-    </div>
+      <div className="mt-4 text-sm leading-relaxed text-[var(--muted)]">{children}</div>
+    </section>
   );
 }
 
@@ -65,80 +70,78 @@ export default async function ProjectPage({ params }: Props) {
   return (
     <>
       <Navbar />
-      <main className="relative mx-auto max-w-4xl px-6 pb-24 pt-28">
-        <div className="aurora" />
-        <div className="relative">
+      <main className="shell pt-32 pb-24">
+        <div className="mx-auto max-w-4xl">
           <Link
             href="/#projects"
-            className="inline-flex items-center gap-2 text-sm text-[var(--muted)] transition-colors hover:text-[var(--cyan)]"
+            className="hl-group link-underline inline-flex items-center gap-2 text-sm text-[var(--muted)] transition-colors hover:text-[var(--foreground)]"
           >
-            <ArrowLeft size={15} /> All projects
+            {/* Points back the way it came, so it leaves leftward. */}
+            <ArrowLeft size={15} className="hl-arrow-back" aria-hidden /> All projects
           </Link>
 
           {/* Header */}
-          <header className="mt-6">
-            <h1 className="font-display text-4xl font-bold sm:text-5xl">
-              <span className="text-gradient">{project.title}</span>
-            </h1>
-            <p className="mt-3 text-lg text-[var(--muted)]">{project.tagline}</p>
-            <div className="mt-5 flex flex-wrap items-center gap-3">
+          <header className="mt-10">
+            <h1 className="display-1">{project.title}</h1>
+            <p className="lead measure mt-6">{project.tagline}</p>
+
+            <div className="mt-8 flex flex-wrap items-center gap-1.5">
               {project.tech.map((t) => (
-                <span
-                  key={t}
-                  className="rounded-full border border-[var(--glass-border)] bg-[var(--glass)] px-3 py-1 text-xs text-[var(--muted)]"
-                >
+                <span key={t} className="chip">
                   {t}
                 </span>
               ))}
             </div>
-            <div className="mt-6 flex flex-wrap gap-4">
-              {project.github && (
-                <a
-                  href={project.github}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="glass inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm transition-colors hover:border-[var(--primary-soft)]"
-                >
-                  <Github size={15} /> GitHub
-                </a>
-              )}
+
+            <div className="mt-10 flex flex-wrap gap-3">
               {project.live && (
                 <a
                   href={project.live}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[var(--primary)] to-[var(--electric)] px-5 py-2.5 text-sm text-white glow-primary"
+                  className="btn btn-solid hl-group"
                 >
-                  Live Demo <ArrowUpRight size={15} />
+                  Visit live site <ArrowUpRight size={15} className="hl-arrow-ne" aria-hidden />
+                </a>
+              )}
+              {project.github && (
+                <a
+                  href={project.github}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn btn-outline"
+                >
+                  <Github size={15} aria-hidden /> Source
                 </a>
               )}
             </div>
           </header>
 
           {/* Hero image */}
-          <div className="glass mt-10 overflow-hidden rounded-3xl">
+          <div className="hover-media mt-14 overflow-hidden rounded-[var(--r-lg)] border border-[var(--rule)]">
             <Image
               src={project.image}
               alt={`${project.title} main screenshot`}
               width={1200}
               height={700}
               priority
+              sizes="(min-width: 1024px) 56rem, 100vw"
               className="h-auto w-full object-cover"
             />
           </div>
 
           {/* Case study */}
-          <div className="mt-10 grid gap-6">
-            <div className="grid gap-6 md:grid-cols-2">
-              <Block title="The Problem">{project.problem}</Block>
-              <Block title="The Solution">{project.solution}</Block>
+          <div className="mt-20 grid gap-12">
+            <div className="grid gap-12 md:grid-cols-2">
+              <Block title="The problem">{project.problem}</Block>
+              <Block title="The solution">{project.solution}</Block>
             </div>
 
-            <Block title="Key Features" icon={CheckCircle2}>
-              <ul className="grid gap-2 sm:grid-cols-2">
+            <Block title="Key features" icon={CheckCircle2}>
+              <ul className="grid gap-2.5 sm:grid-cols-2">
                 {project.features.map((f) => (
                   <li key={f} className="flex items-start gap-2">
-                    <CheckCircle2 size={14} className="mt-0.5 shrink-0 text-[var(--primary-soft)]" />
+                    <CheckCircle2 size={14} className="mt-1 shrink-0" aria-hidden />
                     {f}
                   </li>
                 ))}
@@ -146,14 +149,14 @@ export default async function ProjectPage({ params }: Props) {
             </Block>
 
             {(project.howToUse || project.useCases) && (
-              <div className="grid gap-6 md:grid-cols-2">
+              <div className="grid gap-12 md:grid-cols-2">
                 {project.howToUse && (
-                  <Block title="How to Use" icon={MousePointerClick}>
-                    <ol className="space-y-2">
+                  <Block title="How to use" icon={MousePointerClick}>
+                    <ol className="space-y-2.5">
                       {project.howToUse.map((step, i) => (
-                        <li key={step} className="flex items-start gap-2">
-                          <span className="shrink-0 font-semibold text-[var(--primary-soft)]">
-                            {i + 1}.
+                        <li key={step} className="flex items-start gap-2.5">
+                          <span className="index shrink-0 pt-0.5">
+                            {String(i + 1).padStart(2, "0")}
                           </span>
                           {step}
                         </li>
@@ -162,11 +165,11 @@ export default async function ProjectPage({ params }: Props) {
                   </Block>
                 )}
                 {project.useCases && (
-                  <Block title="Where to Use It" icon={Target}>
-                    <ul className="space-y-2">
+                  <Block title="Where to use it" icon={Target}>
+                    <ul className="space-y-2.5">
                       {project.useCases.map((u) => (
                         <li key={u} className="flex items-start gap-2">
-                          <Target size={14} className="mt-0.5 shrink-0 text-[var(--primary-soft)]" />
+                          <Target size={14} className="mt-1 shrink-0" aria-hidden />
                           {u}
                         </li>
                       ))}
@@ -178,7 +181,7 @@ export default async function ProjectPage({ params }: Props) {
 
             <Block title="Architecture">{project.architecture}</Block>
 
-            <div className="grid gap-6 md:grid-cols-2">
+            <div className="grid gap-12 md:grid-cols-2">
               <Block title="Results" icon={Rocket}>
                 {project.results}
               </Block>
@@ -187,45 +190,52 @@ export default async function ProjectPage({ params }: Props) {
               </Block>
             </div>
 
-            <Block title="Lessons Learned" icon={Lightbulb}>
-              <ul className="space-y-2">
+            <Block title="Lessons learned" icon={Lightbulb}>
+              <ul className="space-y-2.5">
                 {project.lessons.map((l) => (
-                  <li key={l}>· {l}</li>
+                  <li key={l} className="flex items-start gap-2.5">
+                    <span className="mt-2.5 h-px w-3 shrink-0 bg-[var(--rule-strong)]" aria-hidden />
+                    {l}
+                  </li>
                 ))}
               </ul>
             </Block>
 
-            <Block title="Future Improvements">
-              <ul className="space-y-2">
+            <Block title="Future improvements">
+              <ul className="space-y-2.5">
                 {project.future.map((f) => (
-                  <li key={f}>· {f}</li>
+                  <li key={f} className="flex items-start gap-2.5">
+                    <span className="mt-2.5 h-px w-3 shrink-0 bg-[var(--rule-strong)]" aria-hidden />
+                    {f}
+                  </li>
                 ))}
               </ul>
             </Block>
 
             {project.screenshots.length > 1 && (
-              <div>
-                <h2 className="mb-4 font-display text-lg font-semibold text-[var(--cyan)]">
-                  Screenshots
-                </h2>
-                <div className="grid gap-5 sm:grid-cols-2">
+              <section className="border-t border-[var(--rule)] pt-6">
+                <h2 className="label">Screenshots</h2>
+                <div className="mt-6 grid gap-5 sm:grid-cols-2">
                   {project.screenshots.slice(1).map((s) => (
-                    <div key={s} className="glass overflow-hidden rounded-2xl">
+                    <div
+                      key={s}
+                      className="hover-media overflow-hidden rounded-[var(--r-md)] border border-[var(--rule)]"
+                    >
                       <Image
                         src={s}
                         alt={`${project.title} screenshot`}
                         width={800}
                         height={500}
+                        sizes="(min-width: 640px) 27rem, 100vw"
                         className="h-auto w-full object-cover"
                       />
                     </div>
                   ))}
                 </div>
-              </div>
+              </section>
             )}
           </div>
 
-          {/* Next project */}
           <NextProject currentSlug={project.slug} />
         </div>
       </main>
@@ -240,13 +250,15 @@ function NextProject({ currentSlug }: { currentSlug: string }) {
   return (
     <Link
       href={`/projects/${next.slug}`}
-      className="glass mt-12 flex items-center justify-between rounded-2xl p-6 transition-all hover:-translate-y-1 hover:shadow-[0_0_40px_-12px_var(--glow-primary)]"
+      className="surface hl-group hl-lift mt-20 flex items-center justify-between gap-6 p-7"
     >
-      <div>
-        <p className="text-xs uppercase tracking-widest text-[var(--muted)]">Next project</p>
-        <p className="mt-1 font-display text-lg font-semibold">{next.title}</p>
-      </div>
-      <ArrowUpRight className="text-[var(--cyan)]" />
+      <span>
+        <span className="label block">Next project</span>
+        <span className="display-3 mt-2 block text-lg">
+          <span className="link-underline">{next.title}</span>
+        </span>
+      </span>
+      <ArrowUpRight className="hl-arrow-ne shrink-0 text-[var(--muted)]" aria-hidden />
     </Link>
   );
 }

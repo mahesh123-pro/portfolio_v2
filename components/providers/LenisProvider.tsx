@@ -3,10 +3,7 @@
 import { useEffect } from "react";
 import { MotionConfig } from "framer-motion";
 import Lenis from "lenis";
-import { gsap } from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-
-gsap.registerPlugin(ScrollTrigger);
+import { registerLenis, scrollToTarget } from "@/lib/scroll";
 
 export default function LenisProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
@@ -14,30 +11,36 @@ export default function LenisProvider({ children }: { children: React.ReactNode 
     if (reduced) return;
 
     const lenis = new Lenis({ lerp: 0.1, smoothWheel: true });
+    registerLenis(lenis);
 
-    lenis.on("scroll", ScrollTrigger.update);
-    const raf = (time: number) => lenis.raf(time * 1000);
-    gsap.ticker.add(raf);
-    gsap.ticker.lagSmoothing(0);
+    // Plain rAF. This used to run through `gsap.ticker`, which meant the whole
+    // GSAP bundle shipped to drive one loop.
+    let frame = 0;
+    const raf = (time: number) => {
+      lenis.raf(time);
+      frame = requestAnimationFrame(raf);
+    };
+    frame = requestAnimationFrame(raf);
 
-    // Let anchor links scroll smoothly through Lenis
+    // Anchor links scroll through Lenis. Delegated so sections added later are
+    // covered without registering anything.
     const onClick = (e: MouseEvent) => {
-      const anchor = (e.target as HTMLElement).closest?.('a[href^="#"]');
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey) return;
+      const anchor = (e.target as HTMLElement).closest?.<HTMLAnchorElement>('a[href^="#"]');
       if (!anchor) return;
       const id = anchor.getAttribute("href");
       if (!id || id === "#") return;
-      const el = document.querySelector(id);
-      if (el) {
-        e.preventDefault();
-        lenis.scrollTo(el as HTMLElement, { offset: -80 });
-      }
+      if (!document.querySelector(id)) return;
+      e.preventDefault();
+      scrollToTarget(id);
     };
     document.addEventListener("click", onClick);
 
     return () => {
       document.removeEventListener("click", onClick);
-      gsap.ticker.remove(raf);
+      cancelAnimationFrame(frame);
       lenis.destroy();
+      registerLenis(null);
     };
   }, []);
 
